@@ -1,0 +1,674 @@
+{
+  "characters": [
+    {
+      "id": "nonno_bruno",
+      "name": "Bruno",
+      "role": "Retired Baker & Mentor",
+      "personality": "Warm, patient, always smells lightly of flour",
+      "bio": "Ran the old bread shop down Maple Street for forty years before passing his favorite brick oven keys to you.",
+      "favoriteRecipe": "Maple Street Split",
+      "voicePitch": "low",
+      "unlockDay": 1
+    },
+    {
+      "id": "marco_rival",
+      "name": "Marco",
+      "role": "FastSlice Owner",
+      "personality": "Loud, competitive, secretly admires real dough",
+      "bio": "Opened a flashy chain pizzeria across the street, though he keeps sneaking over for your fresh veggie pies.",
+      "favoriteRecipe": "Veggie Garden",
+      "voicePitch": "low",
+      "unlockDay": 4
+    },
+    {
+      "id": "claire_critic",
+      "name": "Claire",
+      "role": "Weekend Food Writer",
+      "personality": "Sharp-eyed, polite, carries a pocket notebook",
+      "bio": "Writes the most-read food column in the city and looks for small kitchens with honest ingredients.",
+      "favoriteRecipe": "Sunny Pesto",
+      "voicePitch": "mid",
+      "unlockDay": 7
+    },
+    {
+      "id": "oscar_poet",
+      "name": "Oscar",
+      "role": "Neighborhood Poet",
+      "personality": "Dreamy, kind, speaks in playful riddles",
+      "bio": "Sits on the park bench writing little poems about rain clouds, stray cats, and warm garlic bread.",
+      "favoriteRecipe": "Mushroom Melt",
+      "voicePitch": "mid",
+      "unlockDay": 1
+    },
+    {
+      "id": "tina_office",
+      "name": "Tina",
+      "role": "Busy Office Worker",
+      "personality": "Fast-talking, appreciative, loyal lunch regular",
+      "bio": "Works three blocks over and times her fifteen-minute lunch walk down to the second for fresh Margherita.",
+      "favoriteRecipe": "Margherita",
+      "voicePitch": "high",
+      "unlockDay": 1
+    },
+    {
+      "id": "leo_kid",
+      "name": "Leo",
+      "role": "Maple Street Kid",
+      "personality": "Energetic, picky about veggies, huge pepperoni fan",
+      "bio": "Stops by after soccer practice with dusty sneakers and a pocket full of allowance coins.",
+      "favoriteRecipe": "Pepperoni",
+      "voicePitch": "high",
+      "unlockDay": 1
+    },
+    {
+      "id": "rosa_farmer",
+      "name": "Rosa",
+      "role": "Local Farm Grower",
+      "personality": "Cheerful, hardworking, proud of her produce",
+      "bio": "Grows sweet peppers, basil, onions, and spicy jalapenos at the edge of town and delivers crates every morning.",
+      "favoriteRecipe": "Firehouse Pie",
+      "voicePitch": "mid",
+      "unlockDay": 2
+    },
+    {
+      "id": "mayor_greg",
+      "name": "Mayor Greg",
+      "role": "Small-Town Mayor",
+      "personality": "Jolly, proud of local shops, loves big orders",
+      "bio": "Knows everyone's first name and brings town volunteers over whenever a festival wraps up.",
+      "favoriteRecipe": "Meat Lovers",
+      "voicePitch": "low",
+      "unlockDay": 3
+    },
+    {
+      "id": "hana_student",
+      "name": "Hana",
+      "role": "Art College Student",
+      "personality": "Creative, mellow, always sketching",
+      "bio": "Paints tiny watercolors of neighborhood shops and orders late-day pies while finishing class projects.",
+      "favoriteRecipe": "House Supreme",
+      "voicePitch": "high",
+      "unlockDay": 2
+    },
+    {
+      "id": "sam_delivery",
+      "name": "Sam",
+      "role": "Bike Courier",
+      "personality": "Upbeat, chatty, always hungry",
+      "bio": "Rides all across town delivering parcels and knows every rumor on Maple Street before the paper prints it.",
+      "favoriteRecipe": "Sweet & Savory",
+      "voicePitch": "mid",
+      "unlockDay": 2
+    },
+    {
+      "id": "nina_music",
+      "name": "Nina",
+      "role": "Acoustic Guitarist",
+      "personality": "Gentle, thoughtful, loves warm evening food",
+      "bio": "Plays acoustic folk songs at the corner plaza and stops in for warm white-sauce slices after her sets.",
+      "favoriteRecipe": "Classic Cheese",
+      "voicePitch": "mid",
+      "unlockDay": 3
+    },
+    {
+      "id": "chef_viktor",
+      "name": "Viktor",
+      "role": "City Pizza Champion",
+      "personality": "Dignified, strict, deeply respectful of good craft",
+      "bio": "Three-time holder of the Golden Peel who respects anyone who treats dough and oven heat seriously.",
+      "favoriteRecipe": "Garlic Shrimp Special",
+      "voicePitch": "low",
+      "unlockDay": 15
+    }
+  ],
+  "orderTemplates": [
+    {
+      "characterId": "oscar_poet",
+      "minDay": 1,
+      "greeting": "The clouds look like melted mozzarella today. Good to see you, {player}!",
+      "orderLine": "Bake me a simple poem of red sun and golden moon — just classic tomato sauce and cheese, cut in 6.",
+      "clarifyLine": "Ah, pardon my poetry! One Classic Cheese pizza with tomato sauce and cheese, golden bake, 6 slices.",
+      "hintReply": "Classic dough + Tomato sauce + Cheese + 6 slices.",
+      "perfectReaction": "Pure comfort! I will write a verse about this crisp crust tonight. Nobody beats {shop}, {player}!",
+      "acceptableReaction": "Warm and pleasant, like an afternoon breeze.",
+      "failedReaction": "Oh dear, this poem seems to have lost its rhythm.",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [],
+          "bakePreference": "regular",
+          "targetSlices": 6,
+          "recipeName": "Classic Cheese",
+          "basePay": 18
+        }
+      ]
+    },
+    {
+      "characterId": "leo_kid",
+      "minDay": 1,
+      "greeting": "Hey! Soccer practice just ended! Always smells wonderful inside {shop}!",
+      "orderLine": "Can I get a classic Pepperoni pie? Red sauce, lots of cheese, pepperoni, 8 slices please!",
+      "clarifyLine": "Classic dough, tomato sauce, cheese, pepperoni all over, golden bake, 8 slices!",
+      "hintReply": "Tomato + Cheese + Pepperoni + 8 slices.",
+      "perfectReaction": "AWESOME!! Best after-practice pizza ever!",
+      "acceptableReaction": "Pretty yummy! Thanks!",
+      "failedReaction": "Hey, wait — this does not taste like pepperoni pizza!",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "pepperoni",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 8,
+          "recipeName": "Pepperoni",
+          "basePay": 22
+        }
+      ]
+    },
+    {
+      "characterId": "tina_office",
+      "minDay": 1,
+      "greeting": "Hey {player}! Hi! Back for my favorite lunch break!",
+      "orderLine": "One Margherita please — red sauce, cheese, basil, cut in 6.",
+      "clarifyLine": "Classic dough, tomato sauce, cheese, basil leaves across the whole pie, 6 slices.",
+      "hintReply": "Tomato + Cheese + Basil + 6 slices.",
+      "perfectReaction": "So fresh and crisp! Makes the afternoon spreadsheet way nicer. Nobody beats {shop}, {player}!",
+      "acceptableReaction": "Good and quick! Thank you!",
+      "failedReaction": "Oh no, I do not have time to reorder before my meeting...",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "basil",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 6,
+          "recipeName": "Margherita",
+          "basePay": 21
+        }
+      ]
+    },
+    {
+      "characterId": "hana_student",
+      "minDay": 1,
+      "greeting": "Hi! Just finished a three-hour drawing class! Good to see you, {player}!",
+      "orderLine": "Could I get a Mushroom Melt? Tomato sauce, cheese, mushrooms, and a little basil on top, 6 slices.",
+      "clarifyLine": "Classic dough, tomato sauce, cheese, mushrooms and basil all over, golden bake, 6 slices.",
+      "hintReply": "Tomato + Cheese + Mushroom + Basil + 6 slices.",
+      "perfectReaction": "Mmm! Cozy, savory, and super fresh! Thank you!",
+      "acceptableReaction": "Nice and warm — hits the spot!",
+      "failedReaction": "Aw, looks like something got mixed up in the oven.",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "mushroom",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "basil",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 6,
+          "recipeName": "Mushroom Melt",
+          "basePay": 24
+        }
+      ]
+    },
+    {
+      "characterId": "nonno_bruno",
+      "minDay": 2,
+      "greeting": "Stopping by to check on my favorite baker! Always smells wonderful inside {shop}!",
+      "orderLine": "Make me a half-and-half: classic dough, tomato, cheese — mushrooms on the left, pepperoni on the right! 6 slices.",
+      "clarifyLine": "Tomato sauce and cheese over the whole pie. Left side mushrooms only, right side pepperoni only, 6 slices.",
+      "hintReply": "Tomato + Cheese + Left: Mushroom + Right: Pepperoni + 6 slices.",
+      "perfectReaction": "Clean split right down the middle! You have a natural eye for the board. Nobody beats {shop}, {player}!",
+      "acceptableReaction": "Tasty pie! Keep those halves nice and tidy.",
+      "failedReaction": "Haha, the toppings wandered across the border a bit!",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "mushroom",
+              "zone": "leftHalf",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "pepperoni",
+              "zone": "rightHalf",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 6,
+          "recipeName": "Bruno Split",
+          "basePay": 25
+        }
+      ]
+    },
+    {
+      "characterId": "rosa_farmer",
+      "minDay": 2,
+      "greeting": "Hey {player}! Fresh air and fresh pizza — best combo in town!",
+      "orderLine": "Give me wheat dough with tomato sauce, cheese, mushrooms, and olives! Cut in 4 big country slices.",
+      "clarifyLine": "Wheat dough, tomato sauce, cheese, mushrooms and olives everywhere, golden bake, 4 slices.",
+      "hintReply": "Wheat + Tomato + Cheese + Mushroom + Olive + 4 slices.",
+      "perfectReaction": "Love that hearty wheat crust! You really do fresh produce justice!",
+      "acceptableReaction": "Good farm lunch! Thanks neighbor!",
+      "failedReaction": "Hmm, did I get the wrong crust or toppings?",
+      "pizzas": [
+        {
+          "dough": "wheat",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "mushroom",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "olive",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 4,
+          "recipeName": "Farmhouse Olive",
+          "basePay": 26
+        }
+      ]
+    },
+    {
+      "characterId": "sam_delivery",
+      "minDay": 3,
+      "greeting": "Pedaled twelve miles already today! Good to see you, {player}!",
+      "orderLine": "Need something bright — Sunny Pesto with green pesto sauce, cheese, olives, and basil, cut in 6!",
+      "clarifyLine": "Classic dough, basil pesto sauce, cheese, olives and basil leaves, golden bake, 6 slices.",
+      "hintReply": "Classic + Pesto + Cheese + Olive + Basil + 6 slices.",
+      "perfectReaction": "Whoa, that pesto smells incredible! Energy bar back to 100%! Nobody beats {shop}, {player}!",
+      "acceptableReaction": "Nice and tasty! Back on the pedals I go!",
+      "failedReaction": "Oof, not quite the pesto fix I was hoping for.",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "pesto",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "olive",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "basil",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 6,
+          "recipeName": "Sunny Pesto",
+          "basePay": 26
+        }
+      ]
+    },
+    {
+      "characterId": "nina_music",
+      "minDay": 3,
+      "greeting": "Just finished tuning up by the fountain. Always smells wonderful inside {shop}!",
+      "orderLine": "Could you make a cozy white garlic sauce pizza with cheese and basil? Well-done crisp crust, 6 slices.",
+      "clarifyLine": "Classic dough, white garlic cream sauce, cheese, basil leaves all over, well-done crispy bake, 6 slices.",
+      "hintReply": "Classic + Garlic Cream + Cheese + Basil + Well-Done + 6 slices.",
+      "perfectReaction": "Listen to that gentle crunch! Warm, garlicky, and peaceful.",
+      "acceptableReaction": "Lovely little snack between songs. Thank you!",
+      "failedReaction": "Aw, looks like the sauce or bake went a little off.",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "whiteGarlic",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "basil",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "wellDone",
+          "targetSlices": 6,
+          "recipeName": "Crispy Garlic Basil",
+          "basePay": 24
+        }
+      ]
+    },
+    {
+      "characterId": "mayor_greg",
+      "minDay": 4,
+      "greeting": "Hey {player}! Good day! Town hall smells boring compared to here!",
+      "orderLine": "One hearty classic pizza with tomato sauce, cheese, pepperoni, and green bell peppers! 8 slices for sharing.",
+      "clarifyLine": "Classic dough, tomato sauce, cheese, pepperoni and bell peppers all over, golden bake, 8 slices.",
+      "hintReply": "Tomato + Cheese + Pepperoni + Bell Pepper + 8 slices.",
+      "perfectReaction": "Magnificent! Crisp pepper crunch with savory pepperoni — ten out of ten! Nobody beats {shop}, {player}!",
+      "acceptableReaction": "Good solid neighborhood pie! Keep up the fine work!",
+      "failedReaction": "Hm, seems a few pieces went astray on this one.",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "pepperoni",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "bell_pepper",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 8,
+          "recipeName": "Town Hall Pie",
+          "basePay": 28
+        }
+      ]
+    },
+    {
+      "characterId": "marco_rival",
+      "minDay": 5,
+      "greeting": "Do not get the wrong idea, I am just doing market research. Good to see you, {player}!",
+      "orderLine": "Bake me a crisp onion and pepperoni pizza on classic dough, tomato and cheese, well-done, 6 slices.",
+      "clarifyLine": "Classic dough, tomato sauce, cheese, pepperoni and onions all over, well-done bake, 6 slices.",
+      "hintReply": "Tomato + Cheese + Pepperoni + Onion + Well-Done + 6 slices.",
+      "perfectReaction": "Tch... okay, sweet roasted onions on a crisp crust is pretty good. Here is a big tip, do not tell my staff.",
+      "acceptableReaction": "Decent work. My conveyor still cooks faster, just saying.",
+      "failedReaction": "Ha! Caught you slipping on a simple well-done pie!",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "pepperoni",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "onion",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "wellDone",
+          "targetSlices": 6,
+          "recipeName": "Crisp Onion Pep",
+          "basePay": 29
+        }
+      ]
+    },
+    {
+      "characterId": "claire_critic",
+      "minDay": 7,
+      "greeting": "Always a pleasure stepping in off Maple Street. Always smells wonderful inside {shop}!",
+      "orderLine": "Today I am craving a tidy Veggie Garden on wheat dough: tomato, cheese, mushrooms, olives, bell peppers, and onions. 6 slices.",
+      "clarifyLine": "Wheat dough, tomato sauce, cheese, mushrooms, olives, bell peppers, and onions, golden bake, 6 slices.",
+      "hintReply": "Wheat + Tomato + Cheese + Mushroom + Olive + Bell Pepper + Onion + 6 slices.",
+      "perfectReaction": "Balanced, colorful, and baked right on the nose. Consistency is everything. Nobody beats {shop}, {player}!",
+      "acceptableReaction": "Good flavor! Keep watching that even coverage.",
+      "failedReaction": "Oh, that felt a bit rushed today.",
+      "pizzas": [
+        {
+          "dough": "wheat",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "mushroom",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "olive",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "bell_pepper",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "onion",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 6,
+          "recipeName": "Veggie Garden",
+          "basePay": 34
+        }
+      ]
+    },
+    {
+      "characterId": "sam_delivery",
+      "minDay": 8,
+      "greeting": "Hey {player}! Tell me you are cool with pineapple on pizza!",
+      "orderLine": "Give me a Sweet & Savory pie: tomato sauce, cheese, pineapple, and sausage (or bacon if you got it — let us stick to pineapple and sausage today!), 6 slices.",
+      "clarifyLine": "Classic dough, tomato sauce, cheese, pineapple and sausage all over, golden bake, 6 slices.",
+      "hintReply": "Tomato + Cheese + Pineapple + Sausage + 6 slices.",
+      "perfectReaction": "Sweet, salty, melty perfection! Pineapple fans win again!",
+      "acceptableReaction": "Pretty tasty combo! Thanks a ton!",
+      "failedReaction": "Aw man, needed that sweet-and-salty punch.",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "pineapple",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "sausage",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 6,
+          "recipeName": "Sweet Sausage",
+          "basePay": 30
+        }
+      ]
+    },
+    {
+      "characterId": "mayor_greg",
+      "minDay": 10,
+      "greeting": "Hungry as a bear after the council meeting! Good to see you, {player}!",
+      "orderLine": "One big Meat Lovers please! Tomato sauce, cheese, pepperoni, sausage, and crispy bacon, cut in 8 slices.",
+      "clarifyLine": "Classic dough, tomato sauce, cheese, pepperoni, sausage, and bacon all over, golden bake, 8 slices.",
+      "hintReply": "Tomato + Cheese + Pepperoni + Sausage + Bacon + 8 slices.",
+      "perfectReaction": "Oh ho! Smoky, hearty, and bubbling hot! Worth every single coin! Nobody beats {shop}, {player}!",
+      "acceptableReaction": "A fine hearty lunch! Much obliged!",
+      "failedReaction": "Hmm, looks a bit light on the meats today.",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "pepperoni",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "sausage",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "bacon",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 8,
+          "recipeName": "Meat Lovers",
+          "basePay": 36
+        }
+      ]
+    },
+    {
+      "characterId": "rosa_farmer",
+      "minDay": 11,
+      "greeting": "Chilly breeze outside — need a little spice! Always smells wonderful inside {shop}!",
+      "orderLine": "Bake me a Firehouse Pie: tomato sauce, cheese, pepperoni, onions, and jalapenos! 6 slices.",
+      "clarifyLine": "Classic dough, tomato sauce, cheese, pepperoni, onions, and jalapenos all over, golden bake, 6 slices.",
+      "hintReply": "Tomato + Cheese + Pepperoni + Onion + Jalapeno + 6 slices.",
+      "perfectReaction": "That spice warms you right down to your boots! Fantastic bake!",
+      "acceptableReaction": "Nice warm kick! Thanks chef!",
+      "failedReaction": "Oh, barely felt the spice — did the jalapenos fall off?",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "tomato",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "pepperoni",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "onion",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "jalapeno",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 6,
+          "recipeName": "Firehouse Pie",
+          "basePay": 33
+        }
+      ]
+    },
+    {
+      "characterId": "oscar_poet",
+      "minDay": 14,
+      "greeting": "Hey {player}! The afternoon smells like roasted forest treasure.",
+      "orderLine": "Could you craft a Maple Street Split? Wheat dough, white garlic cream, cheese — mushrooms and truffle on the left, basil on the right. Crispy well-done, 6 slices.",
+      "clarifyLine": "Wheat dough, garlic cream, cheese. Left half: mushroom + truffle. Right half: basil. Well-done bake, 6 slices.",
+      "hintReply": "Wheat + Garlic Cream + Cheese + Left: Mushroom+Truffle + Right: Basil + Well-Done + 6.",
+      "perfectReaction": "Every slice tells a whole story! Bruno's grandmother would smile ear to ear. Nobody beats {shop}, {player}!",
+      "acceptableReaction": "Lovely earthy scent, very cozy!",
+      "failedReaction": "Ah, the forest and the garden got a bit scrambled.",
+      "pizzas": [
+        {
+          "dough": "wheat",
+          "sauce": "whiteGarlic",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "mushroom",
+              "zone": "leftHalf",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "truffle",
+              "zone": "leftHalf",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "basil",
+              "zone": "rightHalf",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "wellDone",
+          "targetSlices": 6,
+          "recipeName": "Maple Street Split",
+          "basePay": 45
+        }
+      ]
+    },
+    {
+      "characterId": "chef_viktor",
+      "minDay": 16,
+      "greeting": "Stopped by for a proper pie made by a fellow champ. Good to see you, {player}!",
+      "orderLine": "Give me your Garlic Shrimp Special: classic dough, white garlic sauce, cheese, shrimp, onion, and basil. 6 slices.",
+      "clarifyLine": "Classic dough, white garlic sauce, cheese, shrimp, onion, and basil, golden bake, 6 slices.",
+      "hintReply": "Classic + Garlic Cream + Cheese + Shrimp + Onion + Basil + 6 slices.",
+      "perfectReaction": "Superb! Clean garlic balance and golden edges every single time.",
+      "acceptableReaction": "Very solid pie. Always happy to eat at your counter.",
+      "failedReaction": "Even champions have off minutes — keep your eyes on the gauge!",
+      "pizzas": [
+        {
+          "dough": "classic",
+          "sauce": "whiteGarlic",
+          "wantCheese": true,
+          "toppings": [
+            {
+              "toppingId": "shrimp",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "onion",
+              "zone": "full",
+              "targetCount": 6
+            },
+            {
+              "toppingId": "basil",
+              "zone": "full",
+              "targetCount": 6
+            }
+          ],
+          "bakePreference": "regular",
+          "targetSlices": 6,
+          "recipeName": "Garlic Shrimp Special",
+          "basePay": 46
+        }
+      ]
+    }
+  ]
+}
