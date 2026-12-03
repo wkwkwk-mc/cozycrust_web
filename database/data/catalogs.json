@@ -10,8 +10,8 @@
       "unlockLevel": 1,
       "unlockChapter": 1,
       "assetPath": "assets/images/ingredients/pepperoni.webp",
-      "buddyCoinCost": 288,
-      "buddyGemCost": 3
+      "buddyCoinCost": 580,
+      "buddyGemCost": 6
     },
     {
       "standardPortion": 6,
@@ -23,8 +23,8 @@
       "unlockLevel": 1,
       "unlockChapter": 1,
       "assetPath": "assets/images/ingredients/mushroom.webp",
-      "buddyCoinCost": 288,
-      "buddyGemCost": 3
+      "buddyCoinCost": 580,
+      "buddyGemCost": 6
     },
     {
       "standardPortion": 6,
@@ -36,8 +36,8 @@
       "unlockLevel": 1,
       "unlockChapter": 1,
       "assetPath": "assets/images/ingredients/basil.webp",
-      "buddyCoinCost": 288,
-      "buddyGemCost": 3
+      "buddyCoinCost": 580,
+      "buddyGemCost": 6
     },
     {
       "standardPortion": 6,
@@ -49,8 +49,8 @@
       "unlockLevel": 2,
       "unlockChapter": 1,
       "assetPath": "assets/images/ingredients/olive.webp",
-      "buddyCoinCost": 288,
-      "buddyGemCost": 3
+      "buddyCoinCost": 580,
+      "buddyGemCost": 6
     },
     {
       "standardPortion": 6,
@@ -62,8 +62,8 @@
       "unlockLevel": 2,
       "unlockChapter": 2,
       "assetPath": "assets/images/ingredients/cherry_tomato.webp",
-      "buddyCoinCost": 336,
-      "buddyGemCost": 3
+      "buddyCoinCost": 680,
+      "buddyGemCost": 6
     },
     {
       "standardPortion": 6,
@@ -75,8 +75,8 @@
       "unlockLevel": 3,
       "unlockChapter": 2,
       "assetPath": "assets/images/ingredients/bell_pepper.webp",
-      "buddyCoinCost": 336,
-      "buddyGemCost": 3
+      "buddyCoinCost": 680,
+      "buddyGemCost": 6
     },
     {
       "standardPortion": 6,
@@ -88,8 +88,8 @@
       "unlockLevel": 3,
       "unlockChapter": 3,
       "assetPath": "assets/images/ingredients/onion.webp",
-      "buddyCoinCost": 384,
-      "buddyGemCost": 3
+      "buddyCoinCost": 780,
+      "buddyGemCost": 6
     },
     {
       "standardPortion": 6,
@@ -101,8 +101,8 @@
       "unlockLevel": 4,
       "unlockChapter": 3,
       "assetPath": "assets/images/ingredients/corn.webp",
-      "buddyCoinCost": 384,
-      "buddyGemCost": 3
+      "buddyCoinCost": 780,
+      "buddyGemCost": 6
     },
     {
       "standardPortion": 6,
@@ -114,8 +114,8 @@
       "unlockLevel": 4,
       "unlockChapter": 4,
       "assetPath": "assets/images/ingredients/spinach.webp",
-      "buddyCoinCost": 432,
-      "buddyGemCost": 3
+      "buddyCoinCost": 870,
+      "buddyGemCost": 6
     },
     {
       "standardPortion": 6,
@@ -127,8 +127,8 @@
       "unlockLevel": 5,
       "unlockChapter": 4,
       "assetPath": "assets/images/ingredients/sausage.webp",
-      "buddyCoinCost": 432,
-      "buddyGemCost": 3
+      "buddyCoinCost": 870,
+      "buddyGemCost": 6
     },
     {
       "standardPortion": 6,
@@ -140,8 +140,8 @@
       "unlockLevel": 5,
       "unlockChapter": 5,
       "assetPath": "assets/images/ingredients/ham.webp",
-      "buddyCoinCost": 480,
-      "buddyGemCost": 4
+      "buddyCoinCost": 970,
+      "buddyGemCost": 9
     },
     {
       "standardPortion": 6,
@@ -153,8 +153,8 @@
       "unlockLevel": 6,
       "unlockChapter": 5,
       "assetPath": "assets/images/ingredients/pineapple.webp",
-      "buddyCoinCost": 480,
-      "buddyGemCost": 4
+      "buddyCoinCost": 970,
+      "buddyGemCost": 9
     },
     {
       "standardPortion": 6,
@@ -166,8 +166,8 @@
       "unlockLevel": 6,
       "unlockChapter": 6,
       "assetPath": "assets/images/ingredients/chicken.webp",
-      "buddyCoinCost": 528,
-      "buddyGemCost": 4
+      "buddyCoinCost": 1070,
+      "buddyGemCost": 9
     },
     {
       "standardPortion": 6,
@@ -179,8 +179,8 @@
       "unlockLevel": 7,
       "unlockChapter": 6,
       "assetPath": "assets/images/ingredients/bacon.webp",
-      "buddyCoinCost": 528,
-      "buddyGemCost": 4
+      "buddyCoinCost": 1070,
+      "buddyGemCost": 9
     },
     {
       "standardPortion": 6,
@@ -192,8 +192,8 @@
       "unlockLevel": 8,
       "unlockChapter": 7,
       "assetPath": "assets/images/ingredients/jalapeno.webp",
-      "buddyCoinCost": 576,
-      "buddyGemCost": 4
+      "buddyCoinCost": 1170,
+      "buddyGemCost": 9
     },
     {
       "standardPortion": 6,
@@ -205,8 +205,8 @@
       "unlockLevel": 8,
       "unlockChapter": 7,
       "assetPath": "assets/images/ingredients/eggplant.webp",
-      "buddyCoinCost": 576,
-      "buddyGemCost": 4
+      "buddyCoinCost": 1170,
+      "buddyGemCost": 9
     },
     {
       "standardPortion": 6,
@@ -218,8 +218,8 @@
       "unlockLevel": 9,
       "unlockChapter": 8,
       "assetPath": "assets/images/ingredients/artichoke.webp",
-      "buddyCoinCost": 624,
-      "buddyGemCost": 4
+      "buddyCoinCost": 1260,
+      "buddyGemCost": 9
     },
     {
       "standardPortion": 6,
@@ -231,8 +231,8 @@
       "unlockLevel": 10,
       "unlockChapter": 8,
       "assetPath": "assets/images/ingredients/truffle.webp",
-      "buddyCoinCost": 624,
-      "buddyGemCost": 4
+      "buddyCoinCost": 1260,
+      "buddyGemCost": 9
     },
     {
       "standardPortion": 6,
@@ -244,8 +244,8 @@
       "unlockLevel": 11,
       "unlockChapter": 9,
       "assetPath": "assets/images/ingredients/anchovy.webp",
-      "buddyCoinCost": 672,
-      "buddyGemCost": 4
+      "buddyCoinCost": 1360,
+      "buddyGemCost": 9
     },
     {
       "standardPortion": 6,
@@ -257,8 +257,8 @@
       "unlockLevel": 12,
       "unlockChapter": 9,
       "assetPath": "assets/images/ingredients/shrimp.webp",
-      "buddyCoinCost": 672,
-      "buddyGemCost": 4
+      "buddyCoinCost": 1360,
+      "buddyGemCost": 9
     }
   ],
   "recipes": [
@@ -748,12 +748,12 @@
       "bio": "Quick young baker who preps even sauce and cheese coats while you read orders.",
       "role": "doughPrep",
       "unlockDay": 3,
-      "hireCoins": 540,
+      "hireCoins": 1100,
       "upgradeCosts": [
-        890,
-        1520,
-        2450,
-        3800
+        1810,
+        3090,
+        4970,
+        7710
       ],
       "levelPerks": [
         "Unlocks one-tap Milo Base Assist in Station 1",
@@ -772,12 +772,12 @@
       "bio": "Super organized helper who tracks every topping count and half-and-half split.",
       "role": "toppingGuide",
       "unlockDay": 7,
-      "hireCoins": 790,
+      "hireCoins": 1600,
       "upgradeCosts": [
-        1180,
-        1920,
-        2980,
-        4450
+        2400,
+        3900,
+        6050,
+        9030
       ],
       "levelPerks": [
         "Shows live topping checklist & exact counts in Kitchen",
@@ -796,12 +796,12 @@
       "bio": "Steady oven pro who watches the coals so your pies come out golden, never burnt.",
       "role": "ovenWatcher",
       "unlockDay": 12,
-      "hireCoins": 1120,
+      "hireCoins": 2270,
       "upgradeCosts": [
-        1540,
-        2380,
-        3550,
-        5150
+        3130,
+        4830,
+        7210,
+        10450
       ],
       "levelPerks": [
         "Burn Guard pauses oven right before crust burns",
@@ -813,19 +813,19 @@
       "assetPath": "assets/images/characters/staff_gino.webp"
     },
     {
-      "hireGems": 7,
+      "hireGems": 11,
       "id": "mochi",
       "name": "Mochi",
       "title": "Counter Cat Barista",
       "bio": "Adorable calico barista who pours warm drinks for waiting neighbors at the counter.",
       "role": "counterBarista",
       "unlockDay": 16,
-      "hireCoins": 1420,
+      "hireCoins": 2880,
       "upgradeCosts": [
-        1840,
-        2760,
-        4120,
-        5950
+        3740,
+        5600,
+        8360,
+        12080
       ],
       "levelPerks": [
         "Patience drains 16% slower + 12% extra tips",
@@ -844,12 +844,12 @@
       "bio": "A former lunch-car cook who can divide a pie evenly on a moving train.",
       "role": "pizzaCutter",
       "unlockDay": 21,
-      "hireCoins": 1980,
+      "hireCoins": 4020,
       "upgradeCosts": [
-        2450,
-        3480,
-        4920,
-        6850
+        4970,
+        7060,
+        9990,
+        13910
       ],
       "levelPerks": [
         "Cuts each pie to the ticket automatically while on shift",
@@ -895,7 +895,7 @@
       "name": "Sage Stripe Wainscot",
       "description": "Calm sage paneling with warm stripes that relaxes guests.",
       "slot": "wallpaper",
-      "priceCoins": 320,
+      "priceCoins": 720,
       "previewAsset": "assets/images/restaurant/thumb_wall_sage.webp",
       "sceneAsset": "assets/images/restaurant/wall_sage.webp",
       "buffSummary": "+5% customer patience"
@@ -914,7 +914,7 @@
       "name": "Morning Buttercream",
       "description": "Sunny golden paint that brightens rainy lunch hours.",
       "slot": "wallpaper",
-      "priceCoins": 465,
+      "priceCoins": 1050,
       "previewAsset": "assets/images/restaurant/thumb_wall_butter.webp",
       "sceneAsset": "assets/images/restaurant/wall_butter.webp",
       "buffSummary": "+6% tip bonus"
@@ -933,13 +933,13 @@
       "name": "Sunset Kiln Brick",
       "description": "Real baked clay brick walls that radiate hearth warmth.",
       "slot": "wallpaper",
-      "priceCoins": 690,
+      "priceCoins": 1550,
       "previewAsset": "assets/images/restaurant/thumb_wall_terracotta.webp",
       "sceneAsset": "assets/images/restaurant/wall_terracotta.webp",
       "buffSummary": "+8% tips, +4% patience"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 4,
       "framePrefix": null,
       "frameCount": 1,
@@ -952,7 +952,7 @@
       "name": "Blush Bakery Stripes",
       "description": "Pastel blush striped plaster that gives the dining room a sweet cafe warmth.",
       "slot": "wallpaper",
-      "priceCoins": 800,
+      "priceCoins": 1800,
       "previewAsset": "assets/images/restaurant/thumb_wall_blush.webp",
       "sceneAsset": "assets/images/restaurant/wall_blush.webp",
       "buffSummary": "+10% tips, +8% chef XP"
@@ -971,7 +971,7 @@
       "name": "Evening Bistro Brick",
       "description": "Crisp cream brick paired with refined midnight trim.",
       "slot": "wallpaper",
-      "priceCoins": 1215,
+      "priceCoins": 2730,
       "previewAsset": "assets/images/restaurant/thumb_wall_midnight.webp",
       "sceneAsset": "assets/images/restaurant/wall_midnight.webp",
       "buffSummary": "+14% tips, +6% patience"
@@ -1009,7 +1009,7 @@
       "name": "Retro Pizzeria Tile",
       "description": "Classic cream and charcoal tile squares.",
       "slot": "flooring",
-      "priceCoins": 375,
+      "priceCoins": 840,
       "previewAsset": "assets/images/restaurant/thumb_floor_checker.webp",
       "sceneAsset": "assets/images/restaurant/floor_checker.webp",
       "buffSummary": "+5% tip bonus"
@@ -1028,7 +1028,7 @@
       "name": "Warm Terrazzo Stone",
       "description": "Speckled stone tile built for heavy festival traffic.",
       "slot": "flooring",
-      "priceCoins": 645,
+      "priceCoins": 1450,
       "previewAsset": "assets/images/restaurant/thumb_floor_terrazzo.webp",
       "sceneAsset": "assets/images/restaurant/floor_terrazzo.webp",
       "buffSummary": "+6% patience, +5% XP"
@@ -1047,13 +1047,13 @@
       "name": "Toasted Walnut Boards",
       "description": "Deep cozy timber planks with a warm evening glow.",
       "slot": "flooring",
-      "priceCoins": 875,
+      "priceCoins": 1970,
       "previewAsset": "assets/images/restaurant/thumb_floor_walnut.webp",
       "sceneAsset": "assets/images/restaurant/floor_walnut.webp",
       "buffSummary": "+9% tips, +5% patience"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 6,
       "framePrefix": null,
       "frameCount": 1,
@@ -1066,7 +1066,7 @@
       "name": "Blush Mosaic Tile",
       "description": "Cream and blush mosaic squares for cat cafe charm.",
       "slot": "flooring",
-      "priceCoins": 985,
+      "priceCoins": 2210,
       "previewAsset": "assets/images/restaurant/thumb_floor_pink_tile.webp",
       "sceneAsset": "assets/images/restaurant/floor_pink_tile.webp",
       "buffSummary": "+12% tips, +1 daily guest"
@@ -1104,7 +1104,7 @@
       "name": "Cream Marble Bar",
       "description": "Cool veined stone counter great for serving hot boxes.",
       "slot": "counter",
-      "priceCoins": 550,
+      "priceCoins": 1240,
       "previewAsset": "assets/images/restaurant/thumb_counter_marble.webp",
       "sceneAsset": "assets/images/restaurant/counter_marble.webp",
       "buffSummary": "+6% tip bonus"
@@ -1123,13 +1123,13 @@
       "name": "Sage Subway Tile Bar",
       "description": "Hand-glazed green tiles with crisp wood ledge.",
       "slot": "counter",
-      "priceCoins": 780,
+      "priceCoins": 1750,
       "previewAsset": "assets/images/restaurant/thumb_counter_sage.webp",
       "sceneAsset": "assets/images/restaurant/counter_sage.webp",
       "buffSummary": "+8% customer patience"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 4,
       "framePrefix": null,
       "frameCount": 1,
@@ -1142,7 +1142,7 @@
       "name": "Scalloped Pink Counter",
       "description": "Pastel pink bakery bar with white scalloped lace ledge.",
       "slot": "counter",
-      "priceCoins": 920,
+      "priceCoins": 2070,
       "previewAsset": "assets/images/restaurant/thumb_counter_blush.webp",
       "sceneAsset": "assets/images/restaurant/counter_blush.webp",
       "buffSummary": "+10% tips, +5% patience"
@@ -1161,7 +1161,7 @@
       "name": "Kiln Brick Hearth Bar",
       "description": "Warm baked tile counter built for champion service.",
       "slot": "counter",
-      "priceCoins": 1320,
+      "priceCoins": 2970,
       "previewAsset": "assets/images/restaurant/thumb_counter_terracotta.webp",
       "sceneAsset": "assets/images/restaurant/counter_terracotta.webp",
       "buffSummary": "+14% tips, +10% XP"
@@ -1199,7 +1199,7 @@
       "name": "Polished Copper Dome",
       "description": "Shiny hammered copper hood radiating golden heat.",
       "slot": "ovenSkin",
-      "priceCoins": 720,
+      "priceCoins": 1620,
       "previewAsset": "assets/images/restaurant/oven_copper_f0.webp",
       "sceneAsset": "assets/images/restaurant/oven_copper_f0.webp",
       "buffSummary": "+8% bake speed, +4% tips"
@@ -1218,13 +1218,13 @@
       "name": "Herb Ceramic Oven",
       "description": "Handmade sage mosaic dome retaining gentle crisp heat.",
       "slot": "ovenSkin",
-      "priceCoins": 1030,
+      "priceCoins": 2310,
       "previewAsset": "assets/images/restaurant/oven_sage_tile_f0.webp",
       "sceneAsset": "assets/images/restaurant/oven_sage_tile_f0.webp",
       "buffSummary": "+12% bake speed, +5% patience"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 8,
       "framePrefix": "assets/images/restaurant/oven_charcoal_f",
       "frameCount": 4,
@@ -1237,7 +1237,7 @@
       "name": "Champion Iron Hearth",
       "description": "Heavy dark steel dome built for championship speed.",
       "slot": "ovenSkin",
-      "priceCoins": 1655,
+      "priceCoins": 3720,
       "previewAsset": "assets/images/restaurant/oven_charcoal_f0.webp",
       "sceneAsset": "assets/images/restaurant/oven_charcoal_f0.webp",
       "buffSummary": "+18% bake speed, +8% tips"
@@ -1275,7 +1275,7 @@
       "name": "Terracotta Cloth Sets",
       "description": "Woven coral table runners with tidy stools.",
       "slot": "tables",
-      "priceCoins": 430,
+      "priceCoins": 970,
       "previewAsset": "assets/images/restaurant/thumb_table_gingham.webp",
       "sceneAsset": "assets/images/restaurant/table_gingham.webp",
       "buffSummary": "+6% customer patience"
@@ -1294,13 +1294,13 @@
       "name": "Sage Patio Dining",
       "description": "Painted garden sets that make waiting breezy.",
       "slot": "tables",
-      "priceCoins": 740,
+      "priceCoins": 1660,
       "previewAsset": "assets/images/restaurant/thumb_table_garden.webp",
       "sceneAsset": "assets/images/restaurant/table_garden.webp",
       "buffSummary": "+8% patience, +5% tips"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 6,
       "framePrefix": null,
       "frameCount": 1,
@@ -1313,7 +1313,7 @@
       "name": "Blush Cushion Tables",
       "description": "Soft pink padded seating everyone loves to linger in.",
       "slot": "tables",
-      "priceCoins": 1060,
+      "priceCoins": 2380,
       "previewAsset": "assets/images/restaurant/thumb_table_cat_cafe.webp",
       "sceneAsset": "assets/images/restaurant/table_cat_cafe.webp",
       "buffSummary": "+12% patience, +8% tips"
@@ -1338,7 +1338,7 @@
       "buffSummary": "Starter wall print"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 4,
       "framePrefix": "assets/images/restaurant/decor_neon_cat_f",
       "frameCount": 4,
@@ -1351,7 +1351,7 @@
       "name": "Pink Neon Cat Sign",
       "description": "Glowing pastel cat-ear sign pulsing on the left wall.",
       "slot": "wallArt",
-      "priceCoins": 840,
+      "priceCoins": 1890,
       "previewAsset": "assets/images/restaurant/decor_neon_cat.webp",
       "sceneAsset": "assets/images/restaurant/decor_neon_cat_f0.webp",
       "buffSummary": "+10% tips, +1 daily guest"
@@ -1370,7 +1370,7 @@
       "name": "Cookbook Wall Shelf",
       "description": "Oak shelf packed with neighborhood baking notes.",
       "slot": "wallArt",
-      "priceCoins": 970,
+      "priceCoins": 2180,
       "previewAsset": "assets/images/restaurant/decor_bookshelf.webp",
       "sceneAsset": "assets/images/restaurant/decor_bookshelf_f0.webp",
       "buffSummary": "+16% chef XP, +6% tips"
@@ -1389,7 +1389,7 @@
       "name": "Warm Terracotta Pendants",
       "description": "Glowing terracotta shades hanging smoothly over dining tables.",
       "slot": "ceilingLights",
-      "priceCoins": 320,
+      "priceCoins": 720,
       "previewAsset": "assets/images/restaurant/lamp_terracotta.webp",
       "sceneAsset": "assets/images/restaurant/lamp_terracotta_f0.webp",
       "buffSummary": "+5% customer patience"
@@ -1408,7 +1408,7 @@
       "name": "Golden Bistro Pendants",
       "description": "Polished warm brass shades casting golden lunch light.",
       "slot": "ceilingLights",
-      "priceCoins": 585,
+      "priceCoins": 1320,
       "previewAsset": "assets/images/restaurant/lamp_brass.webp",
       "sceneAsset": "assets/images/restaurant/lamp_brass_f0.webp",
       "buffSummary": "+7% tips, +4% patience"
@@ -1427,13 +1427,13 @@
       "name": "Herb Garden Pendants",
       "description": "Soft sage ceramic ceiling lamps calming busy lunch lines.",
       "slot": "ceilingLights",
-      "priceCoins": 800,
+      "priceCoins": 1800,
       "previewAsset": "assets/images/restaurant/lamp_sage.webp",
       "sceneAsset": "assets/images/restaurant/lamp_sage_f0.webp",
       "buffSummary": "+9% patience, +6% XP"
     },
     {
-      "priceGems": 3,
+      "priceGems": 6,
       "requiredChapter": 5,
       "framePrefix": "assets/images/restaurant/lamp_blush_f",
       "frameCount": 4,
@@ -1446,7 +1446,7 @@
       "name": "Cat Cafe Blush Lamps",
       "description": "Pastel pink ceiling shades glowing softly above the counter.",
       "slot": "ceilingLights",
-      "priceCoins": 1030,
+      "priceCoins": 2310,
       "previewAsset": "assets/images/restaurant/lamp_blush.webp",
       "sceneAsset": "assets/images/restaurant/lamp_blush_f0.webp",
       "buffSummary": "+11% tips, +6% patience"
@@ -1465,13 +1465,13 @@
       "name": "Warm Window Fairy Lights",
       "description": "Golden bulbs twinkling neatly along the top window beam.",
       "slot": "windowLights",
-      "priceCoins": 430,
+      "priceCoins": 970,
       "previewAsset": "assets/images/restaurant/win_fairy_gold.webp",
       "sceneAsset": "assets/images/restaurant/win_fairy_gold_f0.webp",
       "buffSummary": "+6% tips, +4% patience"
     },
     {
-      "priceGems": 3,
+      "priceGems": 6,
       "requiredChapter": 4,
       "framePrefix": "assets/images/restaurant/win_fairy_blush_f",
       "frameCount": 4,
@@ -1484,7 +1484,7 @@
       "name": "Blush Starlight String",
       "description": "Soft pink twinkling lights framing the sunny street view.",
       "slot": "windowLights",
-      "priceCoins": 740,
+      "priceCoins": 1660,
       "previewAsset": "assets/images/restaurant/win_fairy_blush.webp",
       "sceneAsset": "assets/images/restaurant/win_fairy_blush_f0.webp",
       "buffSummary": "+9% tips, +1 daily guest"
@@ -1503,7 +1503,7 @@
       "name": "Firefly Garden String",
       "description": "Gentle sage lantern bulbs glowing above the window herbs.",
       "slot": "windowLights",
-      "priceCoins": 875,
+      "priceCoins": 1970,
       "previewAsset": "assets/images/restaurant/win_fairy_sage.webp",
       "sceneAsset": "assets/images/restaurant/win_fairy_sage_f0.webp",
       "buffSummary": "+10% patience, +8% XP"
@@ -1522,7 +1522,7 @@
       "name": "Chalkboard Floor Stand",
       "description": "Hand-drawn wooden A-frame specials stand by the front door.",
       "slot": "floorSign",
-      "priceCoins": 535,
+      "priceCoins": 1200,
       "previewAsset": "assets/images/restaurant/sign_chalkboard.webp",
       "sceneAsset": "assets/images/restaurant/sign_chalkboard_f0.webp",
       "buffSummary": "+10% XP, +4% tips"
@@ -1541,13 +1541,13 @@
       "name": "Sage Herb Menu Stand",
       "description": "Painted sage A-frame welcoming hungry lunch neighbors.",
       "slot": "floorSign",
-      "priceCoins": 780,
+      "priceCoins": 1750,
       "previewAsset": "assets/images/restaurant/sign_sage_menu.webp",
       "sceneAsset": "assets/images/restaurant/sign_sage_menu_f0.webp",
       "buffSummary": "+7% patience, +12% XP"
     },
     {
-      "priceGems": 3,
+      "priceGems": 6,
       "requiredChapter": 6,
       "framePrefix": "assets/images/restaurant/sign_pink_cafe_f",
       "frameCount": 4,
@@ -1560,7 +1560,7 @@
       "name": "Blush Specials Stand",
       "description": "Sweet pastel wooden A-frame drawing passersby inside.",
       "slot": "floorSign",
-      "priceCoins": 1030,
+      "priceCoins": 2310,
       "previewAsset": "assets/images/restaurant/sign_pink_cafe.webp",
       "sceneAsset": "assets/images/restaurant/sign_pink_cafe_f0.webp",
       "buffSummary": "+10% tips, +1 daily guest"
@@ -1598,7 +1598,7 @@
       "name": "Sunny Daisy Vase",
       "description": "Terracotta vase bursting with swaying morning daisies.",
       "slot": "counterLeft",
-      "priceCoins": 375,
+      "priceCoins": 840,
       "previewAsset": "assets/images/restaurant/decor_flower_vase.webp",
       "sceneAsset": "assets/images/restaurant/decor_flower_vase_f0.webp",
       "buffSummary": "+6% customer patience"
@@ -1617,13 +1617,13 @@
       "name": "Oregano & Chili Rack",
       "description": "Sparkling glass herb jars guests sprinkle on slices.",
       "slot": "counterLeft",
-      "priceCoins": 585,
+      "priceCoins": 1320,
       "previewAsset": "assets/images/restaurant/decor_spice_rack.webp",
       "sceneAsset": "assets/images/restaurant/decor_spice_rack_f0.webp",
       "buffSummary": "+8% tip bonus"
     },
     {
-      "priceGems": 3,
+      "priceGems": 6,
       "requiredChapter": 4,
       "framePrefix": "assets/images/restaurant/decor_lucky_cat_f",
       "frameCount": 4,
@@ -1636,7 +1636,7 @@
       "name": "Beckoning Lucky Cat",
       "description": "Waving cat figurine inviting generous tips.",
       "slot": "counterLeft",
-      "priceCoins": 875,
+      "priceCoins": 1970,
       "previewAsset": "assets/images/restaurant/decor_lucky_cat.webp",
       "sceneAsset": "assets/images/restaurant/decor_lucky_cat_f0.webp",
       "buffSummary": "+12% tip bonus"
@@ -1674,7 +1674,7 @@
       "name": "Brass Cash Register",
       "description": "Vintage cream register with crisp cheerful coin ring.",
       "slot": "counterRight",
-      "priceCoins": 610,
+      "priceCoins": 1370,
       "previewAsset": "assets/images/restaurant/decor_register.webp",
       "sceneAsset": "assets/images/restaurant/decor_register_f0.webp",
       "buffSummary": "+8% tips, +5% XP"
@@ -1693,13 +1693,13 @@
       "name": "Steaming Espresso Bar",
       "description": "Puffs warm steam and serves lattes to waiting guests.",
       "slot": "counterRight",
-      "priceCoins": 935,
+      "priceCoins": 2100,
       "previewAsset": "assets/images/restaurant/decor_espresso.webp",
       "sceneAsset": "assets/images/restaurant/decor_espresso_f0.webp",
       "buffSummary": "+10% patience, +6% tips"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 6,
       "framePrefix": "assets/images/restaurant/decor_jukebox_f",
       "frameCount": 4,
@@ -1712,7 +1712,7 @@
       "name": "Retro Mini Jukebox",
       "description": "Bouncing tabletop player spinning warm acoustic tunes.",
       "slot": "counterRight",
-      "priceCoins": 1290,
+      "priceCoins": 2900,
       "previewAsset": "assets/images/restaurant/decor_jukebox.webp",
       "sceneAsset": "assets/images/restaurant/decor_jukebox_f0.webp",
       "buffSummary": "+12% patience, +10% tips"
@@ -1750,7 +1750,7 @@
       "name": "Cat Paw Stamp Box",
       "description": "Pastel pink takeaway box stamped with cute cat paws.",
       "slot": "pizzaBox",
-      "priceCoins": 430,
+      "priceCoins": 970,
       "previewAsset": "assets/images/restaurant/box_pink.webp",
       "sceneAsset": "assets/images/restaurant/box_pink.webp",
       "buffSummary": "+6% tip bonus"
@@ -1769,13 +1769,13 @@
       "name": "Garden Herb Box",
       "description": "Fresh sage-green box printed with a basil seal.",
       "slot": "pizzaBox",
-      "priceCoins": 720,
+      "priceCoins": 1620,
       "previewAsset": "assets/images/restaurant/box_sage.webp",
       "sceneAsset": "assets/images/restaurant/box_sage.webp",
       "buffSummary": "+8% tips, +8% XP"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 8,
       "framePrefix": null,
       "frameCount": 1,
@@ -1788,13 +1788,13 @@
       "name": "Champion Gold Seal Box",
       "description": "Butter-gold foil box marked with a championship star.",
       "slot": "pizzaBox",
-      "priceCoins": 1215,
+      "priceCoins": 2730,
       "previewAsset": "assets/images/restaurant/box_gold.webp",
       "sceneAsset": "assets/images/restaurant/box_gold.webp",
       "buffSummary": "+14% tips, +12% XP"
     },
     {
-      "priceGems": 3,
+      "priceGems": 6,
       "requiredChapter": 2,
       "framePrefix": "assets/images/restaurant/pet_mochi_cat_f",
       "frameCount": 4,
@@ -1807,13 +1807,13 @@
       "name": "Cream Sill Kitten",
       "description": "Sweet tabby kitten who naps on the sill and purrs when tapped.",
       "slot": "pet",
-      "priceCoins": 610,
+      "priceCoins": 1370,
       "previewAsset": "assets/images/restaurant/pet_mochi_cat_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_mochi_cat_f0.webp",
       "buffSummary": "+8% patience, +5% tips (Tap to pet!)"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 4,
       "framePrefix": "assets/images/restaurant/pet_ginger_cat_f",
       "frameCount": 4,
@@ -1826,13 +1826,13 @@
       "name": "Ginger Crust Cat",
       "description": "Warm orange shop cat who loves the brick oven smell.",
       "slot": "pet",
-      "priceCoins": 935,
+      "priceCoins": 2100,
       "previewAsset": "assets/images/restaurant/pet_ginger_cat_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_ginger_cat_f0.webp",
       "buffSummary": "+10% patience, +9% tips (Tap to pet!)"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 7,
       "framePrefix": "assets/images/restaurant/pet_midnight_cat_f",
       "frameCount": 4,
@@ -1845,13 +1845,13 @@
       "name": "Midnight Lucky Cat",
       "description": "Sleek night-coat kitten loved by late-market guests.",
       "slot": "pet",
-      "priceCoins": 1370,
+      "priceCoins": 3080,
       "previewAsset": "assets/images/restaurant/pet_midnight_cat_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_midnight_cat_f0.webp",
       "buffSummary": "+14% patience, +12% tips"
     },
     {
-      "priceGems": 3,
+      "priceGems": 6,
       "requiredChapter": 2,
       "framePrefix": "assets/images/restaurant/mascot_pizza_pal_f",
       "frameCount": 4,
@@ -1864,13 +1864,13 @@
       "name": "Slice Shop Mascot",
       "description": "Life-size slice greeter standing proudly inside the shop door.",
       "slot": "mascot",
-      "priceCoins": 800,
+      "priceCoins": 1800,
       "previewAsset": "assets/images/restaurant/mascot_pizza_pal_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_pizza_pal_f0.webp",
       "buffSummary": "+1 daily guest, +6% tips (Inside shop!)"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 5,
       "framePrefix": "assets/images/restaurant/mascot_cat_sign_f",
       "frameCount": 4,
@@ -1883,7 +1883,7 @@
       "name": "Cat Chef Mascot",
       "description": "Life-size pink cat chef welcoming guests inside the pizzeria.",
       "slot": "mascot",
-      "priceCoins": 1320,
+      "priceCoins": 2970,
       "previewAsset": "assets/images/restaurant/mascot_cat_sign_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_cat_sign_f0.webp",
       "buffSummary": "+2 daily guests, +10% tips (Inside shop!)"
@@ -1902,7 +1902,7 @@
       "name": "Market Street Print",
       "description": "A framed afternoon street scene from the neighborhood print stall.",
       "slot": "wallArt",
-      "priceCoins": 150,
+      "priceCoins": 340,
       "previewAsset": "assets/images/restaurant/street_print.webp",
       "sceneAsset": "assets/images/restaurant/street_print_f0.webp",
       "buffSummary": "+2% patience"
@@ -1921,7 +1921,7 @@
       "name": "Joinery Counter",
       "description": "Six recessed walnut panels sit under a solid butcher-block rim.",
       "slot": "counter",
-      "priceCoins": 1410,
+      "priceCoins": 3170,
       "previewAsset": "assets/images/restaurant/thumb_walnut_panel.webp",
       "sceneAsset": "assets/images/restaurant/walnut_panel.webp",
       "buffSummary": "+4% XP"
@@ -1940,7 +1940,7 @@
       "name": "Arcade Tile Counter",
       "description": "Cream limestone on a row of tiled terracotta arches.",
       "slot": "counter",
-      "priceCoins": 2915,
+      "priceCoins": 6550,
       "previewAsset": "assets/images/restaurant/thumb_arcade_tile.webp",
       "sceneAsset": "assets/images/restaurant/arcade_tile.webp",
       "buffSummary": "+10% tips"
@@ -1959,7 +1959,7 @@
       "name": "Bakery Bread Case",
       "description": "An arched oak cabinet with two shelves of fresh loaves.",
       "slot": "counterLeft",
-      "priceCoins": 620,
+      "priceCoins": 1390,
       "previewAsset": "assets/images/restaurant/bread_cabinet.webp",
       "sceneAsset": "assets/images/restaurant/bread_cabinet_f0.webp",
       "buffSummary": "+5% patience"
@@ -1978,7 +1978,7 @@
       "name": "Hand-cranked Till",
       "description": "Cream keys, a brass bell, and a working walnut crank.",
       "slot": "counterRight",
-      "priceCoins": 1155,
+      "priceCoins": 2600,
       "previewAsset": "assets/images/restaurant/brass_register.webp",
       "sceneAsset": "assets/images/restaurant/brass_register_f0.webp",
       "buffSummary": "+8% tips"
@@ -1997,7 +1997,7 @@
       "name": "The Corner Booth",
       "description": "Upholstered booths and walnut tables give families room to share.",
       "slot": "tables",
-      "priceCoins": 2125,
+      "priceCoins": 4780,
       "previewAsset": "assets/images/restaurant/banquette.webp",
       "sceneAsset": "assets/images/restaurant/banquette_scene.webp",
       "buffSummary": "+1 daily guest"
@@ -2016,7 +2016,7 @@
       "name": "Provencal Lavender Plaster",
       "description": "Soft lavender stripes and herb-tinted wood trim from countryside bakeries.",
       "slot": "wallpaper",
-      "priceCoins": 1090,
+      "priceCoins": 2450,
       "previewAsset": "assets/images/restaurant/thumb_wall_lavender.webp",
       "sceneAsset": "assets/images/restaurant/wall_lavender.webp",
       "buffSummary": "+9% patience, +6% tips"
@@ -2035,7 +2035,7 @@
       "name": "Amalfi Coastal Wainscot",
       "description": "Breezy harbor-blue stripes that bring seaside calm to lunch rush.",
       "slot": "wallpaper",
-      "priceCoins": 1460,
+      "priceCoins": 3280,
       "previewAsset": "assets/images/restaurant/thumb_wall_coastal.webp",
       "sceneAsset": "assets/images/restaurant/wall_coastal.webp",
       "buffSummary": "+11% patience, +8% XP"
@@ -2054,13 +2054,13 @@
       "name": "Tuscan Olive Tile Wall",
       "description": "Sun-warmed Mediterranean ceramic tiles framed in olive wainscot.",
       "slot": "wallpaper",
-      "priceCoins": 2015,
+      "priceCoins": 4530,
       "previewAsset": "assets/images/restaurant/thumb_wall_olive_tile.webp",
       "sceneAsset": "assets/images/restaurant/wall_olive_tile.webp",
       "buffSummary": "+12% tips, +6% oven"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 16,
       "framePrefix": null,
       "frameCount": 1,
@@ -2073,13 +2073,13 @@
       "name": "Alpine Honey Timber",
       "description": "Cozy cabin planks milled from golden honey pine.",
       "slot": "wallpaper",
-      "priceCoins": 2590,
+      "priceCoins": 5820,
       "previewAsset": "assets/images/restaurant/thumb_wall_honey_wood.webp",
       "sceneAsset": "assets/images/restaurant/wall_honey_wood.webp",
       "buffSummary": "+14% tips, +8% patience"
     },
     {
-      "priceGems": 11,
+      "priceGems": 24,
       "requiredChapter": 20,
       "framePrefix": null,
       "frameCount": 1,
@@ -2092,7 +2092,7 @@
       "name": "Grand Velvet Bistro Brick",
       "description": "Championship burgundy wainscot under crisp hand-laid cream brick.",
       "slot": "wallpaper",
-      "priceCoins": 3870,
+      "priceCoins": 8700,
       "previewAsset": "assets/images/restaurant/thumb_wall_royal_burgundy.webp",
       "sceneAsset": "assets/images/restaurant/wall_royal_burgundy.webp",
       "buffSummary": "+18% tips, +12% XP"
@@ -2111,7 +2111,7 @@
       "name": "Golden Herringbone Wood",
       "description": "Interlocking honey parquet laid by Maple Street master carpenters.",
       "slot": "flooring",
-      "priceCoins": 1175,
+      "priceCoins": 2640,
       "previewAsset": "assets/images/restaurant/thumb_floor_herringbone.webp",
       "sceneAsset": "assets/images/restaurant/floor_herringbone.webp",
       "buffSummary": "+10% tip bonus"
@@ -2130,7 +2130,7 @@
       "name": "Sage Courtyard Tile",
       "description": "Fresh botanical ceramic squares that keep the dining room airy.",
       "slot": "flooring",
-      "priceCoins": 1430,
+      "priceCoins": 3210,
       "previewAsset": "assets/images/restaurant/thumb_floor_sage_tile.webp",
       "sceneAsset": "assets/images/restaurant/floor_sage_tile.webp",
       "buffSummary": "+10% patience, +6% XP"
@@ -2149,13 +2149,13 @@
       "name": "Tuscan Terracotta Tile",
       "description": "Kiln-baked clay tiles radiating rustic Italian oven charm.",
       "slot": "flooring",
-      "priceCoins": 1945,
+      "priceCoins": 4370,
       "previewAsset": "assets/images/restaurant/thumb_floor_terracotta_hex.webp",
       "sceneAsset": "assets/images/restaurant/floor_terracotta_hex.webp",
       "buffSummary": "+12% tips, +5% oven"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 15,
       "framePrefix": null,
       "frameCount": 1,
@@ -2168,13 +2168,13 @@
       "name": "Ivory Bistro Marble",
       "description": "Polished cream stonework with gentle veined shimmer.",
       "slot": "flooring",
-      "priceCoins": 2485,
+      "priceCoins": 5590,
       "previewAsset": "assets/images/restaurant/thumb_floor_marble_cream.webp",
       "sceneAsset": "assets/images/restaurant/floor_marble_cream.webp",
       "buffSummary": "+14% tips, +8% patience"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 18,
       "framePrefix": null,
       "frameCount": 1,
@@ -2187,13 +2187,13 @@
       "name": "Midnight Slate Stone",
       "description": "Cool evening slate squares prized by late-night jazz lounges.",
       "slot": "flooring",
-      "priceCoins": 3025,
+      "priceCoins": 6800,
       "previewAsset": "assets/images/restaurant/thumb_floor_slate_stone.webp",
       "sceneAsset": "assets/images/restaurant/floor_slate_stone.webp",
       "buffSummary": "+15% tips, +10% XP"
     },
     {
-      "priceGems": 9,
+      "priceGems": 21,
       "requiredChapter": 21,
       "framePrefix": null,
       "frameCount": 1,
@@ -2206,7 +2206,7 @@
       "name": "Sunburst Maple Parquet",
       "description": "Hand-rubbed amber maple boards celebrating 100 days of baking.",
       "slot": "flooring",
-      "priceCoins": 3780,
+      "priceCoins": 8500,
       "previewAsset": "assets/images/restaurant/thumb_floor_sunburst_wood.webp",
       "sceneAsset": "assets/images/restaurant/floor_sunburst_wood.webp",
       "buffSummary": "+17% tips, +1 daily guest"
@@ -2225,13 +2225,13 @@
       "name": "Hammered Copper Bar",
       "description": "Gleaming warm copper tiles topped with a smooth oak ledge.",
       "slot": "counter",
-      "priceCoins": 1765,
+      "priceCoins": 3970,
       "previewAsset": "assets/images/restaurant/thumb_counter_copper.webp",
       "sceneAsset": "assets/images/restaurant/counter_copper.webp",
       "buffSummary": "+12% tips, +6% oven"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 12,
       "framePrefix": null,
       "frameCount": 1,
@@ -2244,13 +2244,13 @@
       "name": "Provencal Lavender Bar",
       "description": "Pastel lavender scalloped counter straight out of a flower-lined patisserie.",
       "slot": "counter",
-      "priceCoins": 2230,
+      "priceCoins": 5010,
       "previewAsset": "assets/images/restaurant/thumb_counter_lavender.webp",
       "sceneAsset": "assets/images/restaurant/counter_lavender.webp",
       "buffSummary": "+12% patience, +8% tips"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 18,
       "framePrefix": null,
       "frameCount": 1,
@@ -2263,13 +2263,13 @@
       "name": "Dark Espresso Oak Bar",
       "description": "Deep roasted oak panels tailored for Alpine lodge evenings.",
       "slot": "counter",
-      "priceCoins": 3310,
+      "priceCoins": 7440,
       "previewAsset": "assets/images/restaurant/thumb_counter_espresso_oak.webp",
       "sceneAsset": "assets/images/restaurant/counter_espresso_oak.webp",
       "buffSummary": "+15% tips, +10% XP"
     },
     {
-      "priceGems": 12,
+      "priceGems": 27,
       "requiredChapter": 22,
       "framePrefix": null,
       "frameCount": 1,
@@ -2282,7 +2282,7 @@
       "name": "Gilded Champion Marble",
       "description": "Butter-gold inlaid serving bar worthy of the Golden Peel title.",
       "slot": "counter",
-      "priceCoins": 4465,
+      "priceCoins": 10040,
       "previewAsset": "assets/images/restaurant/thumb_counter_gold_bistro.webp",
       "sceneAsset": "assets/images/restaurant/counter_gold_bistro.webp",
       "buffSummary": "+20% tips, +10% patience"
@@ -2301,7 +2301,7 @@
       "name": "Classic Red Gingham Sets",
       "description": "Nostalgic checkered tablecloths honoring 1978 neighborhood pizzerias.",
       "slot": "tables",
-      "priceCoins": 920,
+      "priceCoins": 2070,
       "previewAsset": "assets/images/restaurant/thumb_table_checker_cloth.webp",
       "sceneAsset": "assets/images/restaurant/table_checker_cloth.webp",
       "buffSummary": "+9% tips, +5% patience"
@@ -2320,7 +2320,7 @@
       "name": "Parisian Marble Rounds",
       "description": "Crisp cream bistro rounds that brighten every afternoon slice.",
       "slot": "tables",
-      "priceCoins": 1345,
+      "priceCoins": 3020,
       "previewAsset": "assets/images/restaurant/thumb_table_marble_bistro.webp",
       "sceneAsset": "assets/images/restaurant/table_marble_bistro.webp",
       "buffSummary": "+11% tips, +6% XP"
@@ -2339,13 +2339,13 @@
       "name": "Farmhouse Walnut Sets",
       "description": "Heavy toasted timber dining sets crafted for harvest feasts.",
       "slot": "tables",
-      "priceCoins": 1730,
+      "priceCoins": 3890,
       "previewAsset": "assets/images/restaurant/thumb_table_walnut_rustic.webp",
       "sceneAsset": "assets/images/restaurant/table_walnut_rustic.webp",
       "buffSummary": "+11% patience, +7% tips"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 14,
       "framePrefix": null,
       "frameCount": 1,
@@ -2358,13 +2358,13 @@
       "name": "Lavender Linen Tables",
       "description": "Soft lavender cushioned seating for relaxed coffee and slices.",
       "slot": "tables",
-      "priceCoins": 2375,
+      "priceCoins": 5340,
       "previewAsset": "assets/images/restaurant/thumb_table_lavender_cafe.webp",
       "sceneAsset": "assets/images/restaurant/table_lavender_cafe.webp",
       "buffSummary": "+14% patience, +9% tips"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 17,
       "framePrefix": null,
       "frameCount": 1,
@@ -2377,13 +2377,13 @@
       "name": "Amalfi Coastal Sets",
       "description": "Sea-breeze painted terrace seating with harbor charm.",
       "slot": "tables",
-      "priceCoins": 2915,
+      "priceCoins": 6550,
       "previewAsset": "assets/images/restaurant/thumb_table_coastal_wicker.webp",
       "sceneAsset": "assets/images/restaurant/table_coastal_wicker.webp",
       "buffSummary": "+14% patience, +12% XP"
     },
     {
-      "priceGems": 11,
+      "priceGems": 24,
       "requiredChapter": 22,
       "framePrefix": null,
       "frameCount": 1,
@@ -2396,7 +2396,7 @@
       "name": "Velvet Grand Banquettes",
       "description": "Plush crimson-velvet dining booths reserved for Maple Street legends.",
       "slot": "tables",
-      "priceCoins": 4230,
+      "priceCoins": 9510,
       "previewAsset": "assets/images/restaurant/thumb_table_royal_booth.webp",
       "sceneAsset": "assets/images/restaurant/table_royal_booth.webp",
       "buffSummary": "+18% tips, +1 daily guest"
@@ -2415,7 +2415,7 @@
       "name": "Blush Patisserie Dome",
       "description": "Soft rose-glazed ceramic dome baking delicate golden crusts.",
       "slot": "ovenSkin",
-      "priceCoins": 885,
+      "priceCoins": 1990,
       "previewAsset": "assets/images/restaurant/oven_blush_dome_f0.webp",
       "sceneAsset": "assets/images/restaurant/oven_blush_dome_f0.webp",
       "buffSummary": "+10% bake speed, +5% calm"
@@ -2434,7 +2434,7 @@
       "name": "Cottage Cream Hearth",
       "description": "Sun-baked stucco wood oven radiating cozy village warmth.",
       "slot": "ovenSkin",
-      "priceCoins": 1260,
+      "priceCoins": 2830,
       "previewAsset": "assets/images/restaurant/oven_cream_stucco_f0.webp",
       "sceneAsset": "assets/images/restaurant/oven_cream_stucco_f0.webp",
       "buffSummary": "+14% bake speed, +6% XP"
@@ -2453,13 +2453,13 @@
       "name": "Tuscan Kiln Arch",
       "description": "Deep roasted terracotta brick hearth engineered for crisp bubbly rims.",
       "slot": "ovenSkin",
-      "priceCoins": 1945,
+      "priceCoins": 4370,
       "previewAsset": "assets/images/restaurant/oven_terracotta_arch_f0.webp",
       "sceneAsset": "assets/images/restaurant/oven_terracotta_arch_f0.webp",
       "buffSummary": "+16% bake speed, +8% tips"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 13,
       "framePrefix": "assets/images/restaurant/oven_cobalt_tile_f",
       "frameCount": 4,
@@ -2472,13 +2472,13 @@
       "name": "Amalfi Cobalt Mosaic",
       "description": "Hand-laid Mediterranean blue tiles retaining steady stone heat.",
       "slot": "ovenSkin",
-      "priceCoins": 2485,
+      "priceCoins": 5590,
       "previewAsset": "assets/images/restaurant/oven_cobalt_tile_f0.webp",
       "sceneAsset": "assets/images/restaurant/oven_cobalt_tile_f0.webp",
       "buffSummary": "+20% bake speed, +8% calm"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 16,
       "framePrefix": "assets/images/restaurant/oven_matcha_stone_f",
       "frameCount": 4,
@@ -2491,13 +2491,13 @@
       "name": "Matcha Zen Stone Oven",
       "description": "Smooth olive-stone dome with whisper-quiet even heat flow.",
       "slot": "ovenSkin",
-      "priceCoins": 3025,
+      "priceCoins": 6800,
       "previewAsset": "assets/images/restaurant/oven_matcha_stone_f0.webp",
       "sceneAsset": "assets/images/restaurant/oven_matcha_stone_f0.webp",
       "buffSummary": "+22% bake speed, +10% XP"
     },
     {
-      "priceGems": 9,
+      "priceGems": 21,
       "requiredChapter": 19,
       "framePrefix": "assets/images/restaurant/oven_brass_vintage_f",
       "frameCount": 4,
@@ -2510,13 +2510,13 @@
       "name": "Antique Brass Brasserie",
       "description": "Riveted brass dome built to power rapid multi-pie dinner rushes.",
       "slot": "ovenSkin",
-      "priceCoins": 3670,
+      "priceCoins": 8250,
       "previewAsset": "assets/images/restaurant/oven_brass_vintage_f0.webp",
       "sceneAsset": "assets/images/restaurant/oven_brass_vintage_f0.webp",
       "buffSummary": "+25% bake speed, +12% tips"
     },
     {
-      "priceGems": 14,
+      "priceGems": 32,
       "requiredChapter": 23,
       "framePrefix": "assets/images/restaurant/oven_golden_crown_f",
       "frameCount": 4,
@@ -2529,7 +2529,7 @@
       "name": "Golden Peel Champion Hearth",
       "description": "Legendary gold-leaf hearth forged for the undisputed master of Maple Street.",
       "slot": "ovenSkin",
-      "priceCoins": 5005,
+      "priceCoins": 11250,
       "previewAsset": "assets/images/restaurant/oven_golden_crown_f0.webp",
       "sceneAsset": "assets/images/restaurant/oven_golden_crown_f0.webp",
       "buffSummary": "+30% bake speed, +15% tips"
@@ -2548,7 +2548,7 @@
       "name": "Walnut Pizzeria Wall Clock",
       "description": "Ticking vintage round wall clock keeping dinner rushes right on beat.",
       "slot": "wallArt",
-      "priceCoins": 415,
+      "priceCoins": 930,
       "previewAsset": "assets/images/restaurant/art_vintage_clock.webp",
       "sceneAsset": "assets/images/restaurant/art_vintage_clock_f0.webp",
       "buffSummary": "+6% customer patience"
@@ -2567,7 +2567,7 @@
       "name": "Chalkboard Specials Wall",
       "description": "Hand-chalked daily slice specials framed in warm rustic timber.",
       "slot": "wallArt",
-      "priceCoins": 665,
+      "priceCoins": 1490,
       "previewAsset": "assets/images/restaurant/art_pizza_menu.webp",
       "sceneAsset": "assets/images/restaurant/art_pizza_menu_f0.webp",
       "buffSummary": "+7% tips, +5% XP"
@@ -2586,13 +2586,13 @@
       "name": "Rosemary & Berry Wreath",
       "description": "Fragrant woven botanical wreath fresh from Sunrise Valley Farm.",
       "slot": "wallArt",
-      "priceCoins": 1155,
+      "priceCoins": 2600,
       "previewAsset": "assets/images/restaurant/art_herb_wreath.webp",
       "sceneAsset": "assets/images/restaurant/art_herb_wreath_f0.webp",
       "buffSummary": "+9% patience, +6% tips"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 10,
       "framePrefix": "assets/images/restaurant/art_cat_portrait_f",
       "frameCount": 4,
@@ -2605,13 +2605,13 @@
       "name": "Chef Mochi Wall Portrait",
       "description": "Beloved framed painting of Maple Street's favorite barista cat.",
       "slot": "wallArt",
-      "priceCoins": 1655,
+      "priceCoins": 3720,
       "previewAsset": "assets/images/restaurant/art_cat_portrait.webp",
       "sceneAsset": "assets/images/restaurant/art_cat_portrait_f0.webp",
       "buffSummary": "+11% tips, +7% patience"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 13,
       "framePrefix": "assets/images/restaurant/art_harbor_sunset_f",
       "frameCount": 4,
@@ -2624,13 +2624,13 @@
       "name": "Amalfi Sunset Canvas",
       "description": "Warm coastal painting reminding guests of breezy Mediterranean evenings.",
       "slot": "wallArt",
-      "priceCoins": 2230,
+      "priceCoins": 5010,
       "previewAsset": "assets/images/restaurant/art_harbor_sunset.webp",
       "sceneAsset": "assets/images/restaurant/art_harbor_sunset_f0.webp",
       "buffSummary": "+12% patience, +10% XP"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 17,
       "framePrefix": "assets/images/restaurant/art_copper_pans_f",
       "frameCount": 4,
@@ -2643,13 +2643,13 @@
       "name": "Hammered Copper Pan Rack",
       "description": "Gleaming chef-grade baking pans hung neatly along an oak rail.",
       "slot": "wallArt",
-      "priceCoins": 2845,
+      "priceCoins": 6390,
       "previewAsset": "assets/images/restaurant/art_copper_pans.webp",
       "sceneAsset": "assets/images/restaurant/art_copper_pans_f0.webp",
       "buffSummary": "+10% oven, +12% tips"
     },
     {
-      "priceGems": 11,
+      "priceGems": 24,
       "requiredChapter": 21,
       "framePrefix": "assets/images/restaurant/art_golden_award_f",
       "frameCount": 4,
@@ -2662,7 +2662,7 @@
       "name": "Golden Peel Honor Plaque",
       "description": "Framed culinary ribbon honoring Maple Street's greatest artisan baker.",
       "slot": "wallArt",
-      "priceCoins": 4030,
+      "priceCoins": 9060,
       "previewAsset": "assets/images/restaurant/art_golden_award.webp",
       "sceneAsset": "assets/images/restaurant/art_golden_award_f0.webp",
       "buffSummary": "+16% tips, +1 daily guest"
@@ -2681,13 +2681,13 @@
       "name": "Warm Paper Cafe Lanterns",
       "description": "Cozy wooden-rimmed paper lanterns casting soft golden glow.",
       "slot": "ceilingLights",
-      "priceCoins": 920,
+      "priceCoins": 2070,
       "previewAsset": "assets/images/restaurant/lamp_lantern.webp",
       "sceneAsset": "assets/images/restaurant/lamp_lantern_f0.webp",
       "buffSummary": "+9% patience, +5% tips"
     },
     {
-      "priceGems": 3,
+      "priceGems": 6,
       "requiredChapter": 8,
       "framePrefix": "assets/images/restaurant/lamp_lantern_blush_f",
       "frameCount": 4,
@@ -2700,7 +2700,7 @@
       "name": "Sakura Blush Lanterns",
       "description": "Pastel pink lantern globes swaying softly over cozy tables.",
       "slot": "ceilingLights",
-      "priceCoins": 1325,
+      "priceCoins": 2980,
       "previewAsset": "assets/images/restaurant/lamp_lantern_blush.webp",
       "sceneAsset": "assets/images/restaurant/lamp_lantern_blush_f0.webp",
       "buffSummary": "+10% patience, +8% tips"
@@ -2719,13 +2719,13 @@
       "name": "Artisan Stained-Glass Domes",
       "description": "Terracotta, sage, and butter mosaic glass shades from vintage parlors.",
       "slot": "ceilingLights",
-      "priceCoins": 1835,
+      "priceCoins": 4120,
       "previewAsset": "assets/images/restaurant/lamp_stained.webp",
       "sceneAsset": "assets/images/restaurant/lamp_stained_f0.webp",
       "buffSummary": "+12% tips, +7% XP"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 14,
       "framePrefix": "assets/images/restaurant/lamp_stained_coastal_f",
       "frameCount": 4,
@@ -2738,13 +2738,13 @@
       "name": "Coastal Sea-Glass Domes",
       "description": "Hand-leaded ocean glass shades glowing cool and inviting.",
       "slot": "ceilingLights",
-      "priceCoins": 2305,
+      "priceCoins": 5180,
       "previewAsset": "assets/images/restaurant/lamp_stained_coastal.webp",
       "sceneAsset": "assets/images/restaurant/lamp_stained_coastal_f0.webp",
       "buffSummary": "+12% patience, +10% XP"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 17,
       "framePrefix": "assets/images/restaurant/lamp_chandelier_f",
       "frameCount": 4,
@@ -2757,13 +2757,13 @@
       "name": "Wrought-Iron Candle Chandeliers",
       "description": "Three-candle bistro fixtures lending timeless evening romance.",
       "slot": "ceilingLights",
-      "priceCoins": 2845,
+      "priceCoins": 6390,
       "previewAsset": "assets/images/restaurant/lamp_chandelier.webp",
       "sceneAsset": "assets/images/restaurant/lamp_chandelier_f0.webp",
       "buffSummary": "+14% tips, +9% patience"
     },
     {
-      "priceGems": 8,
+      "priceGems": 18,
       "requiredChapter": 20,
       "framePrefix": "assets/images/restaurant/lamp_star_f",
       "frameCount": 4,
@@ -2776,13 +2776,13 @@
       "name": "Celestial Starburst Lights",
       "description": "Mid-century cream starburst fixtures sparkling above the counter.",
       "slot": "ceilingLights",
-      "priceCoins": 3455,
+      "priceCoins": 7760,
       "previewAsset": "assets/images/restaurant/lamp_star.webp",
       "sceneAsset": "assets/images/restaurant/lamp_star_f0.webp",
       "buffSummary": "+16% tips, +11% XP"
     },
     {
-      "priceGems": 12,
+      "priceGems": 27,
       "requiredChapter": 23,
       "framePrefix": "assets/images/restaurant/lamp_star_gold_f",
       "frameCount": 4,
@@ -2795,7 +2795,7 @@
       "name": "Royal Gilded Starbursts",
       "description": "Pure gold-plated starburst lamps illuminating championship nights.",
       "slot": "ceilingLights",
-      "priceCoins": 4355,
+      "priceCoins": 9790,
       "previewAsset": "assets/images/restaurant/lamp_star_gold.webp",
       "sceneAsset": "assets/images/restaurant/lamp_star_gold_f0.webp",
       "buffSummary": "+19% tips, +1 daily guest"
@@ -2814,7 +2814,7 @@
       "name": "Pastel Bakery Pennants",
       "description": "Cheerful triangle fabric flags fluttering across the sunny window.",
       "slot": "windowLights",
-      "priceCoins": 580,
+      "priceCoins": 1300,
       "previewAsset": "assets/images/restaurant/win_bunting_pastel.webp",
       "sceneAsset": "assets/images/restaurant/win_bunting_pastel_f0.webp",
       "buffSummary": "+7% patience, +4% tips"
@@ -2833,7 +2833,7 @@
       "name": "Harvest Festival Pennants",
       "description": "Festive terracotta and butter banners welcoming festival crowds.",
       "slot": "windowLights",
-      "priceCoins": 985,
+      "priceCoins": 2210,
       "previewAsset": "assets/images/restaurant/win_bunting_terracotta.webp",
       "sceneAsset": "assets/images/restaurant/win_bunting_terracotta_f0.webp",
       "buffSummary": "+9% tips, +6% XP"
@@ -2852,7 +2852,7 @@
       "name": "Trailing Rosemary Ivy Garland",
       "description": "Lush botanical vine dotted with tiny terracotta berries.",
       "slot": "windowLights",
-      "priceCoins": 1290,
+      "priceCoins": 2900,
       "previewAsset": "assets/images/restaurant/win_ivy_vine.webp",
       "sceneAsset": "assets/images/restaurant/win_ivy_vine_f0.webp",
       "buffSummary": "+11% patience, +7% XP"
@@ -2871,13 +2871,13 @@
       "name": "Amalfi Lemon Swag",
       "description": "Sunny citrus garland celebrating bright coastal summers.",
       "slot": "windowLights",
-      "priceCoins": 1765,
+      "priceCoins": 3970,
       "previewAsset": "assets/images/restaurant/win_citrus_garland.webp",
       "sceneAsset": "assets/images/restaurant/win_citrus_garland_f0.webp",
       "buffSummary": "+11% tips, +8% patience"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 14,
       "framePrefix": "assets/images/restaurant/win_lantern_amber_f",
       "frameCount": 4,
@@ -2890,13 +2890,13 @@
       "name": "Amber Glow String Bulbs",
       "description": "Warm honey-amber cafe bulbs casting cozy sunset reflections.",
       "slot": "windowLights",
-      "priceCoins": 2195,
+      "priceCoins": 4930,
       "previewAsset": "assets/images/restaurant/win_lantern_amber.webp",
       "sceneAsset": "assets/images/restaurant/win_lantern_amber_f0.webp",
       "buffSummary": "+12% tips, +5% oven"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 16,
       "framePrefix": "assets/images/restaurant/win_lavender_twinkle_f",
       "frameCount": 4,
@@ -2909,13 +2909,13 @@
       "name": "Lavender Dream Lights",
       "description": "Soft violet twinkling bulbs framing the patisserie window.",
       "slot": "windowLights",
-      "priceCoins": 2630,
+      "priceCoins": 5910,
       "previewAsset": "assets/images/restaurant/win_lavender_twinkle.webp",
       "sceneAsset": "assets/images/restaurant/win_lavender_twinkle_f0.webp",
       "buffSummary": "+13% patience, +9% tips"
     },
     {
-      "priceGems": 8,
+      "priceGems": 18,
       "requiredChapter": 19,
       "framePrefix": "assets/images/restaurant/win_snowdrop_crystal_f",
       "frameCount": 4,
@@ -2928,13 +2928,13 @@
       "name": "Snowdrop Crystal String",
       "description": "Shimmering starlight bulbs beloved during evening jazz rushes.",
       "slot": "windowLights",
-      "priceCoins": 3205,
+      "priceCoins": 7200,
       "previewAsset": "assets/images/restaurant/win_snowdrop_crystal.webp",
       "sceneAsset": "assets/images/restaurant/win_snowdrop_crystal_f0.webp",
       "buffSummary": "+14% tips, +1 daily guest"
     },
     {
-      "priceGems": 11,
+      "priceGems": 24,
       "requiredChapter": 23,
       "framePrefix": "assets/images/restaurant/win_champion_gold_f",
       "frameCount": 4,
@@ -2947,7 +2947,7 @@
       "name": "Golden Championship Sparklers",
       "description": "Radiant butter-gold festive bulbs celebrating Maple Street mastery.",
       "slot": "windowLights",
-      "priceCoins": 4105,
+      "priceCoins": 9230,
       "previewAsset": "assets/images/restaurant/win_champion_gold.webp",
       "sceneAsset": "assets/images/restaurant/win_champion_gold_f0.webp",
       "buffSummary": "+17% tips, +14% XP"
@@ -2966,7 +2966,7 @@
       "name": "Pizza Slice Timber Post",
       "description": "Charming hand-carved slice arrow guiding hungry neighbors inside.",
       "slot": "floorSign",
-      "priceCoins": 665,
+      "priceCoins": 1490,
       "previewAsset": "assets/images/restaurant/sign_wood_arrow.webp",
       "sceneAsset": "assets/images/restaurant/sign_wood_arrow_f0.webp",
       "buffSummary": "+7% tip bonus"
@@ -2974,8 +2974,8 @@
     {
       "priceGems": 0,
       "requiredChapter": 7,
-      "framePrefix": "assets/images/restaurant/sign_wood_arrow_sage_f",
-      "frameCount": 4,
+      "framePrefix": null,
+      "frameCount": 1,
       "tipBonusPct": 0,
       "patienceBonusPct": 0.08,
       "ovenSpeedBonusPct": 0,
@@ -2983,11 +2983,11 @@
       "extraGuests": 0,
       "id": "sign_wood_arrow_sage",
       "name": "Garden Herb Arrow Stand",
-      "description": "Sage-washed slice signpost celebrating organic farm toppings.",
+      "description": "A wheat sprig marks the way on a sage-green timber arrow.",
       "slot": "floorSign",
-      "priceCoins": 1155,
-      "previewAsset": "assets/images/restaurant/sign_wood_arrow_sage.webp",
-      "sceneAsset": "assets/images/restaurant/sign_wood_arrow_sage_f0.webp",
+      "priceCoins": 2600,
+      "previewAsset": "assets/images/restaurant/sign_carved_garden_arrow.webp",
+      "sceneAsset": "assets/images/restaurant/sign_carved_garden_arrow.webp",
       "buffSummary": "+8% patience, +9% XP"
     },
     {
@@ -3004,28 +3004,28 @@
       "name": "Daisy Planter Welcome Box",
       "description": "Terracotta bloom box bursting with sunny daisies by the entrance.",
       "slot": "floorSign",
-      "priceCoins": 1460,
+      "priceCoins": 3280,
       "previewAsset": "assets/images/restaurant/sign_flower_cart.webp",
       "sceneAsset": "assets/images/restaurant/sign_flower_cart_f0.webp",
       "buffSummary": "+11% patience, +6% tips"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 12,
-      "framePrefix": "assets/images/restaurant/sign_flower_cart_blush_f",
-      "frameCount": 4,
+      "framePrefix": null,
+      "frameCount": 1,
       "tipBonusPct": 0,
       "patienceBonusPct": 0.12,
       "ovenSpeedBonusPct": 0,
       "xpBonusPct": 0,
       "extraGuests": 1,
       "id": "sign_flower_cart_blush",
-      "name": "Blush Blossom Planter Stand",
-      "description": "Pastel rose bloom planter creating an instant photo spot.",
+      "name": "Blush Blossom Cart",
+      "description": "Blush daisies fill a rosewood handcart with a spoked wheel.",
       "slot": "floorSign",
-      "priceCoins": 2015,
-      "previewAsset": "assets/images/restaurant/sign_flower_cart_blush.webp",
-      "sceneAsset": "assets/images/restaurant/sign_flower_cart_blush_f0.webp",
+      "priceCoins": 4530,
+      "previewAsset": "assets/images/restaurant/sign_blush_blossom_cart.webp",
+      "sceneAsset": "assets/images/restaurant/sign_blush_blossom_cart.webp",
       "buffSummary": "+12% patience, +1 guest"
     },
     {
@@ -3042,16 +3042,16 @@
       "name": "Walnut Bistro Menu Easel",
       "description": "Elegant dark-timber studio easel showcasing tonight's house pie.",
       "slot": "floorSign",
-      "priceCoins": 2450,
+      "priceCoins": 5510,
       "previewAsset": "assets/images/restaurant/sign_vintage_easel.webp",
       "sceneAsset": "assets/images/restaurant/sign_vintage_easel_f0.webp",
       "buffSummary": "+12% tips, +12% XP"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 17,
-      "framePrefix": "assets/images/restaurant/sign_vintage_easel_gold_f",
-      "frameCount": 4,
+      "framePrefix": null,
+      "frameCount": 1,
       "tipBonusPct": 0.15,
       "patienceBonusPct": 0,
       "ovenSpeedBonusPct": 0,
@@ -3059,15 +3059,15 @@
       "extraGuests": 0,
       "id": "sign_vintage_easel_gold",
       "name": "Gilded Brasserie Easel",
-      "description": "Polished brass-toned menu easel drawing culinary critics inside.",
+      "description": "A chalk drawing of the house pie sits inside a brass-trimmed walnut easel.",
       "slot": "floorSign",
-      "priceCoins": 3025,
-      "previewAsset": "assets/images/restaurant/sign_vintage_easel_gold.webp",
-      "sceneAsset": "assets/images/restaurant/sign_vintage_easel_gold_f0.webp",
+      "priceCoins": 6800,
+      "previewAsset": "assets/images/restaurant/sign_brasserie_chalkboard.webp",
+      "sceneAsset": "assets/images/restaurant/sign_brasserie_chalkboard.webp",
       "buffSummary": "+15% tips, +14% XP"
     },
     {
-      "priceGems": 8,
+      "priceGems": 18,
       "requiredChapter": 20,
       "framePrefix": "assets/images/restaurant/sign_neon_open_f",
       "frameCount": 4,
@@ -3080,28 +3080,28 @@
       "name": "Blush Neon Slice Tripod",
       "description": "Softly glowing pastel neon pizza emblem lighting up twilight walks.",
       "slot": "floorSign",
-      "priceCoins": 3530,
+      "priceCoins": 7930,
       "previewAsset": "assets/images/restaurant/sign_neon_open.webp",
       "sceneAsset": "assets/images/restaurant/sign_neon_open_f0.webp",
       "buffSummary": "+15% tips, +1 daily guest"
     },
     {
-      "priceGems": 12,
+      "priceGems": 27,
       "requiredChapter": 23,
-      "framePrefix": "assets/images/restaurant/sign_neon_gold_f",
-      "frameCount": 4,
+      "framePrefix": null,
+      "frameCount": 1,
       "tipBonusPct": 0.18,
       "patienceBonusPct": 0,
       "ovenSpeedBonusPct": 0,
       "xpBonusPct": 0,
       "extraGuests": 1,
       "id": "sign_neon_gold",
-      "name": "Golden Star Slice Tripod",
-      "description": "Radiant butter-gold neon slice beacon famed all across the district.",
+      "name": "Golden Slice Marquee",
+      "description": "An amber tube traces a slice of pizza above a stepped brass foot.",
       "slot": "floorSign",
-      "priceCoins": 4410,
-      "previewAsset": "assets/images/restaurant/sign_neon_gold.webp",
-      "sceneAsset": "assets/images/restaurant/sign_neon_gold_f0.webp",
+      "priceCoins": 9910,
+      "previewAsset": "assets/images/restaurant/sign_golden_slice_marquee.webp",
+      "sceneAsset": "assets/images/restaurant/sign_golden_slice_marquee.webp",
       "buffSummary": "+18% tips, +1 daily guest"
     },
     {
@@ -3118,7 +3118,7 @@
       "name": "Parmesan & Napkin Caddy",
       "description": "Tidy oak holder with crisp napkins, grated cheese, and red chili flakes.",
       "slot": "counterLeft",
-      "priceCoins": 465,
+      "priceCoins": 1050,
       "previewAsset": "assets/images/restaurant/top_napkin_caddy.webp",
       "sceneAsset": "assets/images/restaurant/top_napkin_caddy_f0.webp",
       "buffSummary": "+6% tips, +3% patience"
@@ -3137,7 +3137,7 @@
       "name": "Biscotti Bakery Jar",
       "description": "Complimentary almond biscotti keeping waiting guests smiling.",
       "slot": "counterLeft",
-      "priceCoins": 780,
+      "priceCoins": 1750,
       "previewAsset": "assets/images/restaurant/top_cookie_jar.webp",
       "sceneAsset": "assets/images/restaurant/top_cookie_jar_f0.webp",
       "buffSummary": "+8% patience, +5% tips"
@@ -3156,7 +3156,7 @@
       "name": "Amalfi Lemon & Tomato Bowl",
       "description": "Sun-ripened harvest produce piled high in a stoneware bowl.",
       "slot": "counterLeft",
-      "priceCoins": 1175,
+      "priceCoins": 2640,
       "previewAsset": "assets/images/restaurant/top_fruit_bowl.webp",
       "sceneAsset": "assets/images/restaurant/top_fruit_bowl_f0.webp",
       "buffSummary": "+10% XP, +7% tips"
@@ -3175,13 +3175,13 @@
       "name": "Artisan Olive Oil Cruets",
       "description": "Cold-pressed Tuscan olive oil and aged balsamic on an oak tray.",
       "slot": "counterLeft",
-      "priceCoins": 1765,
+      "priceCoins": 3970,
       "previewAsset": "assets/images/restaurant/top_olive_oil.webp",
       "sceneAsset": "assets/images/restaurant/top_olive_oil_f0.webp",
       "buffSummary": "+11% tips, +5% oven"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 14,
       "framePrefix": "assets/images/restaurant/top_bonsai_f",
       "frameCount": 4,
@@ -3194,13 +3194,13 @@
       "name": "Sculpted Olive Bonsai",
       "description": "Miniature Mediterranean olive tree bringing serene focus to the counter.",
       "slot": "counterLeft",
-      "priceCoins": 2410,
+      "priceCoins": 5420,
       "previewAsset": "assets/images/restaurant/top_bonsai.webp",
       "sceneAsset": "assets/images/restaurant/top_bonsai_f0.webp",
       "buffSummary": "+13% patience, +10% XP"
     },
     {
-      "priceGems": 8,
+      "priceGems": 18,
       "requiredChapter": 19,
       "framePrefix": "assets/images/restaurant/top_candle_lantern_f",
       "frameCount": 4,
@@ -3213,7 +3213,7 @@
       "name": "Brass Candlelight Lantern",
       "description": "Warm flickering counter lantern setting a golden bistro mood.",
       "slot": "counterLeft",
-      "priceCoins": 3350,
+      "priceCoins": 7530,
       "previewAsset": "assets/images/restaurant/top_candle_lantern.webp",
       "sceneAsset": "assets/images/restaurant/top_candle_lantern_f0.webp",
       "buffSummary": "+15% tips, +10% patience"
@@ -3232,7 +3232,7 @@
       "name": "Brass Service Bell & Card",
       "description": "Crisp counter ding bell paired with a tidy wooden daily special card.",
       "slot": "counterRight",
-      "priceCoins": 525,
+      "priceCoins": 1180,
       "previewAsset": "assets/images/restaurant/top_bell_stand.webp",
       "sceneAsset": "assets/images/restaurant/top_bell_stand_f0.webp",
       "buffSummary": "+6% tips, +5% XP"
@@ -3251,7 +3251,7 @@
       "name": "Retro Pizzeria Gumball Globe",
       "description": "Classic coin-turn pastel gumball dispenser loved by Leo and kids.",
       "slot": "counterRight",
-      "priceCoins": 920,
+      "priceCoins": 2070,
       "previewAsset": "assets/images/restaurant/top_gumball.webp",
       "sceneAsset": "assets/images/restaurant/top_gumball_f0.webp",
       "buffSummary": "+9% tips, +6% patience"
@@ -3270,13 +3270,13 @@
       "name": "Sage Ceramic Tea Service",
       "description": "Steaming jasmine pot and stacked cups soothing afternoon guests.",
       "slot": "counterRight",
-      "priceCoins": 1515,
+      "priceCoins": 3400,
       "previewAsset": "assets/images/restaurant/top_tea_set.webp",
       "sceneAsset": "assets/images/restaurant/top_tea_set_f0.webp",
       "buffSummary": "+13% patience, +7% tips"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 13,
       "framePrefix": "assets/images/restaurant/top_gelato_case_f",
       "frameCount": 4,
@@ -3289,13 +3289,13 @@
       "name": "Cannoli & Gelato Dome",
       "description": "Chilled glass dessert pedestal tempting diners into extra generous tips.",
       "slot": "counterRight",
-      "priceCoins": 2305,
+      "priceCoins": 5180,
       "previewAsset": "assets/images/restaurant/top_gelato_case.webp",
       "sceneAsset": "assets/images/restaurant/top_gelato_case_f0.webp",
       "buffSummary": "+14% tips, +8% patience"
     },
     {
-      "priceGems": 8,
+      "priceGems": 18,
       "requiredChapter": 18,
       "framePrefix": "assets/images/restaurant/top_gramophone_f",
       "frameCount": 4,
@@ -3308,13 +3308,13 @@
       "name": "Brass Horn Gramophone",
       "description": "Spinning warm vinyl ballads that keep evening lines charmed.",
       "slot": "counterRight",
-      "priceCoins": 3130,
+      "priceCoins": 7040,
       "previewAsset": "assets/images/restaurant/top_gramophone.webp",
       "sceneAsset": "assets/images/restaurant/top_gramophone_f0.webp",
       "buffSummary": "+14% patience, +12% tips"
     },
     {
-      "priceGems": 13,
+      "priceGems": 30,
       "requiredChapter": 23,
       "framePrefix": "assets/images/restaurant/top_trophy_cup_f",
       "frameCount": 4,
@@ -3327,7 +3327,7 @@
       "name": "Golden Peel Championship Cup",
       "description": "Gleaming solid-gold tournament chalice displayed proudly at the till.",
       "slot": "counterRight",
-      "priceCoins": 4465,
+      "priceCoins": 10040,
       "previewAsset": "assets/images/restaurant/top_trophy_cup.webp",
       "sceneAsset": "assets/images/restaurant/top_trophy_cup_f0.webp",
       "buffSummary": "+20% tips, +14% XP"
@@ -3346,7 +3346,7 @@
       "name": "Retro Checkered Box",
       "description": "Classic coral-and-cream checkered pizzeria box for nostalgic takeout.",
       "slot": "pizzaBox",
-      "priceCoins": 580,
+      "priceCoins": 1300,
       "previewAsset": "assets/images/restaurant/box_checkered.webp",
       "sceneAsset": "assets/images/restaurant/box_checkered.webp",
       "buffSummary": "+7% tip bonus"
@@ -3365,7 +3365,7 @@
       "name": "Kiln Clay Stamp Box",
       "description": "Warm terracotta-dyed carton stamped with a butter-gold seal.",
       "slot": "pizzaBox",
-      "priceCoins": 950,
+      "priceCoins": 2130,
       "previewAsset": "assets/images/restaurant/box_terracotta.webp",
       "sceneAsset": "assets/images/restaurant/box_terracotta.webp",
       "buffSummary": "+9% tips, +6% XP"
@@ -3384,13 +3384,13 @@
       "name": "Harbor Blue Wave Box",
       "description": "Breezy Amalfi blue takeaway box built to keep crusts crisp on bikes.",
       "slot": "pizzaBox",
-      "priceCoins": 1430,
+      "priceCoins": 3210,
       "previewAsset": "assets/images/restaurant/box_coastal.webp",
       "sceneAsset": "assets/images/restaurant/box_coastal.webp",
       "buffSummary": "+11% tips, +5% calm"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 13,
       "framePrefix": null,
       "frameCount": 1,
@@ -3403,7 +3403,7 @@
       "name": "Lavender Ribbon Box",
       "description": "Pastel Provencal takeaway carton tied with crisp white trim.",
       "slot": "pizzaBox",
-      "priceCoins": 2015,
+      "priceCoins": 4530,
       "previewAsset": "assets/images/restaurant/box_lavender.webp",
       "sceneAsset": "assets/images/restaurant/box_lavender.webp",
       "buffSummary": "+12% tips, +7% calm"
@@ -3422,13 +3422,13 @@
       "name": "Pressed Olive Leaf Box",
       "description": "Eco-dyed botanical box celebrating fresh harvest ingredients.",
       "slot": "pizzaBox",
-      "priceCoins": 2555,
+      "priceCoins": 5740,
       "previewAsset": "assets/images/restaurant/box_botanical.webp",
       "sceneAsset": "assets/images/restaurant/box_botanical.webp",
       "buffSummary": "+13% tips, +11% XP"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 19,
       "framePrefix": null,
       "frameCount": 1,
@@ -3441,13 +3441,13 @@
       "name": "Midnight Starlight Box",
       "description": "Deep twilight blue box embossed with golden constellation stars.",
       "slot": "pizzaBox",
-      "priceCoins": 3205,
+      "priceCoins": 7200,
       "previewAsset": "assets/images/restaurant/box_midnight.webp",
       "sceneAsset": "assets/images/restaurant/box_midnight.webp",
       "buffSummary": "+16% tips, +12% XP"
     },
     {
-      "priceGems": 11,
+      "priceGems": 24,
       "requiredChapter": 23,
       "framePrefix": null,
       "frameCount": 1,
@@ -3460,13 +3460,13 @@
       "name": "Grand Ribbon Keepsake Box",
       "description": "Velvet-burgundy presentation box sealed with a golden championship star.",
       "slot": "pizzaBox",
-      "priceCoins": 4210,
+      "priceCoins": 9460,
       "previewAsset": "assets/images/restaurant/box_royal.webp",
       "sceneAsset": "assets/images/restaurant/box_royal.webp",
       "buffSummary": "+20% tips, +15% XP"
     },
     {
-      "priceGems": 3,
+      "priceGems": 6,
       "requiredChapter": 3,
       "framePrefix": "assets/images/restaurant/pet_duckling_f",
       "frameCount": 4,
@@ -3479,13 +3479,13 @@
       "name": "Chef Pip Duckling",
       "description": "Fluffy butter-yellow bakery duckling wearing a miniature chef cap.",
       "slot": "pet",
-      "priceCoins": 750,
+      "priceCoins": 1680,
       "previewAsset": "assets/images/restaurant/pet_duckling_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_duckling_f0.webp",
       "buffSummary": "+9% patience, +6% XP"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 5,
       "framePrefix": "assets/images/restaurant/pet_corgi_pup_f",
       "frameCount": 4,
@@ -3498,13 +3498,13 @@
       "name": "Biscuit the Corgi Pup",
       "description": "Happy Pembroke Corgi in a sage neckerchief greeting every neighbor.",
       "slot": "pet",
-      "priceCoins": 1155,
+      "priceCoins": 2600,
       "previewAsset": "assets/images/restaurant/pet_corgi_pup_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_corgi_pup_f0.webp",
       "buffSummary": "+11% patience, +8% tips"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 8,
       "framePrefix": "assets/images/restaurant/pet_lop_bunny_f",
       "frameCount": 4,
@@ -3517,13 +3517,13 @@
       "name": "Clover the Lop Bunny",
       "description": "Velvet-eared bakery bunny nibbling fresh basil leaves on the window sill.",
       "slot": "pet",
-      "priceCoins": 1690,
+      "priceCoins": 3800,
       "previewAsset": "assets/images/restaurant/pet_lop_bunny_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_lop_bunny_f0.webp",
       "buffSummary": "+13% patience, +9% tips"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 11,
       "framePrefix": "assets/images/restaurant/pet_siamese_cat_f",
       "frameCount": 4,
@@ -3536,13 +3536,13 @@
       "name": "Latte Siamese Kitten",
       "description": "Cream-and-cocoa kitten wearing a sage collar and tiny gold bell.",
       "slot": "pet",
-      "priceCoins": 2125,
+      "priceCoins": 4780,
       "previewAsset": "assets/images/restaurant/pet_siamese_cat_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_siamese_cat_f0.webp",
       "buffSummary": "+13% tips, +10% patience"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 14,
       "framePrefix": "assets/images/restaurant/pet_shiba_inu_f",
       "frameCount": 4,
@@ -3555,13 +3555,13 @@
       "name": "Miso the Golden Shiba",
       "description": "Polite smiling golden Shiba pup wrapped in a warm terracotta scarf.",
       "slot": "pet",
-      "priceCoins": 2630,
+      "priceCoins": 5910,
       "previewAsset": "assets/images/restaurant/pet_shiba_inu_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_shiba_inu_f0.webp",
       "buffSummary": "+14% tips, +11% XP"
     },
     {
-      "priceGems": 8,
+      "priceGems": 18,
       "requiredChapter": 17,
       "framePrefix": "assets/images/restaurant/pet_hedgehog_f",
       "frameCount": 4,
@@ -3574,13 +3574,13 @@
       "name": "Olive the Hedgehog",
       "description": "Tiny cinnamon hedgehog clutching a favorite pizzeria olive.",
       "slot": "pet",
-      "priceCoins": 3095,
+      "priceCoins": 6960,
       "previewAsset": "assets/images/restaurant/pet_hedgehog_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_hedgehog_f0.webp",
       "buffSummary": "+15% patience, +12% tips"
     },
     {
-      "priceGems": 9,
+      "priceGems": 21,
       "requiredChapter": 20,
       "framePrefix": "assets/images/restaurant/pet_tuxedo_cat_f",
       "frameCount": 4,
@@ -3593,13 +3593,13 @@
       "name": "Figaro Tuxedo Cat",
       "description": "Dapper black-and-cream jazz lounge cat wearing a neat crisp bib.",
       "slot": "pet",
-      "priceCoins": 3670,
+      "priceCoins": 8250,
       "previewAsset": "assets/images/restaurant/pet_tuxedo_cat_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_tuxedo_cat_f0.webp",
       "buffSummary": "+17% tips, +13% patience"
     },
     {
-      "priceGems": 12,
+      "priceGems": 27,
       "requiredChapter": 23,
       "framePrefix": "assets/images/restaurant/pet_bakery_owl_f",
       "frameCount": 4,
@@ -3612,13 +3612,13 @@
       "name": "Professor Hoot Owl",
       "description": "Spectacled midnight barn owl keeping scholarly watch over every pie.",
       "slot": "pet",
-      "priceCoins": 4430,
+      "priceCoins": 9960,
       "previewAsset": "assets/images/restaurant/pet_bakery_owl_f0.webp",
       "sceneAsset": "assets/images/restaurant/pet_bakery_owl_f0.webp",
       "buffSummary": "+18% tips, +16% XP"
     },
     {
-      "priceGems": 3,
+      "priceGems": 6,
       "requiredChapter": 3,
       "framePrefix": "assets/images/restaurant/mascot_tomato_pal_f",
       "frameCount": 4,
@@ -3631,13 +3631,13 @@
       "name": "Heirloom Tomato Greeter",
       "description": "Plump smiling tomato mascot waving warmly in bright red sneakers.",
       "slot": "mascot",
-      "priceCoins": 950,
+      "priceCoins": 2130,
       "previewAsset": "assets/images/restaurant/mascot_tomato_pal_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_tomato_pal_f0.webp",
       "buffSummary": "+1 daily guest, +8% tips"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 5,
       "framePrefix": "assets/images/restaurant/mascot_mushroom_pal_f",
       "frameCount": 4,
@@ -3650,13 +3650,13 @@
       "name": "Chef Porcini Mascot",
       "description": "Friendly button mushroom mascot stirring invisible sauce with a wooden spoon.",
       "slot": "mascot",
-      "priceCoins": 1260,
+      "priceCoins": 2830,
       "previewAsset": "assets/images/restaurant/mascot_mushroom_pal_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_mushroom_pal_f0.webp",
       "buffSummary": "+1 daily guest, +9% calm"
     },
     {
-      "priceGems": 4,
+      "priceGems": 9,
       "requiredChapter": 7,
       "framePrefix": "assets/images/restaurant/mascot_basil_sprite_f",
       "frameCount": 4,
@@ -3669,13 +3669,13 @@
       "name": "Fresh Basil Sprite",
       "description": "Bouncy green basil leaf mascot welcoming garden-fresh pizza fans.",
       "slot": "mascot",
-      "priceCoins": 1730,
+      "priceCoins": 3890,
       "previewAsset": "assets/images/restaurant/mascot_basil_sprite_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_basil_sprite_f0.webp",
       "buffSummary": "+1 daily guest, +11% XP"
     },
     {
-      "priceGems": 6,
+      "priceGems": 14,
       "requiredChapter": 10,
       "framePrefix": "assets/images/restaurant/mascot_garlic_buddy_f",
       "frameCount": 4,
@@ -3688,13 +3688,13 @@
       "name": "Garlic Bulb Buddy",
       "description": "Plump cheerful garlic mascot spreading savory white-sauce cheer.",
       "slot": "mascot",
-      "priceCoins": 2125,
+      "priceCoins": 4780,
       "previewAsset": "assets/images/restaurant/mascot_garlic_buddy_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_garlic_buddy_f0.webp",
       "buffSummary": "+1 daily guest, +12% tips"
     },
     {
-      "priceGems": 7,
+      "priceGems": 15,
       "requiredChapter": 13,
       "framePrefix": "assets/images/restaurant/mascot_pepperoni_king_f",
       "frameCount": 4,
@@ -3707,13 +3707,13 @@
       "name": "Pepperoni King Mascot",
       "description": "Crowned pepperoni mascot waving royal greetings from the dining floor.",
       "slot": "mascot",
-      "priceCoins": 2555,
+      "priceCoins": 5740,
       "previewAsset": "assets/images/restaurant/mascot_pepperoni_king_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_pepperoni_king_f0.webp",
       "buffSummary": "+2 daily guests, +11% tips"
     },
     {
-      "priceGems": 8,
+      "priceGems": 18,
       "requiredChapter": 16,
       "framePrefix": "assets/images/restaurant/mascot_cheese_wedge_f",
       "frameCount": 4,
@@ -3726,13 +3726,13 @@
       "name": "Mozzarella Wedge Pal",
       "description": "Smiling golden cheese wedge giving a big thumbs-up to every order.",
       "slot": "mascot",
-      "priceCoins": 3025,
+      "priceCoins": 6800,
       "previewAsset": "assets/images/restaurant/mascot_cheese_wedge_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_cheese_wedge_f0.webp",
       "buffSummary": "+2 daily guests, +11% calm"
     },
     {
-      "priceGems": 9,
+      "priceGems": 21,
       "requiredChapter": 18,
       "framePrefix": "assets/images/restaurant/mascot_dough_bunny_f",
       "frameCount": 4,
@@ -3745,13 +3745,13 @@
       "name": "Delivery Bunny Baker",
       "description": "Pastel bunny mascot balancing a tied tower of hot takeaway boxes.",
       "slot": "mascot",
-      "priceCoins": 3530,
+      "priceCoins": 7930,
       "previewAsset": "assets/images/restaurant/mascot_dough_bunny_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_dough_bunny_f0.webp",
       "buffSummary": "+2 daily guests, +14% tips"
     },
     {
-      "priceGems": 11,
+      "priceGems": 24,
       "requiredChapter": 21,
       "framePrefix": "assets/images/restaurant/mascot_chef_bear_f",
       "frameCount": 4,
@@ -3764,13 +3764,13 @@
       "name": "Barnaby Bear Chef",
       "description": "Warm teddy chef holding a freshly baked pepperoni pie inside the shop.",
       "slot": "mascot",
-      "priceCoins": 4105,
+      "priceCoins": 9230,
       "previewAsset": "assets/images/restaurant/mascot_chef_bear_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_chef_bear_f0.webp",
       "buffSummary": "+2 daily guests, +16% tips"
     },
     {
-      "priceGems": 14,
+      "priceGems": 32,
       "requiredChapter": 24,
       "framePrefix": "assets/images/restaurant/mascot_oven_knight_f",
       "frameCount": 4,
@@ -3783,10 +3783,124 @@
       "name": "Sir Hearth Oven Knight",
       "description": "Legendary brick-oven guardian wielding a tall wooden pizza peel.",
       "slot": "mascot",
-      "priceCoins": 4930,
+      "priceCoins": 11080,
       "previewAsset": "assets/images/restaurant/mascot_oven_knight_f0.webp",
       "sceneAsset": "assets/images/restaurant/mascot_oven_knight_f0.webp",
       "buffSummary": "+2 guests, +18% tips, +10% oven"
+    },
+    {
+      "priceGems": 0,
+      "requiredChapter": 2,
+      "framePrefix": null,
+      "frameCount": 1,
+      "tipBonusPct": 0.012,
+      "patienceBonusPct": 0,
+      "ovenSpeedBonusPct": 0,
+      "xpBonusPct": 0,
+      "extraGuests": 0,
+      "id": "pressed_leaf",
+      "name": "Pressed Basil Study",
+      "description": "The kitchen’s basil, pressed under glass in a maple frame.",
+      "slot": "wallArt",
+      "priceCoins": 770,
+      "previewAsset": "assets/images/restaurant/atelier_pressed_leaf.webp",
+      "sceneAsset": "assets/images/restaurant/atelier_pressed_leaf.webp",
+      "buffSummary": "+1% tips"
+    },
+    {
+      "priceGems": 12,
+      "requiredChapter": 12,
+      "framePrefix": null,
+      "frameCount": 1,
+      "tipBonusPct": 0.022,
+      "patienceBonusPct": 0,
+      "ovenSpeedBonusPct": 0,
+      "xpBonusPct": 0,
+      "extraGuests": 0,
+      "id": "harbor_tile",
+      "name": "Harbor Triptych",
+      "description": "Three framed panels follow the shore from rooftops to the open sea.",
+      "slot": "wallArt",
+      "priceCoins": 2290,
+      "previewAsset": "assets/images/restaurant/atelier_harbor_tile.webp",
+      "sceneAsset": "assets/images/restaurant/atelier_harbor_tile.webp",
+      "buffSummary": "+2% tips"
+    },
+    {
+      "priceGems": 42,
+      "requiredChapter": 32,
+      "framePrefix": null,
+      "frameCount": 1,
+      "tipBonusPct": 0.042,
+      "patienceBonusPct": 0,
+      "ovenSpeedBonusPct": 0,
+      "xpBonusPct": 0,
+      "extraGuests": 0,
+      "id": "shop_clock",
+      "name": "Market Bell Clock",
+      "description": "A brass market bell sits beneath the dial inside an arched walnut case.",
+      "slot": "wallArt",
+      "priceCoins": 5340,
+      "previewAsset": "assets/images/restaurant/art_market_bell_clock.webp",
+      "sceneAsset": "assets/images/restaurant/art_market_bell_clock.webp",
+      "buffSummary": "+4% tips"
+    },
+    {
+      "priceGems": 0,
+      "requiredChapter": 1,
+      "framePrefix": null,
+      "frameCount": 1,
+      "tipBonusPct": 0.011,
+      "patienceBonusPct": 0,
+      "ovenSpeedBonusPct": 0,
+      "xpBonusPct": 0,
+      "extraGuests": 0,
+      "id": "basil_crock",
+      "name": "Countertop Basil Crock",
+      "description": "Fresh basil grows in a terracotta pot with a hand-painted cream band.",
+      "slot": "counterLeft",
+      "priceCoins": 620,
+      "previewAsset": "assets/images/restaurant/decor_basil_crock.webp",
+      "sceneAsset": "assets/images/restaurant/decor_basil_crock.webp",
+      "buffSummary": "+1% tips"
+    },
+    {
+      "priceGems": 8,
+      "requiredChapter": 9,
+      "framePrefix": null,
+      "frameCount": 1,
+      "tipBonusPct": 0.019000000000000003,
+      "patienceBonusPct": 0,
+      "ovenSpeedBonusPct": 0,
+      "xpBonusPct": 0,
+      "extraGuests": 0,
+      "id": "coffee_mill",
+      "name": "Hand-Cranked Coffee Mill",
+      "description": "The little walnut drawer catches grounds from the brass hopper above.",
+      "slot": "counterRight",
+      "priceCoins": 1830,
+      "previewAsset": "assets/images/restaurant/decor_coffee_mill.webp",
+      "sceneAsset": "assets/images/restaurant/decor_coffee_mill.webp",
+      "buffSummary": "+2% tips"
+    },
+    {
+      "priceGems": 54,
+      "requiredChapter": 40,
+      "framePrefix": null,
+      "frameCount": 1,
+      "tipBonusPct": 0.05,
+      "patienceBonusPct": 0,
+      "ovenSpeedBonusPct": 0,
+      "xpBonusPct": 0,
+      "extraGuests": 0,
+      "id": "bakers_stage",
+      "name": "Festival Bread Case",
+      "description": "Two loaves sit behind curved glass beneath a carved ear of wheat.",
+      "slot": "counterRight",
+      "priceCoins": 6550,
+      "previewAsset": "assets/images/restaurant/decor_festival_bread_case.webp",
+      "sceneAsset": "assets/images/restaurant/decor_festival_bread_case.webp",
+      "buffSummary": "+5% tips"
     }
   ],
   "upgrades": [
@@ -3797,9 +3911,9 @@
       "iconAsset": "assets/images/ui/upgrade_turbo_oven.webp",
       "maxTier": 3,
       "tierCosts": [
-        460,
-        1120,
-        2350
+        830,
+        2010,
+        4230
       ],
       "tierBenefits": [
         "Baking speed +14%",
@@ -3814,9 +3928,9 @@
       "iconAsset": "assets/images/ui/upgrade_auto_slicer.webp",
       "maxTier": 3,
       "tierCosts": [
-        410,
-        980,
-        2020
+        740,
+        1760,
+        3630
       ],
       "tierBenefits": [
         "Grooved board shows the cuts on the ticket",
@@ -3831,9 +3945,9 @@
       "iconAsset": "assets/images/ui/upgrade_smart_ladle.webp",
       "maxTier": 3,
       "tierCosts": [
-        445,
-        1050,
-        2140
+        800,
+        1890,
+        3850
       ],
       "tierBenefits": [
         "Spread brush radius +25%",
@@ -3848,9 +3962,9 @@
       "iconAsset": "assets/images/ui/upgrade_warming_lamp.webp",
       "maxTier": 3,
       "tierCosts": [
-        495,
-        1180,
-        2450
+        890,
+        2120,
+        4410
       ],
       "tierBenefits": [
         "Patience drains 15% slower",
@@ -3865,9 +3979,9 @@
       "iconAsset": "assets/images/ui/upgrade_tip_jar.webp",
       "maxTier": 3,
       "tierCosts": [
-        560,
-        1340,
-        2790
+        1010,
+        2410,
+        5020
       ],
       "tierBenefits": [
         "Tips +16% and +1 daily guest",
@@ -3882,8 +3996,8 @@
       "iconAsset": "assets/images/ui/upgrade_double_oven.webp",
       "maxTier": 2,
       "tierCosts": [
-        820,
-        1740
+        1470,
+        3130
       ],
       "tierBenefits": [
         "Unlocks 2nd oven deck to park & bake 2 pies at once",
@@ -3897,9 +4011,9 @@
       "iconAsset": "assets/images/ui/upgrade_stone_deck.webp",
       "maxTier": 3,
       "tierCosts": [
-        640,
-        1480,
-        2860
+        1150,
+        2660,
+        5140
       ],
       "tierBenefits": [
         "Wider golden bake zone & +6% baking speed",
@@ -3914,9 +4028,9 @@
       "iconAsset": "assets/images/ui/upgrade_flour_mill.webp",
       "maxTier": 3,
       "tierCosts": [
-        720,
-        1650,
-        3120
+        1290,
+        2970,
+        5610
       ],
       "tierBenefits": [
         "Ingredient cost -12% & +6% base pie pay",
@@ -3931,9 +4045,9 @@
       "iconAsset": "assets/images/ui/upgrade_prep_counter.webp",
       "maxTier": 3,
       "tierCosts": [
-        680,
-        1560,
-        2980
+        1220,
+        2800,
+        5360
       ],
       "tierBenefits": [
         "Wider base spread & +8% Chef XP per order",
@@ -3948,14 +4062,44 @@
       "iconAsset": "assets/images/ui/upgrade_vip_book.webp",
       "maxTier": 3,
       "tierCosts": [
-        860,
-        1890,
-        3580
+        1550,
+        3400,
+        6440
       ],
       "tierBenefits": [
         "+10% tips, +5% base pay, and +1 daily guest",
         "+22% tips, +10% base pay, and +1 daily guest",
         "+36% tips, +15% base pay, and +2 daily guests"
+      ]
+    },
+    {
+      "id": "pantry_shelves",
+      "name": "Pantry Shelves",
+      "description": "Fit larger deliveries behind the counter.",
+      "iconAsset": "assets/images/restaurant/bread_cabinet.webp",
+      "maxTier": 3,
+      "tierCosts": [
+        710,
+        1810,
+        4060
+      ],
+      "tierBenefits": [
+        "150 pantry units",
+        "200 pantry units",
+        "250 pantry units"
+      ]
+    },
+    {
+      "id": "dining_annex",
+      "name": "Dining Room Extension",
+      "description": "Extend the dining room with a second row of tables and a center aisle.",
+      "iconAsset": "assets/images/restaurant/banquette.webp",
+      "maxTier": 1,
+      "tierCosts": [
+        1230
+      ],
+      "tierBenefits": [
+        "Room for four dine-in guests"
       ]
     }
   ],
@@ -3971,36 +4115,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 15,
-          "rewardCoins": 35,
+          "targetValue": 25,
+          "rewardCoins": 24,
           "rewardGems": 1
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 80,
-          "rewardCoins": 90,
+          "targetValue": 132,
+          "rewardCoins": 63,
           "rewardGems": 2
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 240,
-          "rewardCoins": 210,
+          "targetValue": 396,
+          "rewardCoins": 147,
           "rewardGems": 5
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 600,
-          "rewardCoins": 420,
+          "targetValue": 990,
+          "rewardCoins": 294,
           "rewardGems": 9
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 1200,
-          "rewardCoins": 860,
+          "targetValue": 1980,
+          "rewardCoins": 602,
           "rewardGems": 18
         }
       ]
@@ -4016,36 +4160,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 5,
-          "rewardCoins": 35,
+          "targetValue": 8,
+          "rewardCoins": 24,
           "rewardGems": 1
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 12,
-          "rewardCoins": 85,
+          "targetValue": 20,
+          "rewardCoins": 59,
           "rewardGems": 2
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 24,
-          "rewardCoins": 195,
+          "targetValue": 40,
+          "rewardCoins": 136,
           "rewardGems": 5
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 45,
-          "rewardCoins": 410,
+          "targetValue": 74,
+          "rewardCoins": 287,
           "rewardGems": 9
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 75,
-          "rewardCoins": 820,
+          "targetValue": 124,
+          "rewardCoins": 574,
           "rewardGems": 18
         }
       ]
@@ -4061,36 +4205,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 800,
-          "rewardCoins": 40,
+          "targetValue": 1320,
+          "rewardCoins": 28,
           "rewardGems": 1
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 3500,
-          "rewardCoins": 115,
+          "targetValue": 5775,
+          "rewardCoins": 80,
           "rewardGems": 3
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 11000,
-          "rewardCoins": 260,
+          "targetValue": 18150,
+          "rewardCoins": 182,
           "rewardGems": 6
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 28000,
-          "rewardCoins": 540,
+          "targetValue": 46200,
+          "rewardCoins": 378,
           "rewardGems": 12
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 65000,
-          "rewardCoins": 1120,
+          "targetValue": 107250,
+          "rewardCoins": 784,
           "rewardGems": 24
         }
       ]
@@ -4106,36 +4250,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 10,
-          "rewardCoins": 45,
+          "targetValue": 16,
+          "rewardCoins": 31,
           "rewardGems": 1
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 28,
-          "rewardCoins": 125,
+          "targetValue": 46,
+          "rewardCoins": 88,
           "rewardGems": 3
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 55,
-          "rewardCoins": 275,
+          "targetValue": 91,
+          "rewardCoins": 192,
           "rewardGems": 6
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 100,
-          "rewardCoins": 560,
+          "targetValue": 165,
+          "rewardCoins": 392,
           "rewardGems": 12
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 150,
-          "rewardCoins": 1180,
+          "targetValue": 248,
+          "rewardCoins": 826,
           "rewardGems": 26
         }
       ]
@@ -4151,36 +4295,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 18,
-          "rewardCoins": 75,
+          "targetValue": 30,
+          "rewardCoins": 52,
           "rewardGems": 2
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 42,
-          "rewardCoins": 190,
+          "targetValue": 69,
+          "rewardCoins": 133,
           "rewardGems": 5
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 78,
-          "rewardCoins": 410,
+          "targetValue": 129,
+          "rewardCoins": 287,
           "rewardGems": 10
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 118,
-          "rewardCoins": 820,
+          "targetValue": 159,
+          "rewardCoins": 574,
           "rewardGems": 18
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 150,
-          "rewardCoins": 1650,
+          "targetValue": 160,
+          "rewardCoins": 1155,
           "rewardGems": 36
         }
       ]
@@ -4196,36 +4340,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 1,
-          "rewardCoins": 145,
+          "targetValue": 2,
+          "rewardCoins": 102,
           "rewardGems": 4
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 3,
-          "rewardCoins": 340,
+          "targetValue": 5,
+          "rewardCoins": 238,
           "rewardGems": 8
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 6,
-          "rewardCoins": 680,
+          "targetValue": 10,
+          "rewardCoins": 476,
           "rewardGems": 14
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 9,
-          "rewardCoins": 1120,
+          "targetValue": 11,
+          "rewardCoins": 784,
           "rewardGems": 22
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 12,
-          "rewardCoins": 2100,
+          "targetValue": 14,
+          "rewardCoins": 1470,
           "rewardGems": 40
         }
       ]
@@ -4242,28 +4386,28 @@
           "stage": 1,
           "roman": "I",
           "targetValue": 2,
-          "rewardCoins": 105,
+          "rewardCoins": 74,
           "rewardGems": 2
         },
         {
           "stage": 2,
           "roman": "II",
           "targetValue": 3,
-          "rewardCoins": 270,
+          "rewardCoins": 189,
           "rewardGems": 6
         },
         {
           "stage": 3,
           "roman": "III",
           "targetValue": 4,
-          "rewardCoins": 620,
+          "rewardCoins": 434,
           "rewardGems": 14
         },
         {
           "stage": 4,
           "roman": "IV",
           "targetValue": 5,
-          "rewardCoins": 1450,
+          "rewardCoins": 1015,
           "rewardGems": 30
         }
       ]
@@ -4279,36 +4423,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 4,
-          "rewardCoins": 75,
+          "targetValue": 7,
+          "rewardCoins": 52,
           "rewardGems": 2
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 9,
-          "rewardCoins": 185,
+          "targetValue": 15,
+          "rewardCoins": 130,
           "rewardGems": 4
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 15,
-          "rewardCoins": 380,
+          "targetValue": 25,
+          "rewardCoins": 266,
           "rewardGems": 8
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 22,
-          "rewardCoins": 720,
+          "targetValue": 32,
+          "rewardCoins": 504,
           "rewardGems": 14
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 29,
-          "rewardCoins": 1480,
+          "targetValue": 33,
+          "rewardCoins": 1036,
           "rewardGems": 28
         }
       ]
@@ -4324,36 +4468,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 3,
-          "rewardCoins": 65,
+          "targetValue": 5,
+          "rewardCoins": 46,
           "rewardGems": 2
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 6,
-          "rewardCoins": 165,
+          "targetValue": 10,
+          "rewardCoins": 115,
           "rewardGems": 4
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 10,
-          "rewardCoins": 340,
+          "targetValue": 16,
+          "rewardCoins": 238,
           "rewardGems": 7
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 15,
-          "rewardCoins": 690,
+          "targetValue": 25,
+          "rewardCoins": 483,
           "rewardGems": 14
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 22,
-          "rewardCoins": 1380,
+          "targetValue": 36,
+          "rewardCoins": 966,
           "rewardGems": 28
         }
       ]
@@ -4369,36 +4513,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 2,
-          "rewardCoins": 95,
+          "targetValue": 3,
+          "rewardCoins": 66,
           "rewardGems": 2
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 6,
-          "rewardCoins": 245,
+          "targetValue": 10,
+          "rewardCoins": 172,
           "rewardGems": 5
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 12,
-          "rewardCoins": 520,
+          "targetValue": 20,
+          "rewardCoins": 364,
           "rewardGems": 11
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 18,
-          "rewardCoins": 980,
+          "targetValue": 24,
+          "rewardCoins": 686,
           "rewardGems": 20
         },
         {
           "stage": 5,
           "roman": "V",
           "targetValue": 25,
-          "rewardCoins": 1950,
+          "rewardCoins": 1365,
           "rewardGems": 38
         }
       ]
@@ -4414,36 +4558,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 3,
-          "rewardCoins": 85,
+          "targetValue": 5,
+          "rewardCoins": 59,
           "rewardGems": 2
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 7,
-          "rewardCoins": 220,
+          "targetValue": 12,
+          "rewardCoins": 154,
           "rewardGems": 5
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 12,
-          "rewardCoins": 460,
+          "targetValue": 18,
+          "rewardCoins": 322,
           "rewardGems": 10
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 16,
-          "rewardCoins": 790,
+          "targetValue": 19,
+          "rewardCoins": 553,
           "rewardGems": 16
         },
         {
           "stage": 5,
           "roman": "V",
           "targetValue": 20,
-          "rewardCoins": 1420,
+          "rewardCoins": 994,
           "rewardGems": 28
         }
       ]
@@ -4459,36 +4603,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 2,
-          "rewardCoins": 95,
+          "targetValue": 3,
+          "rewardCoins": 66,
           "rewardGems": 2
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 5,
-          "rewardCoins": 240,
+          "targetValue": 8,
+          "rewardCoins": 168,
           "rewardGems": 6
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 8,
-          "rewardCoins": 490,
+          "targetValue": 10,
+          "rewardCoins": 343,
           "rewardGems": 11
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 10,
-          "rewardCoins": 780,
+          "targetValue": 11,
+          "rewardCoins": 546,
           "rewardGems": 17
         },
         {
           "stage": 5,
           "roman": "V",
           "targetValue": 12,
-          "rewardCoins": 1380,
+          "rewardCoins": 966,
           "rewardGems": 30
         }
       ]
@@ -4504,36 +4648,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 25,
-          "rewardCoins": 55,
+          "targetValue": 41,
+          "rewardCoins": 38,
           "rewardGems": 1
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 100,
-          "rewardCoins": 155,
+          "targetValue": 165,
+          "rewardCoins": 108,
           "rewardGems": 4
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 260,
-          "rewardCoins": 360,
+          "targetValue": 429,
+          "rewardCoins": 252,
           "rewardGems": 8
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 550,
-          "rewardCoins": 740,
+          "targetValue": 908,
+          "rewardCoins": 518,
           "rewardGems": 16
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 1000,
-          "rewardCoins": 1520,
+          "targetValue": 1650,
+          "rewardCoins": 1064,
           "rewardGems": 32
         }
       ]
@@ -4549,36 +4693,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 75,
-          "rewardCoins": 50,
+          "targetValue": 124,
+          "rewardCoins": 35,
           "rewardGems": 1
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 220,
-          "rewardCoins": 135,
+          "targetValue": 363,
+          "rewardCoins": 94,
           "rewardGems": 3
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 450,
-          "rewardCoins": 290,
+          "targetValue": 742,
+          "rewardCoins": 203,
           "rewardGems": 7
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 780,
-          "rewardCoins": 560,
+          "targetValue": 1199,
+          "rewardCoins": 392,
           "rewardGems": 12
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 1100,
-          "rewardCoins": 1050,
+          "targetValue": 1200,
+          "rewardCoins": 735,
           "rewardGems": 24
         }
       ]
@@ -4594,36 +4738,36 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 4,
-          "rewardCoins": 80,
+          "targetValue": 7,
+          "rewardCoins": 56,
           "rewardGems": 2
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 10,
-          "rewardCoins": 210,
+          "targetValue": 16,
+          "rewardCoins": 147,
           "rewardGems": 5
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 18,
-          "rewardCoins": 420,
+          "targetValue": 30,
+          "rewardCoins": 294,
           "rewardGems": 10
         },
         {
           "stage": 4,
           "roman": "IV",
-          "targetValue": 28,
-          "rewardCoins": 760,
+          "targetValue": 44,
+          "rewardCoins": 532,
           "rewardGems": 18
         },
         {
           "stage": 5,
           "roman": "V",
-          "targetValue": 40,
-          "rewardCoins": 1650,
+          "targetValue": 45,
+          "rewardCoins": 1155,
           "rewardGems": 40
         }
       ]
@@ -4639,22 +4783,22 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 5,
-          "rewardCoins": 135,
+          "targetValue": 8,
+          "rewardCoins": 94,
           "rewardGems": 4
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 12,
-          "rewardCoins": 340,
+          "targetValue": 20,
+          "rewardCoins": 238,
           "rewardGems": 9
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 25,
-          "rewardCoins": 820,
+          "targetValue": 41,
+          "rewardCoins": 574,
           "rewardGems": 20
         }
       ]
@@ -4670,22 +4814,22 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 10,
-          "rewardCoins": 145,
+          "targetValue": 16,
+          "rewardCoins": 102,
           "rewardGems": 4
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 35,
-          "rewardCoins": 390,
+          "targetValue": 58,
+          "rewardCoins": 273,
           "rewardGems": 10
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 85,
-          "rewardCoins": 920,
+          "targetValue": 140,
+          "rewardCoins": 644,
           "rewardGems": 22
         }
       ]
@@ -4701,22 +4845,22 @@
         {
           "stage": 1,
           "roman": "I",
-          "targetValue": 12,
-          "rewardCoins": 160,
+          "targetValue": 20,
+          "rewardCoins": 112,
           "rewardGems": 4
         },
         {
           "stage": 2,
           "roman": "II",
-          "targetValue": 40,
-          "rewardCoins": 440,
+          "targetValue": 66,
+          "rewardCoins": 308,
           "rewardGems": 11
         },
         {
           "stage": 3,
           "roman": "III",
-          "targetValue": 95,
-          "rewardCoins": 1020,
+          "targetValue": 157,
+          "rewardCoins": 714,
           "rewardGems": 24
         }
       ]
@@ -5143,7 +5287,7 @@
   ],
   "seasonalPacks": [
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0.04,
       "setPatienceBonusPct": 0.06,
@@ -5165,7 +5309,7 @@
       "setBonusLabel": "+6% Calm, +4% Tips"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0.08,
       "setPatienceBonusPct": 0,
@@ -5187,7 +5331,7 @@
       "setBonusLabel": "+8% Tips, +5% Oven"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0.08,
       "setPatienceBonusPct": 0,
@@ -5209,7 +5353,7 @@
       "setBonusLabel": "+8% Tips, +1 Guest"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0.06,
       "setPatienceBonusPct": 0,
@@ -5231,7 +5375,7 @@
       "setBonusLabel": "+8% Oven, +6% Tips"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0,
       "setPatienceBonusPct": 0.08,
@@ -5253,7 +5397,7 @@
       "setBonusLabel": "+8% Calm, +8% XP"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0.06,
       "setPatienceBonusPct": 0.1,
@@ -5275,7 +5419,7 @@
       "setBonusLabel": "+10% Calm, +6% Tips"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0,
       "setPatienceBonusPct": 0,
@@ -5297,7 +5441,7 @@
       "setBonusLabel": "+8% Oven, +8% XP"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0.1,
       "setPatienceBonusPct": 0,
@@ -5319,7 +5463,7 @@
       "setBonusLabel": "+10% Tips, +1 Guest"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0,
       "setPatienceBonusPct": 0.1,
@@ -5341,7 +5485,7 @@
       "setBonusLabel": "+10% Calm, +8% XP"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0.1,
       "setPatienceBonusPct": 0,
@@ -5363,7 +5507,7 @@
       "setBonusLabel": "+10% Tips, +6% Oven"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0.12,
       "setPatienceBonusPct": 0.08,
@@ -5385,7 +5529,7 @@
       "setBonusLabel": "+12% Tips, +8% Calm"
     },
     {
-      "discountPct": 0.18,
+      "discountPct": 0.1,
       "setBonusMinPieces": 4,
       "setTipBonusPct": 0.15,
       "setPatienceBonusPct": 0,
@@ -5405,6 +5549,48 @@
         "mascot_oven_knight"
       ],
       "setBonusLabel": "+15% Tips, +10% Oven, +1 Guest"
+    },
+    {
+      "discountPct": 0.1,
+      "setBonusMinPieces": 3,
+      "setTipBonusPct": 0.05,
+      "setPatienceBonusPct": 0,
+      "setOvenSpeedBonusPct": 0,
+      "setXpBonusPct": 0,
+      "setExtraGuests": 0,
+      "id": "pack_harbor_break",
+      "title": "The Harbor Lunch Break",
+      "seasonTag": "Harbor Workshop",
+      "description": "Framed harbor panels, coffee service and wicker tables for a break by the water.",
+      "decorIds": [
+        "harbor_tile",
+        "coffee_mill",
+        "table_coastal_wicker",
+        "box_botanical",
+        "sign_wood_arrow_sage"
+      ],
+      "setBonusLabel": "+5% tips"
+    },
+    {
+      "discountPct": 0.1,
+      "setBonusMinPieces": 4,
+      "setTipBonusPct": 0.09,
+      "setPatienceBonusPct": 0,
+      "setOvenSpeedBonusPct": 0,
+      "setXpBonusPct": 0,
+      "setExtraGuests": 0,
+      "id": "pack_curtain_call",
+      "title": "After-Hours Bakehouse",
+      "seasonTag": "Season 1 Keepsake",
+      "description": "A wall clock, festival bake stand, velvet booths and lit signs for the late bake.",
+      "decorIds": [
+        "shop_clock",
+        "bakers_stage",
+        "table_royal_booth",
+        "sign_neon_gold",
+        "box_royal"
+      ],
+      "setBonusLabel": "+9% tips"
     }
   ]
 }

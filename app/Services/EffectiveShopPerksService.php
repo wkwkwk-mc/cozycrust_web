@@ -6,9 +6,7 @@ use App\Models\SaveSlot;
 
 class EffectiveShopPerksService
 {
-    public function __construct(private readonly GameCatalogService $catalog)
-    {
-    }
+    public function __construct(private readonly GameCatalogService $catalog) {}
 
     /**
      * @return array<string, mixed>
@@ -83,10 +81,18 @@ class EffectiveShopPerksService
     /**
      * @param  list<string>  $ownedDecorIds
      * @param  array<string, string>  $equippedDecor
+     * @param  list<string>  $ownedKitchenSkinIds
+     * @param  array<string, string>  $equippedKitchenSkins
      * @return array<string, mixed>
      */
-    public function computePrestige(array $ownedDecorIds, array $equippedDecor): array
-    {
+    public function computePrestige(
+        array $ownedDecorIds,
+        array $equippedDecor,
+        array $ownedKitchenSkinIds = [],
+        array $equippedKitchenSkins = [],
+        array $ownedExteriorSkinIds = [],
+        array $equippedExteriorSkins = [],
+    ): array {
         $ownedSet = array_flip($ownedDecorIds);
         $equippedIds = array_values(array_unique(array_values($equippedDecor)));
         $equippedSet = array_flip($equippedIds);
@@ -131,7 +137,25 @@ class EffectiveShopPerksService
             $equippedPoints += 8 + intdiv($item->price_coins, 45) + $item->price_gems * 8;
         }
 
-        $collectionPoints = min(200, max(0, count($ownedSet) - 9)) * 6;
+        foreach (array_values(array_unique(array_values($equippedKitchenSkins))) as $skinId) {
+            $skin = $this->catalog->kitchenSkinById($skinId);
+            if ($skin === null || ($skin->price_coins === 0 && $skin->price_gems === 0)) {
+                continue;
+            }
+            $equippedPoints += 8 + intdiv($skin->price_coins, 45) + $skin->price_gems * 8;
+        }
+
+        foreach (array_values(array_unique(array_values($equippedExteriorSkins))) as $extId) {
+            $ext = $this->catalog->exteriorSkinById($extId);
+            if ($ext === null || ($ext->price_coins === 0 && $ext->price_gems === 0)) {
+                continue;
+            }
+            $equippedPoints += 8 + intdiv($ext->price_coins, 45) + $ext->price_gems * 8;
+        }
+
+        $extraKitchenOwned = max(0, count(array_unique($ownedKitchenSkinIds)) - count(SaveSlot::defaultOwnedKitchenSkins()));
+        $extraExteriorOwned = max(0, count(array_unique($ownedExteriorSkinIds)) - count(SaveSlot::defaultOwnedExteriorSkins()));
+        $collectionPoints = min(200, max(0, count($ownedSet) - 9) + $extraKitchenOwned + $extraExteriorOwned) * 6;
         $setPoints = count($activeSets) * 60 + $completedPacks * 35;
         $score = $equippedPoints + $collectionPoints + $setPoints;
 
@@ -178,6 +202,23 @@ class EffectiveShopPerksService
         $activeStaff = array_flip($state['activeStaffIds'] ?? []);
         $ownedDecor = $state['ownedDecorIds'] ?? SaveSlot::defaultOwnedDecor();
         $equippedDecor = $state['equippedDecor'] ?? SaveSlot::defaultEquippedDecor();
+        $ownedKitchenSkins = array_values(array_unique(array_merge(
+            SaveSlot::defaultOwnedKitchenSkins(),
+            $state['ownedKitchenSkinIds'] ?? [],
+        )));
+        $equippedKitchenSkins = array_merge(
+            SaveSlot::defaultEquippedKitchenSkins(),
+            $state['equippedKitchenSkins'] ?? [],
+        );
+        $ownedExteriorSkins = array_values(array_unique(array_merge(
+            SaveSlot::defaultOwnedExteriorSkins(),
+            $state['ownedExteriorSkinIds'] ?? [],
+        )));
+        $equippedExteriorSkins = array_merge(
+            SaveSlot::defaultEquippedExteriorSkins(),
+            $state['equippedExteriorSkins'] ?? [],
+        );
+        $viralBuzzActive = ((int) ($state['viralBuzzDay'] ?? 0)) === (int) $slot->current_day;
         $unlockedKeepsakes = $state['unlockedKeepsakes'] ?? [];
 
         $ovenTier = (int) ($upgrades['turbo_oven'] ?? 0);
@@ -204,7 +245,14 @@ class EffectiveShopPerksService
         $adaLvl = $staffLvl('ada');
 
         $rank = $this->chefRankForLevel((int) $slot->chef_level);
-        $prestige = $this->computePrestige($ownedDecor, $equippedDecor);
+        $prestige = $this->computePrestige(
+            $ownedDecor,
+            $equippedDecor,
+            $ownedKitchenSkins,
+            $equippedKitchenSkins,
+            $ownedExteriorSkins,
+            $equippedExteriorSkins,
+        );
 
         $decorTipPct = 0.0;
         $decorPatiencePct = 0.0;
@@ -222,6 +270,30 @@ class EffectiveShopPerksService
             $decorOvenPct += $item->oven_speed_bonus_pct;
             $decorXpPct += $item->xp_bonus_pct;
             $decorGuests += $item->extra_guests;
+        }
+
+        foreach ($equippedKitchenSkins as $skinId) {
+            $skin = $this->catalog->kitchenSkinById($skinId);
+            if ($skin === null) {
+                continue;
+            }
+            $decorTipPct += $skin->tip_bonus_pct;
+            $decorPatiencePct += $skin->patience_bonus_pct;
+            $decorOvenPct += $skin->oven_speed_bonus_pct;
+            $decorXpPct += $skin->xp_bonus_pct;
+        }
+
+        foreach ($equippedExteriorSkins as $extId) {
+            $ext = $this->catalog->exteriorSkinById($extId);
+            if ($ext === null) {
+                continue;
+            }
+            $decorTipPct += $ext->tip_bonus_pct;
+            $decorPatiencePct += $ext->patience_bonus_pct;
+        }
+
+        if ($viralBuzzActive) {
+            $decorTipPct += 0.25;
         }
 
         foreach ($prestige['activeSets'] as $activeSet) {
@@ -314,6 +386,7 @@ class EffectiveShopPerksService
             'cuttingBoardTier' => $slicerTier,
             'autoCoatBaseOnStart' => $miloLvl >= 3,
             'isComboFever' => $isComboFever,
+            'viralBuzzActive' => $viralBuzzActive,
             'chefRank' => $rank,
             'prestige' => $prestige,
         ];

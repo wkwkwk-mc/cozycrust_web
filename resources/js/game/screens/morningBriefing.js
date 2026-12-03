@@ -3,6 +3,9 @@ import { AUDIO_PATHS, CozyAudio } from '../audio.js';
 import { personalizeText } from '../assets.js';
 import { RestaurantStageRenderer } from '../restaurantRenderer.js';
 import { showChapterMissionModal } from '../ui/gameModals.js';
+import { getRipeGardenCount, openGardenModal } from '../ui/gardenModal.js';
+import { openDailyChallengeModal } from '../ui/dailyChallengeModal.js';
+import { openUserManual } from '../ui/userManual.js';
 import { CozyNotice } from '../ui/toast.js';
 import {
     applyServerPayload,
@@ -27,9 +30,29 @@ export function initMorningBriefing({ navigateTo, openSubScreen }) {
         _navigateTo('main-menu');
     });
 
-    document.getElementById('btn-morning-open-shop')?.addEventListener('click', () => _launchDay({}));
+    document.getElementById('btn-morning-open-shop')?.addEventListener('click', () => _launchDay({ startAtOpening: true }));
     document.getElementById('btn-morning-hide-ui')?.addEventListener('click', _hideUi);
     document.getElementById('btn-morning-show-ui')?.addEventListener('click', _showUi);
+    document.getElementById('btn-morning-manual')?.addEventListener('click', () => {
+        CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+        openUserManual('basics');
+    });
+    document.getElementById('btn-morning-garden')?.addEventListener('click', () => {
+        CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+        openGardenModal({ onUpdated: () => refreshMorningBriefing() });
+    });
+    const openChallenge = () => {
+        openDailyChallengeModal({
+            onStartChallenge: (challengeData) => _navigateTo('floor', { challengeData }),
+        });
+    };
+    document.getElementById('btn-morning-challenge')?.addEventListener('click', () => {
+        CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+        openChallenge();
+    });
+    window.addEventListener('cozy:open-daily-challenge', () => {
+        openChallenge();
+    });
     document.getElementById('btn-morning-card-toggle')?.addEventListener('click', () => {
         CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
         _setCardMinimized(!_cardMinimized);
@@ -139,6 +162,18 @@ export function refreshMorningBriefing() {
     _setCardMinimized(_cardMinimized);
     _setText('morning-quests-preview', `3 Daily Quests Ready for Day ${currentDay}`);
     _setText('morning-open-day-num', currentDay);
+
+    const viralBanner = document.getElementById('morning-viral-banner');
+    if (viralBanner) {
+        viralBanner.classList.toggle('hidden', !state.perks?.viralBuzzActive);
+    }
+
+    const ripeCount = getRipeGardenCount();
+    const gardenBadge = document.getElementById('morning-garden-badge');
+    if (gardenBadge) {
+        gardenBadge.textContent = ripeCount;
+        gardenBadge.classList.toggle('hidden', ripeCount <= 0);
+    }
 }
 
 function _setCardMinimized(minimized) {
@@ -166,6 +201,9 @@ function _startPreviewStage() {
     const state = getState();
     _renderer.setSceneState({
         equippedDecor: state.equippedDecor || {},
+        equippedExteriorSkins: state.equippedExteriorSkins || {},
+        decorPositions: state.decorPositions,
+        diningCapacity: 4,
         tipJarTier: Number((state.upgradeTiers || {}).golden_tip_jar || 0),
         activeAssistantId: (state.activeStaffIds || [])[0] || null,
     });

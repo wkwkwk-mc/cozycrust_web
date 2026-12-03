@@ -31,7 +31,7 @@ export const CozyModal = {
         const card = $('cozy-modal-card');
         if (!backdrop || !card) return;
 
-        const frameClass = size === 'sm' ? 'cozy-modal-frame-sm' : 'cozy-modal-frame';
+        const frameClass = size === 'sm' ? 'cozy-modal-frame-sm' : (size === 'lg' ? 'cozy-modal-frame-lg' : 'cozy-modal-frame');
         card.className = `cozy-card ${frameClass} bg-[#FFFDF8] flex flex-col overflow-hidden`;
         $('cozy-modal-title').textContent = title;
         $('cozy-modal-icon').src = normalizeAssetUrl(icon);
@@ -49,14 +49,6 @@ export const CozyModal = {
         if (footer !== null && footer !== undefined && footer !== '') {
             footerEl.innerHTML = footer;
             footerEl.classList.remove('hidden');
-        } else if (dismissible) {
-            footerEl.innerHTML = `<button type="button" id="btn-cozy-modal-close-footer" class="cozy-btn cozy-btn-cream px-5 py-2 text-xs sm:text-sm">Close</button>`;
-            footerEl.classList.remove('hidden');
-            footerEl.querySelector('#btn-cozy-modal-close-footer')?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
-                CozyModal.close(false);
-            });
         } else {
             footerEl.innerHTML = '';
             footerEl.classList.add('hidden');

@@ -6,6 +6,7 @@ import { CozyModal } from '../ui/modal.js';
 import { CozyNotice } from '../ui/toast.js';
 import {
     applyServerPayload,
+    persistLocalProgress,
     catalogChapterForDay,
     catalogCharacter,
     getState,
@@ -260,6 +261,11 @@ async function _finishBeat() {
         }
         if (beatId) {
             const res = await CozyApi.completeStoryBeat(beatId);
+            if (res?._offlineQueued) {
+                const state = getState();
+                state.completedStoryBeats = [...new Set([...(state.completedStoryBeats || []), beatId])];
+                persistLocalProgress();
+            }
             applyServerPayload(res);
         }
         const unlocks = [..._pendingUnlocks];

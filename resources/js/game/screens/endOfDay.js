@@ -59,7 +59,7 @@ export function refreshEndOfDay() {
         questGems: 0,
         autoClaimedQuests: [],
         ingredientCost: 0,
-        rentCost: 22,
+        rentCost: 30,
         xpGained: 0,
         tossedPizzas: 0,
         reviews: [],
@@ -119,7 +119,7 @@ export function refreshEndOfDay() {
     }
 
     rows.push(
-        ['Ingredients', `<span class="inline-flex items-center gap-1">&minus;${s.ingredientCost || 0}${coinImg}</span>`, true],
+        ['Pantry deliveries', `<span class="inline-flex items-center gap-1">&minus;${s.ingredientCost || 0}${coinImg}</span>`, true],
         ['Shop Rent', `<span class="inline-flex items-center gap-1">&minus;${s.rentCost || 0}${coinImg}</span>`, true],
         ['Trashed Pizzas', `<span class="inline-flex items-center gap-1">${s.tossedPizzas || 0}${trashImg}</span>`, true],
         ['Net Profit', `<span class="inline-flex items-center gap-1">${netProfit >= 0 ? '+' : ''}${netProfit}${coinImg}</span>`, true, netProfit >= 0 ? 'text-[#568971]' : 'text-[#C94C4C]']
@@ -178,7 +178,8 @@ export function refreshEndOfDay() {
                 return `
                     <div class="cozy-card p-4 sm:p-5 flex flex-col gap-3">
                         <div class="flex items-center gap-3">
-                            <img src="/assets/images/characters/${escapeHtml(r.characterId || 'nonno_bruno')}_${(r.stars || 3) >= 4 ? 'happy' : 'neutral'}.webp"
+                            <img src="${r.characterId === 'dispatch' ? '/assets/images/ui/icon_pizza.webp' :
+                                `/assets/images/characters/${escapeHtml(r.characterId || 'nonno_bruno')}_${(r.stars || 3) >= 4 && !r.characterId?.startsWith('guest_') ? 'happy' : 'neutral'}.webp`}"
                                  onerror="this.src='/assets/images/ui/icon_people.webp'"
                                  alt="" class="w-16 h-16 rounded-2xl object-contain border-2 border-[#3A2E34] bg-[#FAF4EA] shrink-0">
                             <div class="flex-1 min-w-0">
@@ -206,7 +207,7 @@ function _switchTab(idx) {
         if (panel) panel.classList.toggle('hidden', i !== idx);
         const btn = document.querySelector(`[data-eod-tab="${i}"]`);
         if (btn) {
-            btn.className = `eod-tab-btn cozy-btn ${i === idx ? 'cozy-btn-terracotta' : 'cozy-btn-cream'} px-5 py-2 text-xs sm:text-sm`;
+            btn.className = `eod-tab-btn cozy-btn ${i === idx ? 'cozy-btn-terracotta' : 'cozy-btn-cream'} px-5 py-2 text-sm`;
         }
     });
     const scrollArea = document.getElementById('eod-scroll-area');

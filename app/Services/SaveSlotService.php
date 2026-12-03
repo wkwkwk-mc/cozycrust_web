@@ -16,8 +16,7 @@ class SaveSlotService
         private readonly GameCatalogService $catalog,
         private readonly EffectiveShopPerksService $perksService,
         private readonly StoryProgressionService $storyService,
-    ) {
-    }
+    ) {}
 
     public function resolveOrCreateProfile(?string $deviceToken, ?User $user = null): PlayerProfile
     {
@@ -147,6 +146,9 @@ class SaveSlotService
         $slot->ledgers()->delete();
         $slot->affinities()->delete();
         $slot->decor()->delete();
+        $slot->kitchenSkins()->delete();
+        $slot->exteriorSkins()->delete();
+        $slot->gardenPlots()->delete();
         $slot->upgrades()->delete();
         $slot->staff()->delete();
         $slot->achievements()->delete();
@@ -423,7 +425,7 @@ class SaveSlotService
             'currentDay' => max(0, (int) $slot->current_day - 1),
             'ownedDecorCount' => count($state['ownedDecorIds'] ?? SaveSlot::defaultOwnedDecor()),
             'hiredStaffCount' => count($state['hiredStaffLevels'] ?? []),
-            'totalUpgradesBought' => array_sum(array_map('intval', $state['upgradeTiers'] ?? [])),
+            'totalUpgradesBought' => array_sum(array_map('intval', array_diff_key($state['upgradeTiers'] ?? [], ['dining_annex' => true]))),
             'totalFriendsPoints' => array_sum(array_map('intval', $state['characterAffinity'] ?? [])),
             'completedChaptersCount' => count($state['completedChapters'] ?? []),
             'bestZeroWasteStreak' => (int) $slot->best_zero_waste_streak,
@@ -501,6 +503,8 @@ class SaveSlotService
 
         $syncAffinities = $isFullSync || str_contains($ev, 'order') || str_contains($ev, 'story') || str_contains($ev, 'choice') || str_contains($ev, 'affinity');
         $syncDecor = $isFullSync || str_contains($ev, 'decor') || str_contains($ev, 'pack') || str_contains($ev, 'bundle') || str_contains($ev, 'shop');
+        $syncKitchenSkins = $isFullSync || str_contains($ev, 'kitchen_skin') || str_contains($ev, 'shop');
+        $syncExteriorSkins = $isFullSync || str_contains($ev, 'exterior_skin') || str_contains($ev, 'shop');
         $syncUpgrades = $isFullSync || str_contains($ev, 'upgrade');
         $syncStaff = $isFullSync || str_contains($ev, 'staff');
         $syncAchievements = $isFullSync || str_contains($ev, 'achiev') || str_contains($ev, 'medal');
@@ -513,6 +517,8 @@ class SaveSlotService
             $latestLedger,
             $syncAffinities,
             $syncDecor,
+            $syncKitchenSkins,
+            $syncExteriorSkins,
             $syncUpgrades,
             $syncStaff,
             $syncAchievements,
@@ -525,6 +531,14 @@ class SaveSlotService
 
             if ($syncDecor) {
                 $this->diffSyncDecor($slot, $state);
+            }
+
+            if ($syncKitchenSkins) {
+                $this->diffSyncKitchenSkins($slot, $state);
+            }
+
+            if ($syncExteriorSkins) {
+                $this->diffSyncExteriorSkins($slot, $state);
             }
 
             if ($syncUpgrades) {
@@ -673,6 +687,175 @@ class SaveSlotService
         if ($toInsert !== []) {
             DB::table('save_slot_decor')->insert($toInsert);
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    private function diffSyncKitchenSkins(SaveSlot $slot, array $state): void
+    {
+        $equipped = array_merge(
+            SaveSlot::defaultEquippedKitchenSkins(),
+            $state['equippedKitchenSkins'] ?? [],
+        );
+        $equippedById = [];
+        foreach ($equipped as $slotName => $skinId) {
+            $equippedById[$skinId] = $slotName;
+        }
+
+        $ownedIds = array_values(array_unique(array_merge(
+            SaveSlot::defaultOwnedKitchenSkins(),
+            $state['ownedKitchenSkinIds'] ?? [],
+        )));
+        $desired = [];
+        foreach ($ownedIds as $sid) {
+            if ($this->catalog->kitchenSkinById($sid) === null) {
+                continue;
+            }
+            $desired[$sid] = $equippedById[$sid] ?? null;
+        }
+
+        $existing = DB::table('save_slot_kitchen_skins')
+            ->where('save_slot_id', $slot->id)
+            ->pluck('equipped_slot', 'kitchen_skin_id')
+            ->all();
+
+        $toDelete = array_diff(array_keys($existing), array_keys($desired));
+        if ($toDelete !== []) {
+            DB::table('save_slot_kitchen_skins')
+                ->where('save_slot_id', $slot->id)
+                ->whereIn('kitchen_skin_id', $toDelete)
+                ->delete();
+        }
+
+        $toInsert = [];
+        foreach ($desired as $sid => $equippedSlot) {
+            if (! array_key_exists($sid, $existing)) {
+                $toInsert[] = [
+                    'save_slot_id' => $slot->id,
+                    'kitchen_skin_id' => $sid,
+                    'equipped_slot' => $equippedSlot,
+                ];
+            } elseif ($existing[$sid] !== $equippedSlot) {
+                DB::table('save_slot_kitchen_skins')
+                    ->where('save_slot_id', $slot->id)
+                    ->where('kitchen_skin_id', $sid)
+                    ->update(['equipped_slot' => $equippedSlot]);
+            }
+        }
+
+        if ($toInsert !== []) {
+            DB::table('save_slot_kitchen_skins')->insert($toInsert);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $state
+     */
+    private function diffSyncExteriorSkins(SaveSlot $slot, array $state): void
+    {
+        $equipped = array_merge(
+            SaveSlot::defaultEquippedExteriorSkins(),
+            $state['equippedExteriorSkins'] ?? [],
+        );
+        $equippedById = [];
+        foreach ($equipped as $slotName => $skinId) {
+            $equippedById[$skinId] = $slotName;
+        }
+
+        $ownedIds = array_values(array_unique(array_merge(
+            SaveSlot::defaultOwnedExteriorSkins(),
+            $state['ownedExteriorSkinIds'] ?? [],
+        )));
+        $desired = [];
+        foreach ($ownedIds as $sid) {
+            if ($this->catalog->exteriorSkinById($sid) === null) {
+                continue;
+            }
+            $desired[$sid] = $equippedById[$sid] ?? null;
+        }
+
+        $existing = DB::table('save_slot_exterior_skins')
+            ->where('save_slot_id', $slot->id)
+            ->pluck('equipped_slot', 'exterior_skin_id')
+            ->all();
+
+        $toDelete = array_diff(array_keys($existing), array_keys($desired));
+        if ($toDelete !== []) {
+            DB::table('save_slot_exterior_skins')
+                ->where('save_slot_id', $slot->id)
+                ->whereIn('exterior_skin_id', $toDelete)
+                ->delete();
+        }
+
+        $toInsert = [];
+        foreach ($desired as $sid => $equippedSlot) {
+            if (! array_key_exists($sid, $existing)) {
+                $toInsert[] = [
+                    'save_slot_id' => $slot->id,
+                    'exterior_skin_id' => $sid,
+                    'equipped_slot' => $equippedSlot,
+                ];
+            } elseif ($existing[$sid] !== $equippedSlot) {
+                DB::table('save_slot_exterior_skins')
+                    ->where('save_slot_id', $slot->id)
+                    ->where('exterior_skin_id', $sid)
+                    ->update(['equipped_slot' => $equippedSlot]);
+            }
+        }
+
+        if ($toInsert !== []) {
+            DB::table('save_slot_exterior_skins')->insert($toInsert);
+        }
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function ensureGardenPlots(SaveSlot $slot): array
+    {
+        $existing = DB::table('save_slot_garden_plots')
+            ->where('save_slot_id', $slot->id)
+            ->orderBy('plot_index')
+            ->get()
+            ->keyBy('plot_index');
+
+        $defaults = ['basil', 'tomato', 'garlic', 'jalapeno'];
+        $toInsert = [];
+        foreach ($defaults as $idx => $crop) {
+            if (! $existing->has($idx)) {
+                $toInsert[] = [
+                    'save_slot_id' => $slot->id,
+                    'plot_index' => $idx,
+                    'crop_id' => $idx < 2 ? $crop : null,
+                    'growth_stage' => $idx === 0 ? 3 : ($idx === 1 ? 1 : 0),
+                    'last_watered_day' => 0,
+                    'last_watered_at' => null,
+                    'harvest_count' => 0,
+                ];
+            }
+        }
+        if ($toInsert !== []) {
+            DB::table('save_slot_garden_plots')->insert($toInsert);
+            $existing = DB::table('save_slot_garden_plots')
+                ->where('save_slot_id', $slot->id)
+                ->orderBy('plot_index')
+                ->get()
+                ->keyBy('plot_index');
+        }
+
+        $out = [];
+        foreach ($existing as $row) {
+            $out[] = [
+                'plotIndex' => (int) $row->plot_index,
+                'cropId' => $row->crop_id,
+                'growthStage' => (int) $row->growth_stage,
+                'lastWateredDay' => (int) $row->last_watered_day,
+                'harvestCount' => (int) $row->harvest_count,
+            ];
+        }
+
+        return $out;
     }
 
     /**
@@ -903,8 +1086,31 @@ class SaveSlotService
             'unlockedIngredients' => $state['unlockedIngredients'] ?? ['pepperoni', 'mushroom', 'basil'],
             'unlockedRecipes' => $state['unlockedRecipes'] ?? ['classic_cheese', 'pepperoni_classic', 'margherita'],
             'ownedDecorIds' => $state['ownedDecorIds'] ?? SaveSlot::defaultOwnedDecor(),
+            'saveGeneration' => $state['saveGeneration'] ?? (string) $slot->id,
+            'pantryUnits' => (int) ($state['pantryUnits'] ?? 100),
+            'serviceGuests' => $state['serviceGuests'] ?? [],
+            'restockSpend' => (int) ($state['restockSpend'] ?? 0),
+            'decorPositions' => $state['decorPositions'] ?? [],
             'equippedDecor' => $state['equippedDecor'] ?? SaveSlot::defaultEquippedDecor(),
-            'upgradeTiers' => $state['upgradeTiers'] ?? SaveSlot::defaultUpgradeTiers(),
+            'ownedKitchenSkinIds' => array_values(array_unique(array_merge(
+                SaveSlot::defaultOwnedKitchenSkins(),
+                $state['ownedKitchenSkinIds'] ?? [],
+            ))),
+            'equippedKitchenSkins' => array_merge(
+                SaveSlot::defaultEquippedKitchenSkins(),
+                $state['equippedKitchenSkins'] ?? [],
+            ),
+            'ownedExteriorSkinIds' => array_values(array_unique(array_merge(
+                SaveSlot::defaultOwnedExteriorSkins(),
+                $state['ownedExteriorSkinIds'] ?? [],
+            ))),
+            'equippedExteriorSkins' => array_merge(
+                SaveSlot::defaultEquippedExteriorSkins(),
+                $state['equippedExteriorSkins'] ?? [],
+            ),
+            'gardenPlots' => $this->ensureGardenPlots($slot),
+            'viralBuzzDay' => (int) ($state['viralBuzzDay'] ?? 0),
+            'upgradeTiers' => array_merge($state['upgradeTiers'] ?? SaveSlot::defaultUpgradeTiers(), ['dining_annex' => 1]),
             'hiredStaffLevels' => $state['hiredStaffLevels'] ?? [],
             'activeStaffIds' => $state['activeStaffIds'] ?? [],
             'seenTutorials' => $state['seenTutorials'] ?? [],

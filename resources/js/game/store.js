@@ -1,3 +1,4 @@
+import walkIns from '../../../database/data/walkins.json';
 /**
  * GameStore — central reactive state container for Cozy Crust Web.
  *
@@ -26,6 +27,9 @@ let _store = {
         ingredients: [],
         recipes: [],
         decorItems: [],
+        kitchenSkins: [],
+        sideItems: [],
+        exteriorSkins: [],
         seasonalPacks: [],
         upgrades: [],
         staffMembers: [],
@@ -233,8 +237,9 @@ export function catalogChapterForDay(storyDay) {
 }
 
 export function catalogCharacter(id) {
+    if (id === 'dispatch') return { id, name: 'SliceDash', role: 'Delivery desk', voicePitch: 'mid' };
     const list = _store.catalogs.characters || [];
-    return list.find((c) => c.id === id) || list[0] || {
+    return list.find((c) => c.id === id) || walkIns.find((c) => c.id === id) || {
         id: id || 'nonno_bruno',
         name: 'Bruno',
         role: 'Neighbor',
@@ -244,6 +249,18 @@ export function catalogCharacter(id) {
 
 export function catalogDecor(id) {
     return (_store.catalogs.decorItems || []).find((d) => d.id === id) || null;
+}
+
+export function catalogKitchenSkin(id) {
+    return (_store.catalogs.kitchenSkins || []).find((k) => k.id === id) || null;
+}
+
+export function catalogSideItem(id) {
+    return (_store.catalogs.sideItems || []).find((s) => s.id === id) || null;
+}
+
+export function catalogExteriorSkin(id) {
+    return (_store.catalogs.exteriorSkins || []).find((e) => e.id === id) || null;
 }
 
 export function catalogIngredient(id) {

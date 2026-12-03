@@ -169,6 +169,7 @@ export const CozyApi = {
     ensureStarted: () => queuedMutation('POST', '/api/v1/game/start', {}),
     updateSettings: (settings) => queuedMutation('POST', '/api/v1/settings', settings),
 
+    checkpointClock: (clock) => rawRequest('POST', '/api/v1/day/clock', clock),
     startDay: async (options = {}) => {
         // Wait briefly for any in-flight day completion/mutation so server day matches local day
         await _mutationChain.catch(() => {});
@@ -177,7 +178,7 @@ export const CozyApi = {
         }
         if (navigator.onLine === false || hasPendingSync()) {
             return {
-                dayData: buildOfflineDayPayload(getState(), getCatalogs()),
+                dayData: buildOfflineDayPayload(getState(), getCatalogs(), options),
                 _offlineQueued: true,
             };
         }
@@ -186,7 +187,7 @@ export const CozyApi = {
         } catch (err) {
             if (isNetworkError(err)) {
                 return {
-                    dayData: buildOfflineDayPayload(getState(), getCatalogs()),
+                    dayData: buildOfflineDayPayload(getState(), getCatalogs(), options),
                     _offlineQueued: true,
                 };
             }
@@ -204,8 +205,18 @@ export const CozyApi = {
     markTutorialSeen: (tutorialId) => queuedMutation('POST', '/api/v1/tutorial/seen', { tutorialId }),
 
     buyDecor: (decorId) => queuedMutation('POST', '/api/v1/shop/decor/buy', { decorId }),
-    equipDecor: (decorId) => queuedMutation('POST', '/api/v1/shop/decor/equip', { decorId }),
+    restock: (units, receipt, community) => queuedMutation('POST', '/api/v1/shop/pantry/restock', { units, receipt, community }),
+    equipDecor: (decorId, position) => queuedMutation('POST', '/api/v1/shop/decor/equip', { decorId, position }),
     unequipDecor: (slot) => queuedMutation('POST', '/api/v1/shop/decor/unequip', { slot }),
+    buyKitchenSkin: (skinId) => queuedMutation('POST', '/api/v1/shop/kitchen-skin/buy', { skinId }),
+    equipKitchenSkin: (skinId) => queuedMutation('POST', '/api/v1/shop/kitchen-skin/equip', { skinId }),
+    buyExteriorSkin: (skinId) => queuedMutation('POST', '/api/v1/shop/exterior-skin/buy', { skinId }),
+    equipExteriorSkin: (skinId) => queuedMutation('POST', '/api/v1/shop/exterior-skin/equip', { skinId }),
+    gardenPlant: (plotIndex, cropId) => queuedMutation('POST', '/api/v1/garden/plant', { plotIndex, cropId }),
+    gardenWater: (plotIndex) => queuedMutation('POST', '/api/v1/garden/water', { plotIndex }),
+    gardenHarvest: (plotIndex) => queuedMutation('POST', '/api/v1/garden/harvest', { plotIndex }),
+    fetchDailyChallenge: () => rawRequest('GET', '/api/v1/challenge/today'),
+    submitDailyChallenge: (payload) => rawRequest('POST', '/api/v1/challenge/submit', payload),
     buySeasonalPack: (packId) => queuedMutation('POST', '/api/v1/shop/pack/buy', { packId }),
     applySeasonalPack: (packId) => queuedMutation('POST', '/api/v1/shop/pack/apply', { packId }),
     buyUpgrade: (upgradeId) => queuedMutation('POST', '/api/v1/shop/upgrade/buy', { upgradeId }),

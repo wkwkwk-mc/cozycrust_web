@@ -10,6 +10,7 @@
                 <img src="/assets/images/ui/icon_gem.webp" alt="Gems" class="w-4 h-4">
                 <span id="eod-gems">3</span>
             </span>
+            <button type="button" data-fullscreen-toggle class="cozy-btn cozy-btn-compact cozy-btn-cream px-3 py-1.5 text-xs" aria-label="Fullscreen"></button>
         </div>
     </header>
 

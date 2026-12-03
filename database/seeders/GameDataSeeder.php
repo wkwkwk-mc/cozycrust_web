@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Services\GameCatalogService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -16,12 +17,24 @@ class GameDataSeeder extends Seeder
         $catalogsPath = database_path('data/catalogs.json');
         $chaptersPath = database_path('data/chapters.json');
         $dialoguesPath = database_path('data/dialogues.json');
+        $kitchenSkinsPath = database_path('data/kitchen_skins.json');
+        $sideItemsPath = database_path('data/side_items.json');
+        $exteriorSkinsPath = database_path('data/exterior_skins.json');
 
         $catalogs = json_decode((string) file_get_contents($catalogsPath), true);
         $chaptersData = json_decode((string) file_get_contents($chaptersPath), true);
         $dialoguesData = json_decode((string) file_get_contents($dialoguesPath), true);
+        $kitchenSkinsData = is_file($kitchenSkinsPath)
+            ? json_decode((string) file_get_contents($kitchenSkinsPath), true)
+            : ['kitchenSkins' => []];
+        $sideItemsData = is_file($sideItemsPath)
+            ? json_decode((string) file_get_contents($sideItemsPath), true)
+            : ['sideItems' => []];
+        $exteriorSkinsData = is_file($exteriorSkinsPath)
+            ? json_decode((string) file_get_contents($exteriorSkinsPath), true)
+            : ['exteriorSkins' => []];
 
-        if (! is_array($catalogs) || ! is_array($chaptersData) || ! is_array($dialoguesData)) {
+        if (! is_array($catalogs) || ! is_array($chaptersData) || ! is_array($dialoguesData) || ! is_array($kitchenSkinsData) || ! is_array($sideItemsData) || ! is_array($exteriorSkinsData)) {
             throw new RuntimeException('Unable to decode Cozy Crust seed JSON payloads.');
         }
 
@@ -30,7 +43,7 @@ class GameDataSeeder extends Seeder
             $keepsakesByChar[$k['characterId']] = $k;
         }
 
-        DB::transaction(function () use ($catalogs, $chaptersData, $dialoguesData, $keepsakesByChar): void {
+        DB::transaction(function () use ($catalogs, $chaptersData, $dialoguesData, $kitchenSkinsData, $sideItemsData, $exteriorSkinsData, $keepsakesByChar): void {
             $characterRows = [];
             foreach ($dialoguesData['characters'] ?? [] as $char) {
                 $k = $keepsakesByChar[$char['id']] ?? null;
@@ -248,6 +261,73 @@ class GameDataSeeder extends Seeder
                 ];
             }
             DB::table('achievements')->upsert($achievementRows, ['id']);
+
+            $kitchenSkinRows = [];
+            foreach ($kitchenSkinsData['kitchenSkins'] ?? [] as $idx => $skin) {
+                $kitchenSkinRows[] = [
+                    'id' => $skin['id'],
+                    'slot' => $skin['slot'],
+                    'name' => $skin['name'],
+                    'description' => $skin['description'],
+                    'price_coins' => (int) ($skin['priceCoins'] ?? 0),
+                    'price_gems' => (int) ($skin['priceGems'] ?? 0),
+                    'required_chapter' => (int) ($skin['requiredChapter'] ?? 1),
+                    'preview_asset' => $skin['previewAsset'],
+                    'scene_asset' => $skin['sceneAsset'],
+                    'tip_bonus_pct' => (float) ($skin['tipBonusPct'] ?? 0),
+                    'patience_bonus_pct' => (float) ($skin['patienceBonusPct'] ?? 0),
+                    'oven_speed_bonus_pct' => (float) ($skin['ovenSpeedBonusPct'] ?? 0),
+                    'xp_bonus_pct' => (float) ($skin['xpBonusPct'] ?? 0),
+                    'buff_summary' => $skin['buffSummary'] ?? '',
+                    'sort_order' => $idx,
+                ];
+            }
+            if ($kitchenSkinRows !== []) {
+                DB::table('kitchen_skins')->upsert($kitchenSkinRows, ['id']);
+            }
+
+            $sideItemRows = [];
+            foreach ($sideItemsData['sideItems'] ?? [] as $idx => $side) {
+                $sideItemRows[] = [
+                    'id' => $side['id'],
+                    'name' => $side['name'],
+                    'category' => $side['category'] ?? 'bread',
+                    'description' => $side['description'] ?? '',
+                    'price_coins' => (int) ($side['priceCoins'] ?? 6),
+                    'pantry_cost' => (int) ($side['pantryCost'] ?? 1),
+                    'unlock_day' => (int) ($side['unlockDay'] ?? 2),
+                    'icon_asset' => $side['iconAsset'],
+                    'sort_order' => $idx,
+                ];
+            }
+            if ($sideItemRows !== []) {
+                DB::table('side_items')->upsert($sideItemRows, ['id']);
+            }
+
+            $exteriorSkinRows = [];
+            foreach ($exteriorSkinsData['exteriorSkins'] ?? [] as $idx => $ext) {
+                $exteriorSkinRows[] = [
+                    'id' => $ext['id'],
+                    'slot' => $ext['slot'],
+                    'name' => $ext['name'],
+                    'description' => $ext['description'] ?? '',
+                    'price_coins' => (int) ($ext['priceCoins'] ?? 0),
+                    'price_gems' => (int) ($ext['priceGems'] ?? 0),
+                    'required_chapter' => (int) ($ext['requiredChapter'] ?? 1),
+                    'preview_asset' => $ext['previewAsset'],
+                    'scene_asset' => $ext['sceneAsset'],
+                    'tip_bonus_pct' => (float) ($ext['tipBonusPct'] ?? 0),
+                    'patience_bonus_pct' => (float) ($ext['patienceBonusPct'] ?? 0),
+                    'buff_summary' => $ext['buffSummary'] ?? '',
+                    'sort_order' => $idx,
+                ];
+            }
+            if ($exteriorSkinRows !== []) {
+                DB::table('exterior_skins')->upsert($exteriorSkinRows, ['id']);
+            }
         });
+
+        // The game reads catalogs through a file cache; drop it so fresh seed data is served immediately.
+        GameCatalogService::clearCache();
     }
 }

@@ -3,6 +3,9 @@ import { AUDIO_PATHS, CozyAudio } from '../audio.js';
 import { CozyNotice } from '../ui/toast.js';
 import { CozyModal } from '../ui/modal.js';
 import { showAccountModal, showSaveSlotsModal, showShopSetupModal } from '../ui/gameModals.js';
+import { getRipeGardenCount, openGardenModal } from '../ui/gardenModal.js';
+import { openDailyChallengeModal } from '../ui/dailyChallengeModal.js';
+import { openUserManual } from '../ui/userManual.js';
 import {
     applyServerPayload,
     catalogChapterForDay,
@@ -64,7 +67,17 @@ export function initMainMenu({ navigateTo, openSubScreen, onLogout }) {
     });
     document.getElementById('btn-menu-guide')?.addEventListener('click', () => {
         CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
-        _showHowToPlayGuide();
+        openUserManual('basics');
+    });
+    document.getElementById('btn-menu-garden')?.addEventListener('click', () => {
+        CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+        openGardenModal({ onUpdated: () => refreshMainMenu() });
+    });
+    document.getElementById('btn-menu-challenge')?.addEventListener('click', () => {
+        CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+        openDailyChallengeModal({
+            onStartChallenge: (challengeData) => _navigateTo('floor', { challengeData }),
+        });
     });
 
     document.querySelectorAll('#screen-main-menu [data-nav]').forEach((btn) => {
@@ -121,11 +134,15 @@ export function refreshMainMenu() {
     _setText('menu-continue-label', state.hasStarted ? `Play Day ${state.currentDay || 1}` : 'Start Playing');
 
     const ownedDecor = (state.ownedDecorIds || []).length;
-    const totalDecor = (catalogs.decorItems || []).length || 154;
+    const totalDecor = (catalogs.decorItems || []).length || 160;
     _setText('menu-decor-count', `${ownedDecor}/${totalDecor}`);
 
-    const boughtUpgrades = Object.values(state.upgradeTiers || {}).reduce((sum, v) => sum + Number(v || 0), 0);
-    const totalUpgradeTiers = (catalogs.upgrades || []).reduce((sum, u) => sum + Number(u.maxTier || 0), 0) || 30;
+    const boughtUpgrades = Object.entries(state.upgradeTiers || {})
+        .filter(([id]) => id !== 'dining_annex')
+        .reduce((sum, [, v]) => sum + Number(v || 0), 0);
+    const totalUpgradeTiers = (catalogs.upgrades || [])
+        .filter((u) => u.id !== 'dining_annex')
+        .reduce((sum, u) => sum + Number(u.maxTier || 0), 0) || 32;
     _setText('menu-upgrades-count', `${boughtUpgrades}/${totalUpgradeTiers}`);
 
     const hiredStaff = Object.keys(state.hiredStaffLevels || {}).length;
@@ -147,6 +164,13 @@ export function refreshMainMenu() {
     if (badge) {
         badge.textContent = claimable;
         badge.classList.toggle('hidden', claimable <= 0);
+    }
+
+    const ripeCount = getRipeGardenCount();
+    const gardenBadge = document.getElementById('menu-garden-badge');
+    if (gardenBadge) {
+        gardenBadge.textContent = ripeCount;
+        gardenBadge.classList.toggle('hidden', ripeCount <= 0);
     }
 
     const mutedAll = Boolean(settings.bgmMuted) && Boolean(settings.sfxMuted);
@@ -250,32 +274,6 @@ function _onChefTap() {
             sprite.src = '/assets/images/characters/main_chef_placeholder.webp';
         }, 560);
     }
-}
-
-function _showHowToPlayGuide() {
-    CozyModal.show({
-        title: 'How to Play',
-        icon: '/assets/images/ui/icon_book.webp',
-        body: `
-            <div class="space-y-2 text-xs font-bold text-[#4B4756]">
-                <div class="cozy-card-flat bg-[#FAF4EA] p-2.5">
-                    <div class="font-black text-[#3A2E34]">1. Take Orders</div>
-                    <p>Read what each customer asks for. Tap <strong>What?</strong> if an order sounds tricky, or check the <strong>Order</strong> slip in the kitchen.</p>
-                </div>
-                <div class="cozy-card-flat bg-[#FAF4EA] p-2.5">
-                    <div class="font-black text-[#3A2E34]">2. Make the Pizza</div>
-                    <p><strong>Base:</strong> Pick Classic or Wheat dough, then spread sauce and cheese evenly (90%+).<br>
-                    <strong>Toppings:</strong> Tap the pizza to add toppings, matching left/right half orders.<br>
-                    <strong>Oven:</strong> Bake until the marker reaches the green zone, then pull it out.<br>
-                    <strong>Slice &amp; Box:</strong> Swipe across the center for the exact slice count, then serve.</p>
-                </div>
-                <div class="cozy-card-flat bg-[#FAF4EA] p-2.5">
-                    <div class="font-black text-[#3A2E34]">3. Upgrade Your Shop</div>
-                    <p>Spend coins and gems on decor, theme sets, kitchen upgrades, and staff to boost tips, speed, and patience across 45 chapters.</p>
-                </div>
-            </div>
-        `,
-    });
 }
 
 function _setText(id, val) {

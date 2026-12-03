@@ -1,17 +1,25 @@
+import { openPantry, pantryLabel, syncPantryButtons } from '../pantry.js';
 import { revealDialogue, stopDialogue, typeDialogue } from '../ui/dialogue.js';
 import { CozyApi } from '../api.js';
 import { AUDIO_PATHS, CozyAudio } from '../audio.js';
-import { coinIconHtml, escapeHtml, formatCurrencyHtml, gemIconHtml, personalizeText } from '../assets.js';
+import { coinIconHtml, escapeHtml, formatCurrencyHtml, gemIconHtml, personalizeText, Sprites } from '../assets.js';
+import { isGameGateBlocking } from '../fullscreen.js';
 import { RestaurantStageRenderer } from '../restaurantRenderer.js';
+import { playShopEntrance } from '../shopEntrance.js';
 import { CozyModal } from '../ui/modal.js';
 import { CozyNotice } from '../ui/toast.js';
 import { showPauseModal } from '../ui/gameModals.js';
+import { openUserManual } from '../ui/userManual.js';
+import { completeTutorialGuide, hideTutorialGuide, isTutorialGuideEnabled, pointTutorialAt } from '../ui/tutorialGuide.js';
 import { playCutscene, stopCutscene, isCutsceneActive } from './cutscenePlayer.js';
 import {
     applyServerPayload,
     catalogCharacter,
     catalogDecor,
+    catalogKitchenSkin,
+    catalogSideItem,
     getCatalogs,
+    getProfile,
     getSettings,
     getState,
     persistLocalProgress,
@@ -20,8 +28,10 @@ import {
 let _navigateTo = null;
 let _openKitchen = null;
 let _renderer = null;
+let _entrance = null;
 
 let _dayData = null;
+let _challengeRun = null;
 let _orderIndex = 0;
 let _phase = 'greeting';
 let _clarified = false;
@@ -36,33 +46,245 @@ let _patienceInterval = null;
 let _patiencePaused = false;
 let _patienceElapsedMs = 0;
 let _patienceLastTickMs = 0;
+let _displayedPatiencePct = null;
 
 let _seatedDiners = [];
 let _nextSeatSlot = 0;
 let _ledger = null;
 
+const SHIFT_MS = 360000;
+let _elapsed = 0;
+let _lastTick = 0;
+let _progressKey = '';
+let _served = new Set();
+let _lastSave = 0;
+let _clockCheckpoint = 0;
+let _admittedId = null;
+let _overtimeNotified = false;
+let _lastClockStr = '';
+let _kitchenPrewarmed = false;
+
+function _prewarmKitchenInIdle() {
+    if (_kitchenPrewarmed) return;
+    _kitchenPrewarmed = true;
+    const state = getState();
+    const skin = (state.equippedDecor || {}).ovenSkin || 'oven_brick';
+    const prepSkinAsset = catalogKitchenSkin(state.equippedKitchenSkins?.prepSkin)?.sceneAsset;
+    const sliceSkinAsset = catalogKitchenSkin(state.equippedKitchenSkins?.sliceSkin)?.sceneAsset;
+    const assets = [
+        prepSkinAsset ? `/${prepSkinAsset}` : '/assets/images/kitchen/kitchen_bg_prep.webp',
+        sliceSkinAsset ? `/${sliceSkinAsset}` : '/assets/images/kitchen/kitchen_bg_slice.webp',
+        '/assets/images/kitchen/kitchen_bg_prep.webp',
+        '/assets/images/kitchen/kitchen_bg_slice.webp',
+        `/assets/images/kitchen/kitchen_bg_oven_${skin}_f0.webp`,
+        '/assets/images/kitchen/bins/bin_dough_classic.webp',
+        '/assets/images/kitchen/bins/bin_dough_wheat.webp',
+        '/assets/images/kitchen/bins/bin_sauce_tomato.webp',
+        '/assets/images/kitchen/bins/bin_sauce_pesto.webp',
+        '/assets/images/kitchen/bins/bin_sauce_garlic.webp',
+        '/assets/images/kitchen/bins/bin_cheese.webp',
+        ...(state.unlockedIngredients || []).flatMap((id) => [
+            `/assets/images/ingredients/${id}.webp`,
+            `/assets/images/kitchen/bins/bin_${id}.webp`,
+        ]),
+    ];
+    const run = () => Sprites.preloadBatch(assets, null, 6).catch(() => {});
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 400);
+}
+
+function _saveShift() {
+    if (!_progressKey) return;
+    try {
+        localStorage.setItem(_progressKey, JSON.stringify({
+            openingId: _dayData.clock?.openingId ?? null,
+            admittedId: _admittedId, generation: getState().saveGeneration, day: _dayData.day, elapsed: _elapsed, served: [..._served], ledger: _ledger,
+            quests: _dayData.dailyQuests, deliveryDone: !_dayData.pendingDeliveryOrder,
+        }));
+    } catch { /* Storage may be unavailable in private browsing. */ }
+}
+
+function _checkpointClock() {
+    if (!_progressKey || navigator.onLine === false) return;
+    const state = getState();
+    if (!state.saveGeneration) return;
+    _clockCheckpoint = _elapsed;
+    CozyApi.checkpointClock({
+        day: _dayData.day, slotNumber: state.slotNumber, generation: state.saveGeneration,
+        openingId: _dayData.clock?.openingId ?? null, elapsedMs: Math.floor(_elapsed), ticketId: _admittedId,
+    }).catch(() => {}); // The device checkpoint also survives a connection loss.
+}
+
+function _clockLabel() {
+    const minutes = 540 + Math.floor(_elapsed / 500);
+    const hours = Math.floor(minutes / 60);
+    return `${hours % 12 || 12}:${String(minutes % 60).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'}`;
+}
+
+function _currentRushPeriod() {
+    if (_challengeRun) return 'Daily Rush';
+    if (_elapsed >= 90000 && _elapsed < 150000) return 'Lunch Rush';
+    if (_elapsed >= 270000 && _elapsed < 330000) return 'Dinner Rush';
+    return null;
+}
+
+function _upcomingQueueCharacterIds() {
+    const rush = _currentRushPeriod();
+    if (!rush) return [];
+    const orders = _dayData?.orders || [];
+    return orders.slice(_orderIndex + 1, _orderIndex + 4).map((o) => o.characterId).filter(Boolean);
+}
+
+function _formatDietaryBadge(tag) {
+    switch (tag) {
+        case 'vegan': return '🌿 Vegan';
+        case 'vegetarian': return '🥗 Vegetarian';
+        case 'dairy_free': return '🥛 Dairy-Free';
+        case 'wheat_only': return '🌾 Wheat Only';
+        default: return '';
+    }
+}
+
+function _syncRushBadgeUi() {
+    const rushPill = document.getElementById('floor-rush-pill');
+    if (rushPill) {
+        const rush = _currentRushPeriod();
+        const waiting = _upcomingQueueCharacterIds().length;
+        if (rush) {
+            rushPill.textContent = waiting > 0 ? `${rush} · ${waiting} waiting` : `${rush} · +15% Tips`;
+            rushPill.classList.remove('hidden');
+        } else {
+            rushPill.classList.add('hidden');
+        }
+    }
+    const viralPill = document.getElementById('floor-viral-pill');
+    if (viralPill) {
+        const viral = Boolean(getState().perks?.viralBuzzActive) && !_challengeRun;
+        viralPill.classList.toggle('hidden', !viral);
+    }
+}
+
+function _tickShift() {
+    const now = performance.now();
+    const delta = _lastTick ? now - _lastTick : 0;
+    _lastTick = now;
+    if (_challengeRun) return;
+    if (!_dayData || _dayData.orderOnlyRetry || _dayData.cutsceneOnlyRetry || _phase === 'cutscene' || _phase === 'arriving'
+        || document.hidden || CozyModal.isOpen() || isGameGateBlocking()) return;
+    const inService = ['screen-floor','screen-kitchen'].some(id => !document.getElementById(id)?.classList.contains('hidden'));
+    if (!inService || _phase === 'closed') return;
+    const prevRush = _currentRushPeriod();
+    _elapsed = Math.min(SHIFT_MS, _elapsed + delta);
+    const nextRush = _currentRushPeriod();
+    if (_renderer) _renderer.daylightProgress = _elapsed / SHIFT_MS;
+    if (prevRush !== nextRush) {
+        _syncRushBadgeUi();
+        if (_renderer) _renderer.rushQueue = _upcomingQueueCharacterIds();
+        if (nextRush) {
+            CozyNotice.show(`${nextRush} Started!`, 'Guests are lining up outside! Serve at 60%+ patience for +15% Rush Speed tips.', 'info');
+        }
+    }
+    const clockStr = _clockLabel();
+    const isOvertime = _elapsed >= SHIFT_MS;
+    const floorPillStr = `Day ${_dayData.day} · ${clockStr}${isOvertime ? ' (Last Order)' : ''}`;
+    if (clockStr !== _lastClockStr || isOvertime) {
+        _lastClockStr = clockStr;
+        _setText('kitchen-clock', clockStr);
+        _setText('floor-day-pill', floorPillStr);
+    }
+    if (_elapsed - _clockCheckpoint >= 30000 || (_elapsed === SHIFT_MS && _clockCheckpoint < SHIFT_MS)) _checkpointClock();
+    if (_elapsed === SHIFT_MS) {
+        const canClose = ['greeting','ordering'].includes(_phase) && !_busyTransition;
+        document.getElementById('btn-floor-close')?.classList.toggle('hidden', !canClose);
+        const label = document.querySelector('#btn-floor-next-guest span');
+        if (label) label.textContent = 'Close Shop';
+        document.getElementById('btn-floor-delivery')?.classList.add('hidden');
+        if (!_overtimeNotified && (_phase === 'greeting' || _phase === 'ordering' || !document.getElementById('screen-kitchen')?.classList.contains('hidden'))) {
+            _overtimeNotified = true;
+            CozyNotice.show(
+                '9:00 PM — Overtime Last Order',
+                'Finish serving this final customer — the shop will close right after.',
+                'info'
+            );
+        }
+        if (_phase === 'quiet' && !_busyTransition) _finishDayAndOpenEod();
+    }
+    if (now - _lastSave > 4000) { _saveShift(); _lastSave = now; }
+}
+
 export function initRestaurantFloor({ navigateTo, openKitchen }) {
     _navigateTo = navigateTo;
     _openKitchen = openKitchen;
+    setInterval(_tickShift, 250);
+    window.addEventListener('pagehide', _saveShift);
+    document.querySelectorAll('[data-pantry]').forEach((el) => el.addEventListener('click', () => {
+        CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+        const wasPaused = _patiencePaused;
+        pausePatience();
+        openPantry(0, {
+            onClose: () => {
+                syncPantryButtons(getState());
+                const inService = ['screen-floor', 'screen-kitchen']
+                    .some((id) => !document.getElementById(id)?.classList.contains('hidden'));
+                if (!wasPaused && inService && !isGameGateBlocking() && !_busyTransition) {
+                    resumePatience();
+                }
+            },
+        });
+    }));
 
+    document.getElementById('btn-floor-close')?.addEventListener('click', async () => {
+        const close = await CozyModal.confirm({
+            title: 'Close for the night?', message: 'Any unfinished story ticket carries over to your next shift.',
+            confirmLabel: 'Close shop', cancelLabel: 'Finish ticket',
+        });
+        if (close && _elapsed === SHIFT_MS && !_busyTransition) _finishDayAndOpenEod();
+    });
     document.getElementById('btn-floor-pause')?.addEventListener('click', _onPauseClicked);
+    document.getElementById('btn-floor-manual')?.addEventListener('click', () => {
+        CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+        const wasPaused = _patiencePaused;
+        pausePatience();
+        hideTutorialGuide();
+        openUserManual('counter', {
+            onClose: () => {
+                if (!wasPaused && !document.getElementById('screen-floor')?.classList.contains('hidden') && !isGameGateBlocking() && !_busyTransition) {
+                    resumePatience();
+                }
+                _syncFloorTutorial();
+            },
+        });
+    });
     document.getElementById('btn-floor-quests')?.addEventListener('click', _openQuestsModal);
     document.getElementById('btn-floor-delivery')?.addEventListener('click', _onStartDeliveryOrder);
     document.getElementById('floor-dialogue-card')?.addEventListener('click', _onFloorDialogueTap);
+    window.addEventListener('cozy:tutorial-refresh', () => {
+        if (!document.getElementById('screen-floor')?.classList.contains('hidden')) {
+            _syncFloorTutorial();
+        }
+    });
 
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden) {
+    const syncServiceResume = () => {
+        _lastTick = performance.now();
+        if (document.hidden || isGameGateBlocking()) {
+            _saveShift();
+            _checkpointClock();
             pausePatience();
         } else if (
             _dayData
-            && (_phase === 'greeting' || _phase === 'ordering')
             && !_busyTransition
             && !CozyModal.isOpen()
-            && !document.getElementById('screen-floor')?.classList.contains('hidden')
+            && (
+                !document.getElementById('screen-kitchen')?.classList.contains('hidden')
+                || (!document.getElementById('screen-floor')?.classList.contains('hidden') && (_phase === 'greeting' || _phase === 'ordering'))
+            )
         ) {
             resumePatience();
         }
-    });
+    };
+
+    document.addEventListener('visibilitychange', syncServiceResume);
+    window.addEventListener('cozy:gate-change', syncServiceResume);
 }
 
 export function enterFloor(ctx = null) {
@@ -73,7 +295,43 @@ export function enterFloor(ctx = null) {
         _renderer = new RestaurantStageRenderer(canvas, getCatalogs(), true);
     }
 
-    if (ctx?.dayData) {
+    if (ctx?.challengeData) {
+        _challengeRun = {
+            date: ctx.challengeData.date,
+            title: ctx.challengeData.title || 'Daily Rush Challenge',
+            startedAtMs: performance.now(),
+            pizzasServed: 0,
+            perfectOrders: 0,
+            coinsEarned: 0,
+            tossedPizzas: 0,
+            score: 0,
+        };
+        _dayData = {
+            day: Number(getState().currentDay || 1),
+            orders: (ctx.challengeData.orders || []).map((o) => ({ ...o, isDailyChallenge: true })),
+            dailyQuests: [],
+            weatherEvent: { title: 'Daily Rush', buffBadge: 'Ranked Run', tipMultiplierBonus: 0 },
+            patienceDrainMultiplier: 1.0,
+            isDailyChallenge: true,
+        };
+        _orderIndex = 0;
+        _seatedDiners = [];
+        _nextSeatSlot = 0;
+        _lastGrade = null;
+        _lastPayoutHtml = '';
+        _servingDelivery = false;
+        _ledger = null;
+        _admittedId = null;
+        _elapsed = 95000;
+        _progressKey = '';
+        _served = new Set();
+        _prewarmKitchenInIdle();
+        if (_renderer) _renderer.daylightProgress = 0.28;
+        _syncRenderer();
+        _renderer?.start();
+        _refreshHud();
+    } else if (ctx?.dayData) {
+        _challengeRun = null;
         _dayData = ctx.dayData;
         _orderIndex = 0;
         _seatedDiners = [];
@@ -96,6 +354,41 @@ export function enterFloor(ctx = null) {
             reviews: [],
         };
 
+        _admittedId = _dayData.clock?.ticketId || null;
+        _elapsed = _dayData.clock?.elapsedMs || 0;
+        _clockCheckpoint = _elapsed;
+        _overtimeNotified = _elapsed >= SHIFT_MS;
+        _lastClockStr = '';
+        _lastTick = performance.now();
+        _prewarmKitchenInIdle();
+        _served = new Set();
+        _progressKey = _dayData.orderOnlyRetry || _dayData.cutsceneOnlyRetry ? '' :
+            `cozy:shift:${getProfile()?.linkedUser?.id ?? 'local'}:${getState().slotNumber || 1}`;
+        try {
+            const saved = JSON.parse(localStorage.getItem(_progressKey));
+            if (saved && saved.generation === getState().saveGeneration && saved.day === _dayData.day && _progressKey) {
+                const serverOpeningId = _dayData.clock?.openingId ?? null;
+                if (serverOpeningId !== null && saved.openingId === serverOpeningId && (saved.elapsed || 0) >= _elapsed) {
+                    _elapsed = Math.min(SHIFT_MS, saved.elapsed || 0);
+                    _admittedId = saved.admittedId;
+                }
+                _served = new Set(saved.served);
+                _ledger = saved.ledger || _ledger;
+                if (saved.deliveryDone) _dayData.pendingDeliveryOrder = null;
+                for (const quest of _dayData.dailyQuests || []) {
+                    const cached = saved.quests?.find(q => q.id === quest.id);
+                    if (cached) {
+                        quest.claimed ||= cached.claimed;
+                        quest.progress = Math.max(quest.progress, cached.progress);
+                    }
+                }
+                _dayData.orders = _dayData.orders.filter(order => !_served.has(order.characterId));
+            }
+        } catch { /* Start with today's service schedule. */ }
+        _saveShift();
+        const admitted = _dayData.orders.find(o => o.id === _admittedId);
+        if (admitted) _dayData.orders = [admitted, ..._dayData.orders.filter(o => o !== admitted)];
+        if (_renderer) _renderer.daylightProgress = _elapsed / SHIFT_MS;
         _syncRenderer();
         _renderer?.start();
         _refreshHud();
@@ -113,6 +406,17 @@ export function enterFloor(ctx = null) {
             return;
         }
     } else {
+        // When returning from Kitchen after tapping Serve, free the oldest full seat immediately
+        // so the player never sees an existing diner abruptly vanish and morph into the newly served guest.
+        const kRes = ctx?.fromKitchenResult;
+        if (kRes && kRes.action === 'complete' && !kRes.isDelivery) {
+            const outcome = kRes.localResolution?.grade?.outcome;
+            if (outcome !== 'failed' && _seatedDiners.length >= 4) {
+                _seatedDiners = _seatedDiners.filter(
+                    (d) => d.seatIndex !== _nextSeatSlot && d.characterId !== kRes.order?.characterId
+                );
+            }
+        }
         _syncRenderer();
         _renderer?.start();
         _refreshHud();
@@ -120,6 +424,7 @@ export function enterFloor(ctx = null) {
 
     if (!isCutsceneActive()) {
         CozyAudio.playBgm(AUDIO_PATHS.bgmFloor);
+        CozyAudio.setAmbientScene?.('floor', 0.25 + _seatedDiners.length * 0.16);
         if (ctx?.fromKitchenResult) {
             _handleKitchenResult(ctx.fromKitchenResult);
         } else {
@@ -129,6 +434,10 @@ export function enterFloor(ctx = null) {
 }
 
 export function exitFloor() {
+    hideTutorialGuide();
+    CozyAudio.setAmbientScene?.('none', 0);
+    _entrance?.abort();
+    _entrance = null;
     _renderer?.stop();
     stopDialogue();
     stopCutscene();
@@ -224,25 +533,84 @@ function _currentOrder() {
     return _orderIndex < orders.length ? orders[_orderIndex] : null;
 }
 
-function _prepareCurrentOrder() {
+async function _prepareCurrentOrder() {
+    _entrance?.abort();
+    _entrance = null;
     const order = _currentOrder();
-    if (!order) {
+    if (_challengeRun && !order) {
+        _finishDailyChallenge();
+        return;
+    }
+    if (!order && _elapsed < SHIFT_MS && !_dayData.orderOnlyRetry) {
+        _phase = 'quiet';
+        _busyTransition = false;
+        _syncRenderer({ customer: null, owner: null });
+        _hideGradeMeter();
+        _hidePatienceBar();
+        const bubble = document.getElementById('floor-bubble');
+        if (bubble) bubble.dataset.speaker = 'guest';
+        _setText('floor-speaker-badge', 'Dining room');
+        _setText('floor-speaker-role', '');
+        _setText('floor-dialogue-text', 'Everyone on today’s list has been served. There’s time to restock before the lights go out.');
+        _setText('floor-dialogue-hint', '');
+        document.getElementById('floor-dialogue-card')?.classList.remove('hidden');
+        const actions = document.getElementById('floor-dialogue-actions');
+        actions.innerHTML = '<button type="button" class="cozy-btn cozy-btn-cream px-4 py-2">Skip ahead to 9 PM</button>';
+        actions.firstElementChild.onclick = () => {
+            _elapsed = SHIFT_MS;
+            _tickShift();
+        };
+        return;
+    }
+    if (!order || (_elapsed >= SHIFT_MS && !_dayData.orderOnlyRetry && _admittedId !== order.id)) {
         _finishDayAndOpenEod();
         return;
     }
 
+    const state = getState();
+    if (!_challengeRun && !order.isStoryOrder && (state.pantryUnits ?? 100) + 2 * state.coins < 8) {
+        order.pizzas = [{ dough: 'classic', sauce: 'tomato', wantCheese: true, toppings: [],
+            targetSlices: 6, bakePreference: 'regular', basePay: 14, recipeName: 'Community Cheese Pie' }];
+        order.orderLine = `${catalogCharacter(order.characterId).name} here for the community cheese pie. Six slices, please.`;
+        order.clarifyLine = 'Classic dough, tomato, cheese, baked golden. The starter basket covers it.';
+        order.hintReply = 'Collect a free starter basket at the pantry if the shelves are empty.';
+    }
+    order.serviceDay = _dayData.day;
+    const alreadyAdmitted = _admittedId === order.id;
     _seatedDiners = _seatedDiners.filter((d) => d.characterId !== order.characterId);
-    _phase = 'greeting';
     _clarified = false;
     _hintRevealed = false;
     _lastGrade = null;
     _lastPayoutHtml = '';
     _servingDelivery = false;
-    _busyTransition = false;
     _hideGradeMeter();
 
+    _phase = 'arriving';
+    _busyTransition = true;
+    stopPatience();
+    _hidePatienceBar();
+    stopDialogue();
+    _renderFloorDialogue();
+    _syncRenderer({ customer: null, owner: null });
+    if (!alreadyAdmitted) {
+        const entrance = new AbortController();
+        _entrance = entrance;
+        await playShopEntrance(document.getElementById('floor-entry'), _renderer, catalogCharacter(order.characterId),
+            entrance.signal, () => {
+                _admittedId = order.id;
+                _setText('floor-dialogue-text', 'Coming to the counter…');
+                _saveShift();
+                _checkpointClock();
+                CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+            }, () => _syncRenderer());
+        if (entrance.signal.aborted) return;
+        _entrance = null;
+    }
+    _phase = 'greeting';
+    _busyTransition = false;
+    _lastTick = performance.now();
     _startPatienceTimer(order.patienceSeconds || 100);
-    _renderFloorDialogue(true);
+    _renderFloorDialogue();
     _refreshHud();
 }
 
@@ -253,14 +621,38 @@ function _renderFloorDialogue(bounce = false) {
     const state = getState();
     const customer = catalogCharacter(order.characterId);
     const bubble = document.getElementById('floor-bubble');
-    if (bubble) bubble.dataset.speaker = 'guest';
+    if (bubble) bubble.dataset.speaker = _phase === 'arriving' ? 'arrival' : 'guest';
 
     const badgeEl = document.getElementById('floor-speaker-badge');
     if (badgeEl) {
-        badgeEl.className = 'px-2.5 py-0.5 rounded-lg bg-[#E07A5F] text-white border border-[#3A2E34] text-xs font-black shrink-0';
+        badgeEl.className = `px-2.5 py-0.5 rounded-lg border border-[#3A2E34] text-xs font-black shrink-0 ${order.isVipCritic ? 'bg-[#D98B2B] text-white' : 'bg-[#E07A5F] text-white'}`;
     }
     _setText('floor-speaker-badge', customer.name || 'Neighbor');
-    _setText('floor-speaker-role', customer.role || 'Maple Street Regular');
+    _setText('floor-speaker-role', order.isVipCritic ? 'VIP Food Critic' : (customer.role || 'Maple Street Regular'));
+
+    const specialEl = document.getElementById('floor-special-tags');
+    if (specialEl) {
+        const pills = [];
+        if (order.isVipCritic) {
+            pills.push('<span class="px-2 py-0.5 rounded-md bg-[#F3CC8B] border border-[#3A2E34] text-[10px] font-black text-[#5C3110]">★ 2× Pay + Viral Buzz</span>');
+        }
+        if (order.dietaryTag) {
+            pills.push(`<span class="px-2 py-0.5 rounded-md bg-[#EAF4EE] border border-[#3A2E34] text-[10px] font-black text-[#2D5940]">${escapeHtml(_formatDietaryBadge(order.dietaryTag))}</span>`);
+        }
+        if (order.sideItemId) {
+            const side = catalogSideItem(order.sideItemId);
+            if (side) {
+                pills.push(`<span class="px-2 py-0.5 rounded-md bg-[#FFF6DE] border border-[#3A2E34] text-[10px] font-black text-[#7A3920]">+ ${escapeHtml(side.name)}</span>`);
+            }
+        }
+        if (pills.length > 0 && _phase !== 'arriving') {
+            specialEl.innerHTML = pills.join('');
+            specialEl.classList.remove('hidden');
+        } else {
+            specialEl.innerHTML = '';
+            specialEl.classList.add('hidden');
+        }
+    }
 
     document.getElementById('floor-dialogue-card')?.classList.remove('hidden');
 
@@ -270,6 +662,13 @@ function _renderFloorDialogue(bounce = false) {
     if (!textEl || !actionsEl || !hintEl) return;
 
     actionsEl.innerHTML = '';
+
+    if (_phase === 'arriving') {
+        textEl.textContent = 'Tap ! above the customer to greet them.';
+        hintEl.textContent = '';
+        setTimeout(_syncFloorTutorial, 280);
+        return;
+    }
 
     let dialogueRaw = '';
     let exp = 'neutral';
@@ -340,21 +739,16 @@ function _renderFloorDialogue(bounce = false) {
         const g = _lastGrade;
         _renderGradeMeter(g, _lastPayoutHtml);
 
-        if (g?.patienceRatio <= 0.32) {
-            dialogueRaw = g.outcome === 'failed'
-                ? 'I waited a long time, {player}, and this is not what I ordered.'
-                : 'Thanks, {player} — I waited a while, so I will take it to go.';
-        } else {
-            dialogueRaw = g?.outcome === 'perfect'
-                ? order.perfectReaction
-                : (g?.outcome === 'acceptable' ? order.acceptableReaction : order.failedReaction);
-        }
+        dialogueRaw = g?.outcome === 'perfect' ? order.perfectReaction :
+            (g?.outcome === 'acceptable' ? order.acceptableReaction : order.failedReaction);
         exp = _expressionForReaction(g?.reactionTier);
 
-        const isLastOrder = _orderIndex + 1 >= (_dayData?.orders || []).length;
-        const btnLabel = _dayData?.orderOnlyRetry
-            ? 'Finish Replay'
-            : (isLastOrder ? 'Close Shop' : 'Next Customer');
+        const hasMoreOrders = _orderIndex + 1 < (_dayData?.orders || []).length;
+        const btnLabel = _challengeRun
+            ? (hasMoreOrders ? 'Next Rush Guest' : 'Submit Rush Score')
+            : _dayData?.orderOnlyRetry
+                ? 'Finish Replay'
+                : (_elapsed >= SHIFT_MS ? 'Close Shop' : (hasMoreOrders ? 'Next Customer' : 'Finish Service'));
 
         hintEl.textContent = '';
         actionsEl.innerHTML = `
@@ -365,6 +759,9 @@ function _renderFloorDialogue(bounce = false) {
         document.getElementById('btn-floor-next-guest')?.addEventListener('click', (e) => {
             e.stopPropagation();
             CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+            if (isTutorialGuideEnabled()) {
+                completeTutorialGuide();
+            }
             _advanceToNextCustomer();
         });
     }
@@ -374,6 +771,55 @@ function _renderFloorDialogue(bounce = false) {
     typeDialogue(personalizeText(dialogueRaw, state), customer.voicePitch || 'mid', () => {
         _syncRenderer({ customer: { ...portrait, talking: false }, owner: null });
     });
+    _syncFloorTutorial();
+}
+
+function _syncFloorTutorial() {
+    if (!isTutorialGuideEnabled() || document.getElementById('screen-floor')?.classList.contains('hidden')) {
+        hideTutorialGuide();
+        return;
+    }
+    if (_phase === 'arriving') {
+        const greetBtn = document.getElementById('btn-greet-arrival');
+        if (greetBtn && !greetBtn.classList.contains('hidden')) {
+            pointTutorialAt({
+                element: greetBtn,
+                title: 'Step 1 · Greet Guest',
+                text: 'Tap ! above the arriving neighbor to welcome them to the counter.',
+                side: 'right',
+                padding: 8,
+            });
+            return;
+        }
+    } else if (_phase === 'greeting') {
+        pointTutorialAt({
+            selector: '#floor-dialogue-card',
+            title: 'Step 2 · Take Order',
+            text: 'Tap the speech card to listen to what pizza they want.',
+            side: 'bottom',
+            padding: 6,
+        });
+        return;
+    } else if (_phase === 'ordering') {
+        pointTutorialAt({
+            selector: '#btn-floor-bake',
+            title: 'Step 3 · Head to Kitchen',
+            text: 'Tap Bake! to start prepping this pizza (or tap What? if you want a clearer clue).',
+            side: 'left',
+            padding: 6,
+        });
+        return;
+    } else if (_phase === 'reaction') {
+        pointTutorialAt({
+            selector: '#btn-floor-next-guest',
+            title: 'Order Complete!',
+            text: 'Great job! Tap here to welcome your next neighbor.',
+            side: 'left',
+            padding: 6,
+        });
+        return;
+    }
+    hideTutorialGuide();
 }
 
 function _onFloorDialogueTap(e) {
@@ -394,11 +840,13 @@ function _launchKitchenForOrder(order, isDelivery) {
     if (_busyTransition) return;
     _busyTransition = true;
     _servingDelivery = isDelivery;
-    if (isDelivery) pausePatience();
+    if (isDelivery) { order.serviceDay = _dayData.day; pausePatience(); }
     _renderer?.stop();
     _openKitchen?.({
         order,
         isDelivery,
+        isRushHour: Boolean(_currentRushPeriod()),
+        isDailyChallenge: Boolean(_challengeRun),
         showHintDetails: isDelivery || _clarified || _hintRevealed,
         patienceRatioFn: () => (isDelivery ? 0.92 : _patienceRatio),
         pausePatienceFn: pausePatience,
@@ -410,69 +858,69 @@ function _launchKitchenForOrder(order, isDelivery) {
 
 function _onStartDeliveryOrder() {
     const delivery = _dayData?.pendingDeliveryOrder;
-    if (!delivery || _phase === 'cutscene' || _phase === 'serving' || _busyTransition) return;
+    if (!delivery || _elapsed >= SHIFT_MS || ['cutscene', 'arriving', 'serving', 'closed'].includes(_phase) || _busyTransition) return;
     CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
     _launchKitchenForOrder(delivery, true);
 }
 
-function _handleKitchenResult(result) {
+async function _handleKitchenResult(result) {
     if (result.action === 'restart_day') {
         stopPatience();
+        _challengeRun = null;
         _navigateTo('morning');
         return;
     }
     if (result.action === 'exit_menu') {
         stopPatience();
+        _challengeRun = null;
         _navigateTo('main-menu');
         return;
     }
 
-    const { order, isDelivery, ingredientSpend, tossedCount, localResolution, orderPromise } = result;
+    const { order, isDelivery, isDailyChallenge, ingredientSpend, tossedCount, localResolution, orderPromise } = result;
     const wasFever = Boolean(getState().isComboFever);
 
     if (!isDelivery) {
         stopPatience();
     }
 
-    // Apply immediately using the local resolution — 0ms latency!
-    const shownKeys = new Set();
-    if (localResolution) {
-        for (const u of localResolution.unlocks || []) {
-            shownKeys.add(`${u.category || ''}|${u.title || ''}`);
-        }
-        _presentOrderOutcome({
-            resolution: localResolution,
-            order,
-            isDelivery,
-            ingredientSpend,
-            tossedCount,
-            wasFever,
-        });
+    if (isDailyChallenge && _challengeRun && localResolution?.grade) {
+        const grade = localResolution.grade;
+        _challengeRun.pizzasServed += (order?.pizzas || []).length;
+        _challengeRun.tossedPizzas += Number(tossedCount || 0);
+        if (grade.outcome === 'perfect') _challengeRun.perfectOrders += 1;
+        const earned = Number(grade.coinsEarned || 0) + Number(grade.tipEarned || 0);
+        _challengeRun.coinsEarned += earned;
+        const pts = Math.round(Number(grade.totalScore || 0) * 280) + (grade.outcome === 'perfect' ? 120 : 0);
+        _challengeRun.score += pts;
+
+        if (grade.outcome === 'perfect') CozyAudio.playSfx(AUDIO_PATHS.sfxCoinChime);
+        else if (grade.outcome === 'acceptable') CozyAudio.playSfx(AUDIO_PATHS.sfxCoinChime, 0.72);
+        else CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+
+        _lastPayoutHtml = `<span class="text-[#2D5940] font-black">+${pts} pts</span>`;
+        _playCounterHandoff(grade.outcome);
+        _lastGrade = grade;
+        _phase = 'reaction';
+        _busyTransition = false;
+        _renderFloorDialogue(true);
+        _refreshHud();
+        return;
     }
 
-    // Reconcile silently with server response when it arrives (or stays safely queued offline)
-    if (orderPromise) {
-        orderPromise.then((settled) => {
-            if (!settled || !settled.ok) {
-                return;
-            }
-            const serverRes = settled.data;
-            if (!serverRes || serverRes._offlineQueued) return;
-
-            applyServerPayload(serverRes);
-            _refreshHud();
-
-            const extraUnlocks = (serverRes.unlocks || []).filter(
-                (u) => !shownKeys.has(`${u.category || ''}|${u.title || ''}`)
-            );
-            const seenSet = new Set(getState().seenTutorials || []);
-            const extraTutorials = (serverRes.tutorials || []).filter(
-                (t) => t.id && !seenSet.has(t.id)
-            );
-            if (extraUnlocks.length > 0 || extraTutorials.length > 0) {
-                CozyModal.showRewardSequence(extraUnlocks, extraTutorials);
-            }
-        });
+    _busyTransition = true;
+    const settled = orderPromise ? await orderPromise : null;
+    if (settled && !settled.ok) {
+        try { applyServerPayload(await CozyApi.bootstrap()); } catch {}
+        CozyNotice.show('Ticket could not be settled', settled.error?.message || 'Reopen service to resume this shift.', 'warning');
+        _navigateTo('morning');
+        return;
+    }
+    const response = settled?.data;
+    if (response && !response._offlineQueued) applyServerPayload(response);
+    const resolution = response?.grade ? response : localResolution;
+    if (resolution) {
+        await _presentOrderOutcome({ resolution, order, isDelivery, ingredientSpend, tossedCount, wasFever });
     }
 }
 
@@ -481,7 +929,7 @@ async function _presentOrderOutcome({ resolution, order, isDelivery, ingredientS
     const stateAfter = getState();
     const nowFever = Boolean(stateAfter.isComboFever);
     const boostedCoins = Number(resolution.boostedCoins ?? grade.coinsEarned);
-    const discountedSpend = Number(resolution.discountedSpend ?? ingredientSpend);
+    if (!isDelivery) { _served.add(order.characterId); _admittedId = null; }
     const xpGain = Number(resolution.xpGain ?? grade.xpEarned);
 
     if (_ledger) {
@@ -490,7 +938,7 @@ async function _presentOrderOutcome({ resolution, order, isDelivery, ingredientS
         if (grade.outcome === 'perfect') _ledger.perfectOrders += 1;
         _ledger.salesCoins += boostedCoins;
         _ledger.tipCoins += Number(grade.tipEarned || 0);
-        _ledger.ingredientCost += discountedSpend;
+        _ledger.ingredientCost = getState().restockSpend || 0;
         _ledger.xpGained += xpGain;
         _ledger.reviews.push(_composeReview(order, grade));
         if (_ledger.reviews.length > 3) {
@@ -501,6 +949,7 @@ async function _presentOrderOutcome({ resolution, order, isDelivery, ingredientS
 
     _updateQuestsProgress({ isDelivery, outcome: grade.outcome, tipEarned: Number(grade.tipEarned || 0) });
 
+    _saveShift();
     if (grade.outcome === 'perfect') {
         CozyAudio.playSfx(!wasFever && nowFever ? AUDIO_PATHS.sfxUnlockFanfare : AUDIO_PATHS.sfxCoinChime);
         CozyAudio.haptic(true);
@@ -526,7 +975,7 @@ async function _presentOrderOutcome({ resolution, order, isDelivery, ingredientS
     }
 
     const tipEarned = Number(grade.tipEarned || 0);
-    const gemBonus = Number(resolution.deliveryGemBonus || 0);
+    const gemBonus = Number(resolution.deliveryGemBonus || 0) + Number(resolution.vipGemBonus || 0);
     const payoutParts = [
         `<span class="inline-flex items-center gap-0.5 text-[#2D5940]">+${boostedCoins}${coinIconHtml('w-3.5 h-3.5')}</span>`,
     ];
@@ -536,12 +985,28 @@ async function _presentOrderOutcome({ resolution, order, isDelivery, ingredientS
     if (gemBonus > 0) {
         payoutParts.push(`<span class="inline-flex items-center gap-0.5 text-[#3B7FA8]">+${gemBonus}${gemIconHtml('w-3.5 h-3.5')}</span>`);
     }
+    if (Number(grade.rushBonusCoins || 0) > 0) {
+        payoutParts.push('<span class="px-1.5 py-0.5 rounded bg-[#E07A5F] text-white text-[10px] font-black">Rush Bonus</span>');
+    }
+    if (Number(grade.sideBonusCoins || 0) > 0) {
+        payoutParts.push('<span class="px-1.5 py-0.5 rounded bg-[#EAF4EE] text-[#2D5940] text-[10px] font-black">Side Bonus</span>');
+    }
     _lastPayoutHtml = payoutParts.join('<span class="opacity-40 mx-0.5">&bull;</span>');
+
+    if (resolution.viralBuzzGranted) {
+        CozyNotice.show(
+            'VIP Critic Rave Review!',
+            'Earned +2 Gems and unlocked Viral Buzz (+25% Tips all day tomorrow)!',
+            'success',
+            '/assets/images/ui/icon_star.webp'
+        );
+    }
 
     _playCounterHandoff(grade.outcome);
 
     if (isDelivery) {
         _dayData.pendingDeliveryOrder = null;
+        _saveShift();
         _servingDelivery = false;
         _busyTransition = false;
         _refreshHud();
@@ -587,18 +1052,16 @@ async function _advanceToNextCustomer() {
 
     const servedOrder = _currentOrder();
     if (servedOrder && _lastGrade && _lastGrade.outcome !== 'failed') {
-        const state = getState();
-        const boxItem = catalogDecor((state.equippedDecor || {}).pizzaBox || 'box_kraft');
         _seatedDiners = _seatedDiners.filter(
             (d) => d.seatIndex !== _nextSeatSlot && d.characterId !== servedOrder.characterId
         );
         _seatedDiners.push({
             seatIndex: _nextSeatSlot,
             characterId: servedOrder.characterId,
-            pizzaBoxAsset: boxItem?.sceneAsset || 'assets/images/restaurant/box_kraft.webp',
             startedAt: performance.now(),
         });
-        _nextSeatSlot = (_nextSeatSlot + 1) % 2;
+        _nextSeatSlot = (_nextSeatSlot + 1) % 4;
+        CozyAudio.setAmbientScene?.('floor', 0.25 + _seatedDiners.length * 0.16);
     }
 
     _orderIndex++;
@@ -606,15 +1069,56 @@ async function _advanceToNextCustomer() {
     _prepareCurrentOrder();
 }
 
+async function _finishDailyChallenge() {
+    if (_busyTransition || !_challengeRun) return;
+    _busyTransition = true;
+    _phase = 'closed';
+    stopPatience();
+    _hidePatienceBar();
+
+    const run = _challengeRun;
+    _challengeRun = null;
+    const elapsedSeconds = Math.max(1, Math.round((performance.now() - run.startedAtMs) / 1000));
+    const zeroWaste = run.tossedPizzas === 0;
+    const speedBonus = Math.max(0, 300 - elapsedSeconds);
+    const finalScore = Math.max(0, run.score + (zeroWaste ? 200 : 0) + speedBonus);
+
+    try {
+        const res = await CozyApi.submitDailyChallenge({
+            score: finalScore,
+            pizzasServed: run.pizzasServed,
+            perfectOrders: run.perfectOrders,
+            coinsEarned: run.coinsEarned,
+            zeroWaste,
+            elapsedSeconds,
+        });
+        applyServerPayload(res);
+        CozyAudio.playSfx(AUDIO_PATHS.sfxUnlockFanfare);
+        const rewardMsg = res.rewardGranted
+            ? `Score ${finalScore} · Rank #${res.rank || 1} (+${res.rewardCoins} Coins & +${res.rewardGems} Gems!)`
+            : `Score ${finalScore} · Rank #${res.rank || 1} on today's leaderboard!`;
+        CozyNotice.show('Daily Rush Complete!', rewardMsg, 'success', '/assets/images/ui/icon_star.webp');
+        _navigateTo('morning');
+        window.dispatchEvent(new CustomEvent('cozy:open-daily-challenge', { detail: { submitted: res } }));
+    } catch (err) {
+        CozyNotice.show('Could not submit rush score', err.message, 'warning');
+        _navigateTo('morning');
+    } finally {
+        _busyTransition = false;
+    }
+}
+
 async function _finishDayAndOpenEod() {
     if (_busyTransition) return;
     _busyTransition = true;
+    _phase = 'closed';
+    _progressKey = '';
     stopPatience();
     _hidePatienceBar();
 
     const state = getState();
     const constants = getCatalogs().constants || {};
-    const baseRent = Number(constants.dailyRentBase || 22);
+    const baseRent = Number(constants.dailyRentBase || 30);
     const day = Number(_dayData?.day || state.currentDay || 1);
     const rentCost = baseRent + Math.min(18, Math.floor(day / 3));
 
@@ -643,6 +1147,7 @@ async function _finishDayAndOpenEod() {
 
     const summary = {
         ..._ledger,
+        ingredientCost: state.restockSpend || 0,
         day,
         rentCost,
         questCoins: autoQuestCoins,
@@ -660,6 +1165,18 @@ async function _finishDayAndOpenEod() {
     state.coins = Math.min(9999999, Math.max(0, Number(state.coins || 0) - rentCost) + autoQuestCoins);
     state.gems = Math.min(999999, Number(state.gems || 0) + autoQuestGems);
     state.lifetimeCoinsEarned = Number(state.lifetimeCoinsEarned || 0) + autoQuestCoins;
+    state.restockSpend = 0;
+    state.serviceGuests = [];
+    const chapter = getCatalogs().chapters?.find(ch => ch.chapterNumber === state.currentChapter);
+    const due = (chapter?.beats || []).filter(b => b.triggerDay <= state.storyDay);
+    const unfinished = due.some(b => {
+        const orderId = b.featuredOrderId || b.featuredOrder?.id || null;
+        return !(state.completedStoryBeats || []).includes(b.id)
+            || (orderId && !(state.attemptedStoryOrders || []).includes(orderId));
+    });
+    if (unfinished || (chapter && state.storyDay === chapter.endDay && !(state.completedChapters || []).includes(chapter.chapterNumber))) {
+        state.storyDayOffset = Number(state.storyDayOffset || 0) + 1;
+    }
     state.currentDay = day + 1;
     state.storyDay = Number(state.currentDay) - Number(state.storyDayOffset || 0);
     state.recentDays = [...(state.recentDays || []), summary].slice(-40);
@@ -690,6 +1207,7 @@ async function _finishDayAndOpenEod() {
 function _startPatienceTimer(seconds) {
     stopPatience();
     _patienceRatio = 1.0;
+    _displayedPatiencePct = null;
     _patienceElapsedMs = 0;
     _patiencePaused = false;
     _patienceLastTickMs = performance.now();
@@ -702,7 +1220,7 @@ function _startPatienceTimer(seconds) {
 
     _patienceInterval = setInterval(() => {
         const now = performance.now();
-        if (!_patiencePaused) {
+        if (!_patiencePaused && !document.hidden && !CozyModal.isOpen() && !isGameGateBlocking()) {
             _patienceElapsedMs += (now - _patienceLastTickMs) * drainMult;
             _patienceRatio = Math.max(0, Math.min(1, 1 - _patienceElapsedMs / durationMs));
             _syncPatienceUi();
@@ -721,6 +1239,8 @@ function _hidePatienceBar() {
 
 function _syncPatienceUi() {
     const pct = Math.round(_patienceRatio * 100);
+    if (pct === _displayedPatiencePct) return;
+    _displayedPatiencePct = pct;
     const cls = pct > 55 ? 'bg-[#81B29A]' : pct > 28 ? 'bg-[#F3CC8B]' : 'bg-[#C94C4C]';
 
     [
@@ -860,10 +1380,12 @@ function _onPauseClicked() {
         },
         onRestartDay: () => {
             stopPatience();
+            _challengeRun = null;
             _navigateTo('morning');
         },
         onExitToMenu: () => {
             stopPatience();
+            _challengeRun = null;
             _navigateTo('main-menu');
         },
     });
@@ -879,10 +1401,14 @@ function _syncRenderer({ customer, owner } = {}) {
 
     _renderer.setSceneState({
         equippedDecor: state.equippedDecor || {},
+        equippedExteriorSkins: state.equippedExteriorSkins || {},
+        decorPositions: state.decorPositions,
+        diningCapacity: 4,
         tipJarTier: Number((state.upgradeTiers || {}).golden_tip_jar || 0),
         customer: nextCustomer,
         owner: owner !== undefined ? owner : null,
         seatedDiners: _seatedDiners,
+        rushQueue: _upcomingQueueCharacterIds(),
     });
 }
 
@@ -891,23 +1417,39 @@ function _refreshHud() {
     const totalOrders = (_dayData?.orders || []).length;
     const curOrderNum = Math.min(totalOrders, _orderIndex + 1);
 
-    _setText('floor-day-pill', _dayData?.orderOnlyRetry
-        ? `Order Replay · ${curOrderNum}/${totalOrders}`
-        : `Day ${_dayData?.day || 1} · ${curOrderNum}/${totalOrders}`);
+    const clockText = _challengeRun ? `Rush ${curOrderNum}/${totalOrders}` : _clockLabel();
+    _lastClockStr = clockText;
+    _setText('kitchen-clock', clockText);
+    _setText('floor-day-pill', _challengeRun
+        ? `Daily Rush · ${curOrderNum}/${totalOrders}`
+        : _dayData?.orderOnlyRetry
+            ? `Order Replay · ${curOrderNum}/${totalOrders}`
+            : `Day ${_dayData?.day || 1} · ${clockText}${_elapsed >= SHIFT_MS ? ' (Last Order)' : ''}`);
+    syncPantryButtons(state);
+    document.getElementById('btn-floor-close')?.classList.toggle('hidden', Boolean(_challengeRun) || _elapsed < SHIFT_MS || !['greeting','ordering'].includes(_phase));
     _setText('floor-weather-pill', _dayData?.weatherEvent?.title || 'Sunny');
+    _syncRushBadgeUi();
     _setText('floor-coins', state.coins ?? 55);
     _setText('floor-gems', state.gems ?? 3);
 
     const feverPill = document.getElementById('floor-fever-pill');
     if (feverPill) {
         const streak = Number(state.currentPerfectStreak || 0);
-        feverPill.classList.toggle('hidden', !state.isComboFever);
+        feverPill.classList.toggle('hidden', Boolean(_challengeRun) || !state.isComboFever);
         _setText('floor-fever-text', `Hot Streak x${streak}!`);
     }
 
     const delivBtn = document.getElementById('btn-floor-delivery');
     if (delivBtn) {
-        delivBtn.classList.toggle('hidden', !_dayData?.pendingDeliveryOrder || _phase === 'cutscene' || _phase === 'serving');
+        delivBtn.classList.toggle(
+            'hidden',
+            Boolean(_challengeRun) || !_dayData?.pendingDeliveryOrder || _elapsed >= SHIFT_MS || ['cutscene', 'arriving', 'serving', 'closed'].includes(_phase)
+        );
+    }
+
+    const questsBtn = document.getElementById('btn-floor-quests');
+    if (questsBtn) {
+        questsBtn.classList.toggle('hidden', Boolean(_challengeRun));
     }
 
     const claimable = (_dayData?.dailyQuests || []).filter((q) => q.progress >= q.target && !q.claimed).length;
@@ -993,5 +1535,47 @@ function _expressionForReaction(tier) {
 
 function _setText(id, val) {
     const el = document.getElementById(id);
-    if (el) el.textContent = String(val ?? '');
+    const text = String(val ?? '');
+    if (el && el.textContent !== text) el.textContent = text;
+}
+
+export function isFloorActive() {
+    const screen = document.getElementById('screen-floor');
+    return Boolean(screen && !screen.classList.contains('hidden')) && !isCutsceneActive();
+}
+
+export function triggerFloorShortcut(action) {
+    if (!isFloorActive()) return false;
+    if (action === 'manual') {
+        document.getElementById('btn-floor-manual')?.click();
+        return true;
+    }
+    if (action === 'what') {
+        const btn = document.getElementById('btn-floor-what') || document.getElementById('btn-floor-ticket');
+        if (btn) {
+            btn.click();
+            return true;
+        }
+        return false;
+    }
+    if (action === 'advance') {
+        const greetBtn = document.getElementById('btn-greet-arrival');
+        if (_phase === 'arriving' && greetBtn && !greetBtn.classList.contains('hidden')) {
+            greetBtn.click();
+            return true;
+        }
+        if (_phase === 'greeting') {
+            document.getElementById('floor-dialogue-card')?.click();
+            return true;
+        }
+        if (_phase === 'ordering') {
+            document.getElementById('btn-floor-bake')?.click();
+            return true;
+        }
+        if (_phase === 'reaction') {
+            document.getElementById('btn-floor-next-guest')?.click();
+            return true;
+        }
+    }
+    return false;
 }

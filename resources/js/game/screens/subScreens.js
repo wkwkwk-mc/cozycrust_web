@@ -1,14 +1,17 @@
 import { renderRecipeBook } from '../ui/recipeBook.js';
 import { CozyApi } from '../api.js';
 import { AUDIO_PATHS, CozyAudio } from '../audio.js';
-import { coinIconHtml, escapeHtml, formatCurrencyHtml, personalizeText, Sprites } from '../assets.js';
+import { coinIconHtml, escapeHtml, formatCurrencyHtml, personalizeText, Sprites, versionedAssetUrl } from '../assets.js';
 import { RestaurantStageRenderer } from '../restaurantRenderer.js';
 import { CozyModal } from '../ui/modal.js';
 import { CozyNotice } from '../ui/toast.js';
 import { showChapterMissionModal } from '../ui/gameModals.js';
+import { openUserManual } from '../ui/userManual.js';
 import {
     applyServerPayload,
     catalogDecor,
+    catalogExteriorSkin,
+    catalogKitchenSkin,
     getCatalogs,
     getSettings,
     getState,
@@ -79,7 +82,12 @@ const DECOR_SLOT_LABELS = [
     ['wallpaper', 'Walls'],
     ['flooring', 'Floor'],
     ['counter', 'Counter'],
+    ['awning', 'Awning'],
+    ['planter', 'Planters'],
+    ['streetSign', 'Street Sign'],
+    ['prepSkin', 'Prep Table'],
     ['ovenSkin', 'Oven'],
+    ['sliceSkin', 'Slice Deck'],
     ['tables', 'Tables'],
     ['wallArt', 'Wall Art'],
     ['ceilingLights', 'Ceiling'],
@@ -92,10 +100,25 @@ const DECOR_SLOT_LABELS = [
     ['mascot', 'Mascot'],
 ];
 
+const KITCHEN_SKIN_SLOTS = new Set(['prepSkin', 'sliceSkin']);
+const EXTERIOR_SKIN_SLOTS = new Set(['awning', 'planter', 'streetSign']);
 const OPTIONAL_DECOR_SLOTS = new Set(['ceilingLights', 'windowLights', 'floorSign', 'pet', 'mascot']);
 
 export function initSubScreens({ navigateTo }) {
     _navigateTo = navigateTo;
+    document.getElementById('btn-sub-manual')?.addEventListener('click', () => {
+        CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
+        const tabMap = {
+            shop: 'shop',
+            upgrades: 'staff',
+            staff: 'staff',
+            recipes: 'prep',
+            codex: 'basics',
+            achievements: 'basics',
+            settings: 'basics',
+        };
+        openUserManual(tabMap[_currentKey] || 'basics');
+    });
 }
 
 export function renderSubScreen(key = _currentKey) {
@@ -288,14 +311,32 @@ function _renderShop(body) {
 
 function _renderDecorCatalog(container, refreshShop) {
     const state = getState();
-    const allItems = (getCatalogs().decorItems || []).filter((d) => d.slot === _selectedDecorSlot);
+    const isKitchenSkinTab = KITCHEN_SKIN_SLOTS.has(_selectedDecorSlot);
+    const isExteriorTab = EXTERIOR_SKIN_SLOTS.has(_selectedDecorSlot);
+    const allItems = isKitchenSkinTab
+        ? (getCatalogs().kitchenSkins || []).filter((k) => k.slot === _selectedDecorSlot)
+        : isExteriorTab
+            ? (getCatalogs().exteriorSkins || []).filter((e) => e.slot === _selectedDecorSlot)
+            : (getCatalogs().decorItems || []).filter((d) => d.slot === _selectedDecorSlot);
     const pageInfo = _paginate(allItems, 'decor');
     const items = pageInfo.slice;
-    const ownedSet = new Set(state.ownedDecorIds || []);
-    const equippedMap = state.equippedDecor || {};
+    const ownedSet = new Set(
+        isKitchenSkinTab
+            ? (state.ownedKitchenSkinIds || [])
+            : isExteriorTab
+                ? (state.ownedExteriorSkinIds || [])
+                : (state.ownedDecorIds || [])
+    );
+    const equippedMap = isKitchenSkinTab
+        ? (state.equippedKitchenSkins || {})
+        : isExteriorTab
+            ? (state.equippedExteriorSkins || {})
+            : (state.equippedDecor || {});
     const equippedId = equippedMap[_selectedDecorSlot] || null;
     const completedSet = new Set(state.completedChapters || []);
 
+    const scrollLeft = container.querySelector('.cozy-scroll-x')?.scrollLeft ?? 0;
+    const hadTabFocus = Boolean(document.activeElement?.closest('[data-decor-slot]'));
     const tabsHtml = DECOR_SLOT_LABELS.map(([slot, label]) => `
         <button type="button" data-decor-slot="${slot}"
             class="cozy-btn ${slot === _selectedDecorSlot ? 'cozy-btn-terracotta' : 'cozy-btn-cream'} px-3 py-1.5 text-xs shrink-0">
@@ -310,21 +351,23 @@ function _renderDecorCatalog(container, refreshShop) {
             && Number(state.currentChapter || 1) < Number(item.requiredChapter || 1)
             && !completedSet.has(Number(item.requiredChapter || 1) - 1);
 
+        const rarity = item.requiredChapter >= 24 ? 'Heirloom' : item.requiredChapter >= 12 ? 'Artisan' : item.requiredChapter >= 4 ? 'Specialty' : 'Everyday';
         const priceHtml = formatCurrencyHtml(item.priceCoins, item.priceGems, {
             zeroLabel: 'Starter',
             sizeClass: 'w-3.5 h-3.5',
         });
+        const imgSrc = versionedAssetUrl(item.previewAsset || item.sceneAsset);
 
         return `
             <div data-shop-item="${escapeHtml(item.id)}" class="cozy-card cursor-pointer p-2.5 flex flex-col items-center gap-1 text-center ${locked ? 'opacity-65' : ''}">
-                <img src="/${escapeHtml(item.previewAsset || item.sceneAsset)}"
+                <img src="${escapeHtml(imgSrc)}"
                      onerror="this.src='/assets/images/ui/icon_shop.webp'"
-                     alt="" class="w-16 h-12 object-contain">
+                     alt="" class="w-16 h-12 object-contain rounded">
                 <div class="text-xs font-black text-[#3A2E34] leading-tight line-clamp-1">${escapeHtml(item.name)}</div>
-                <div class="text-[10px] font-extrabold text-[#568971] line-clamp-1">${escapeHtml(item.buffSummary || '')}</div>
+                <div class="text-[10px] font-extrabold text-[#568971] line-clamp-1">${rarity} · ${escapeHtml(item.buffSummary || '')}</div>
                 <div class="flex items-center gap-1.5 w-full pt-1 mt-auto">
                     <button type="button" data-preview-decor="${escapeHtml(item.id)}" class="cozy-btn cozy-btn-cream px-2.5 py-1 text-[11px]" aria-label="Preview ${escapeHtml(item.name)}">View</button>
-                    ${isEquipped && OPTIONAL_DECOR_SLOTS.has(item.slot)
+                    ${isEquipped && !isKitchenSkinTab && !isExteriorTab && OPTIONAL_DECOR_SLOTS.has(item.slot)
                         ? `<button type="button" data-unequip-slot="${escapeHtml(item.slot)}" class="cozy-btn cozy-btn-butter flex-1 py-1 text-[11px]">Remove</button>`
                         : isEquipped
                         ? `<span class="flex-1 py-1 text-[11px] font-black text-[#568971]">✓ Placed</span>`
@@ -340,9 +383,33 @@ function _renderDecorCatalog(container, refreshShop) {
 
     container.innerHTML = `
         <div class="flex gap-1.5 cozy-scroll-x pb-1.5 shrink-0">${tabsHtml}</div>
+        ${equippedId && ['wallArt','floorSign','counterLeft','counterRight'].includes(_selectedDecorSlot) ? `<label class="text-xs font-bold">Placement <select class="cozy-pill" id="decor-position">${(_selectedDecorSlot.startsWith('counter') ? ['Counter','Left table','Right table'] : ['Original','Alternate','Far side']).map((name, i) => `<option value="${i}" ${i === Number(state.decorPositions?.[_selectedDecorSlot] || 0) ? 'selected' : ''}>${name}</option>`).join('')}</select></label>` : ''}
         <div class="flex-1 min-h-0 cozy-scroll cozy-grid-cards pr-0.5">${cardsHtml}</div>
         ${_renderPaginationHtml(pageInfo, 'decor')}
     `;
+
+    container.querySelector('#decor-position')?.addEventListener('change', async (event) => {
+        const select = event.currentTarget;
+        const position = Number(select.value);
+        select.disabled = true;
+        try {
+            const res = await CozyApi.equipDecor(equippedId, position);
+            if (res?._offlineQueued) {
+                state.decorPositions = { ...state.decorPositions, [_selectedDecorSlot]: position };
+                persistLocalProgress();
+            } else applyServerPayload(res);
+            _updateShopPreview();
+        } catch (err) {
+            select.value = state.decorPositions?.[_selectedDecorSlot] || 0;
+            CozyNotice.show('Placement', err.message, 'warning');
+        } finally { select.disabled = false; }
+    });
+    const tab = container.querySelector(`[data-decor-slot="${_selectedDecorSlot}"]`);
+    if (tab?.parentElement) {
+        tab.parentElement.scrollLeft = scrollLeft;
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (hadTabFocus) tab.focus({ preventScroll: true });
+    }
 
     _bindPagination(container, 'decor', () => {
         _renderDecorCatalog(container, refreshShop);
@@ -371,11 +438,17 @@ function _renderDecorCatalog(container, refreshShop) {
 
     container.querySelectorAll('[data-buy-decor]').forEach((btn) => {
         btn.addEventListener('click', () => {
-            const decorId = btn.dataset.buyDecor;
-            const opKey = `buy_decor:${decorId}`;
+            const itemId = btn.dataset.buyDecor;
+            const opKey = `buy_item:${itemId}`;
             if (_inFlightOps.has(opKey)) return;
 
-            const item = catalogDecor(decorId);
+            const isSkin = KITCHEN_SKIN_SLOTS.has(_selectedDecorSlot);
+            const isExt = EXTERIOR_SKIN_SLOTS.has(_selectedDecorSlot);
+            const item = isSkin
+                ? catalogKitchenSkin(itemId)
+                : isExt
+                    ? catalogExteriorSkin(itemId)
+                    : catalogDecor(itemId);
             if (!item) return;
 
             const st = getState();
@@ -396,13 +469,29 @@ function _renderDecorCatalog(container, refreshShop) {
 
             const prevCoins = curCoins;
             const prevGems = curGems;
-            const prevOwned = [...(st.ownedDecorIds || [])];
-            const prevEquipped = { ...(st.equippedDecor || {}) };
+            const prevOwned = isSkin
+                ? [...(st.ownedKitchenSkinIds || [])]
+                : isExt
+                    ? [...(st.ownedExteriorSkinIds || [])]
+                    : [...(st.ownedDecorIds || [])];
+            const prevEquipped = isSkin
+                ? { ...(st.equippedKitchenSkins || {}) }
+                : isExt
+                    ? { ...(st.equippedExteriorSkins || {}) }
+                    : { ...(st.equippedDecor || {}) };
 
             st.coins = curCoins - coinCost;
             st.gems = curGems - gemCost;
-            st.ownedDecorIds = [...new Set([...prevOwned, item.id])];
-            st.equippedDecor = { ...prevEquipped, [item.slot]: item.id };
+            if (isSkin) {
+                st.ownedKitchenSkinIds = [...new Set([...prevOwned, item.id])];
+                st.equippedKitchenSkins = { ...prevEquipped, [item.slot]: item.id };
+            } else if (isExt) {
+                st.ownedExteriorSkinIds = [...new Set([...prevOwned, item.id])];
+                st.equippedExteriorSkins = { ...prevEquipped, [item.slot]: item.id };
+            } else {
+                st.ownedDecorIds = [...new Set([...prevOwned, item.id])];
+                st.equippedDecor = { ...prevEquipped, [item.slot]: item.id };
+            }
             _previewDecorId = item.id;
             persistLocalProgress();
 
@@ -411,7 +500,12 @@ function _renderDecorCatalog(container, refreshShop) {
             refreshShop();
 
             _inFlightOps.add(opKey);
-            CozyApi.buyDecor(decorId)
+            const req = isSkin
+                ? CozyApi.buyKitchenSkin(itemId)
+                : isExt
+                    ? CozyApi.buyExteriorSkin(itemId)
+                    : CozyApi.buyDecor(itemId);
+            req
                 .then((res) => {
                     applyServerPayload(res);
                     _refreshSubHeader();
@@ -420,8 +514,16 @@ function _renderDecorCatalog(container, refreshShop) {
                 .catch((err) => {
                     st.coins = prevCoins;
                     st.gems = prevGems;
-                    st.ownedDecorIds = prevOwned;
-                    st.equippedDecor = prevEquipped;
+                    if (isSkin) {
+                        st.ownedKitchenSkinIds = prevOwned;
+                        st.equippedKitchenSkins = prevEquipped;
+                    } else if (isExt) {
+                        st.ownedExteriorSkinIds = prevOwned;
+                        st.equippedExteriorSkins = prevEquipped;
+                    } else {
+                        st.ownedDecorIds = prevOwned;
+                        st.equippedDecor = prevEquipped;
+                    }
                     persistLocalProgress();
                     CozyNotice.show('Cannot buy item', err.message, 'warning');
                     if (_currentKey === 'shop') refreshShop();
@@ -434,27 +536,50 @@ function _renderDecorCatalog(container, refreshShop) {
 
     container.querySelectorAll('[data-equip-decor]').forEach((btn) => {
         btn.addEventListener('click', () => {
-            const decorId = btn.dataset.equipDecor;
-            const item = catalogDecor(decorId);
+            const itemId = btn.dataset.equipDecor;
+            const isSkin = KITCHEN_SKIN_SLOTS.has(_selectedDecorSlot);
+            const isExt = EXTERIOR_SKIN_SLOTS.has(_selectedDecorSlot);
+            const item = isSkin
+                ? catalogKitchenSkin(itemId)
+                : isExt
+                    ? catalogExteriorSkin(itemId)
+                    : catalogDecor(itemId);
             if (!item) return;
 
             const st = getState();
-            const prevEquipped = { ...(st.equippedDecor || {}) };
-            st.equippedDecor = { ...prevEquipped, [item.slot]: item.id };
+            const prevEquipped = isSkin
+                ? { ...(st.equippedKitchenSkins || {}) }
+                : isExt
+                    ? { ...(st.equippedExteriorSkins || {}) }
+                    : { ...(st.equippedDecor || {}) };
+            if (isSkin) {
+                st.equippedKitchenSkins = { ...prevEquipped, [item.slot]: item.id };
+            } else if (isExt) {
+                st.equippedExteriorSkins = { ...prevEquipped, [item.slot]: item.id };
+            } else {
+                st.equippedDecor = { ...prevEquipped, [item.slot]: item.id };
+            }
             _previewDecorId = item.id;
             persistLocalProgress();
 
             CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
             refreshShop();
 
-            CozyApi.equipDecor(decorId)
+            const req = isSkin
+                ? CozyApi.equipKitchenSkin(itemId)
+                : isExt
+                    ? CozyApi.equipExteriorSkin(itemId)
+                    : CozyApi.equipDecor(itemId);
+            req
                 .then((res) => {
                     applyServerPayload(res);
                     _refreshSubHeader();
                     _refreshShopPrestigePill();
                 })
                 .catch((err) => {
-                    st.equippedDecor = prevEquipped;
+                    if (isSkin) st.equippedKitchenSkins = prevEquipped;
+                    else if (isExt) st.equippedExteriorSkins = prevEquipped;
+                    else st.equippedDecor = prevEquipped;
                     persistLocalProgress();
                     CozyNotice.show('Could not place item', err.message, 'error');
                     if (_currentKey === 'shop') refreshShop();
@@ -501,8 +626,6 @@ function _renderSeasonalPacks(container, refreshShop) {
 
     const cardsHtml = packs.map((pack) => {
         const ids = pack.decorIds || [];
-        let rawCoins = 0;
-        let rawGems = 0;
         let missing = 0;
         let ownedCount = 0;
         let reqChapter = 1;
@@ -512,17 +635,14 @@ function _renderSeasonalPacks(container, refreshShop) {
             reqChapter = Math.max(reqChapter, Number(item.requiredChapter || 1));
             if (ownedSet.has(id)) ownedCount++;
             else {
-                rawCoins += Number(item.priceCoins || 0);
-                rawGems += Number(item.priceGems || 0);
                 missing++;
             }
         }
-        const disc = 1 - Number(pack.discountPct || 0.18);
-        const coinCost = rawCoins > 0 ? Math.max(1, Math.round(rawCoins * disc)) : 0;
-        const gemCost = rawGems > 0 ? Math.max(1, Math.round(rawGems * disc)) : 0;
+        const fullPrice = pack.fullPriceGems ?? (125 + Math.round(4.5 * Math.min(45, reqChapter)));
+        const gemCost = ids.length ? Math.ceil(fullPrice * missing / ids.length) : 0;
         const costHtml = missing === 0
             ? 'Apply Full Set'
-            : `<span class="inline-flex items-center gap-1">Buy Set (${formatCurrencyHtml(coinCost, gemCost, { sizeClass: 'w-3.5 h-3.5' })}) · Ch.${reqChapter}</span>`;
+            : `<span class="inline-flex items-center gap-1">Buy Set (${formatCurrencyHtml(0, gemCost, { sizeClass: 'w-3.5 h-3.5' })}) · Ch.${reqChapter}</span>`;
 
         return `
             <div data-shop-pack="${escapeHtml(pack.id)}" class="cozy-card cursor-pointer p-3 flex flex-col justify-between gap-2">
@@ -538,7 +658,7 @@ function _renderSeasonalPacks(container, refreshShop) {
                 </div>
                 <div class="flex items-center gap-1.5 pt-1">
                     <button type="button" data-preview-pack="${escapeHtml(pack.id)}" class="cozy-btn cozy-btn-cream px-3 py-1.5 text-xs">View</button>
-                    <button type="button" data-buy-pack="${escapeHtml(pack.id)}" class="cozy-btn ${missing === 0 ? 'cozy-btn-sage' : 'cozy-btn-terracotta'} flex-1 py-1.5 text-xs">
+                    <button type="button" data-buy-pack="${escapeHtml(pack.id)}" data-gem-cost="${gemCost}" data-chapter="${reqChapter}" class="cozy-btn ${missing === 0 ? 'cozy-btn-sage' : 'cozy-btn-terracotta'} flex-1 py-1.5 text-xs">
                         ${costHtml}
                     </button>
                 </div>
@@ -598,10 +718,28 @@ function _renderSeasonalPacks(container, refreshShop) {
                 return;
             }
 
+            const price = Number(btn.dataset.gemCost);
+            const reqChapter = Number(btn.dataset.chapter);
+            const st = getState();
+            const chapterUnlocked = Number(st.currentChapter || 1) >= reqChapter
+                || (st.completedChapters || []).includes(reqChapter - 1);
+            if (!chapterUnlocked || Number(st.gems || 0) < price) {
+                CozyNotice.show('Set unavailable', `Requires Chapter ${reqChapter} and ${price} gems.`, 'warning');
+                return;
+            }
             btn.disabled = true;
             try {
                 const res = await CozyApi.buySeasonalPack(pack.id);
-                applyServerPayload(res);
+                if (res._offlineQueued) {
+                    st.gems = Math.max(0, Number(st.gems || 0) - price);
+                    st.ownedDecorIds = [...new Set([...(st.ownedDecorIds || []), ...(pack.decorIds || [])])];
+                    st.equippedDecor = { ...(st.equippedDecor || {}) };
+                    for (const id of pack.decorIds || []) {
+                        const item = catalogDecor(id);
+                        if (item) st.equippedDecor[item.slot] = id;
+                    }
+                    persistLocalProgress();
+                } else applyServerPayload(res);
                 CozyAudio.playSfx(AUDIO_PATHS.sfxCoinChime);
                 refreshShop();
                 if (res.unlocks?.length) await CozyModal.showUnlockQueue(res.unlocks);
@@ -616,9 +754,14 @@ function _renderSeasonalPacks(container, refreshShop) {
 function _updateShopPreview() {
     const state = getState();
     const equippedDecor = { ...(state.equippedDecor || {}) };
+    const equippedKitchenSkins = { ...(state.equippedKitchenSkins || {}) };
+    const equippedExteriorSkins = { ...(state.equippedExteriorSkins || {}) };
     const packs = getCatalogs().seasonalPacks || [];
+    const isKitchenSkinTab = _shopMode === 'decor' && KITCHEN_SKIN_SLOTS.has(_selectedDecorSlot);
+    const isExteriorTab = _shopMode === 'decor' && EXTERIOR_SKIN_SLOTS.has(_selectedDecorSlot);
     let selectedId;
     let label;
+    let kitchenPreviewUrl = '';
 
     if (_shopMode === 'packs') {
         const featured = packs.length > 0 ? Math.floor((Number(state.currentDay || 1) - 1) / 5) % packs.length : 0;
@@ -629,6 +772,22 @@ function _updateShopPreview() {
         }
         selectedId = pack?.id;
         label = pack?.title;
+    } else if (isKitchenSkinTab) {
+        selectedId = _previewDecorId
+            || equippedKitchenSkins[_selectedDecorSlot]
+            || (getCatalogs().kitchenSkins || []).find((skin) => skin.slot === _selectedDecorSlot)?.id;
+        const skin = catalogKitchenSkin(selectedId);
+        label = skin?.name;
+        if (skin?.sceneAsset) {
+            kitchenPreviewUrl = versionedAssetUrl(skin.sceneAsset);
+        }
+    } else if (isExteriorTab) {
+        selectedId = _previewDecorId
+            || equippedExteriorSkins[_selectedDecorSlot]
+            || (getCatalogs().exteriorSkins || []).find((ext) => ext.slot === _selectedDecorSlot)?.id;
+        const ext = catalogExteriorSkin(selectedId);
+        if (ext) equippedExteriorSkins[ext.slot] = ext.id;
+        label = ext?.name;
     } else {
         selectedId = _previewDecorId
             || equippedDecor[_selectedDecorSlot]
@@ -649,26 +808,35 @@ function _updateShopPreview() {
     const oven = document.getElementById('shop-oven');
     if (!oven || !_previewRenderer) return;
     const showingOven = _shopMode === 'decor' && _selectedDecorSlot === 'ovenSkin';
-    oven.classList.toggle('hidden', !showingOven);
-    _previewRenderer.canvas.classList.toggle('hidden', showingOven);
+    const showingKitchenScene = showingOven || isKitchenSkinTab;
+    oven.classList.toggle('hidden', !showingKitchenScene);
+    _previewRenderer.canvas.classList.toggle('hidden', showingKitchenScene);
+    const previewPizzaImg = oven.querySelector('.preview-pizza');
+    if (previewPizzaImg) {
+        previewPizzaImg.classList.toggle('hidden', !showingOven);
+    }
 
-    if (showingOven) {
+    if (showingKitchenScene) {
         _previewRenderer.stop();
-        const ovenSkin = equippedDecor.ovenSkin || 'oven_brick';
-        const ovenUrl = `/assets/images/kitchen/kitchen_bg_oven_${ovenSkin}_f0.webp`;
-        if (ovenUrl !== _lastOvenPreviewUrl) {
-            Sprites.load(ovenUrl).then((img) => {
+        const sceneUrl = showingOven
+            ? versionedAssetUrl(`/assets/images/kitchen/kitchen_bg_oven_${equippedDecor.ovenSkin || 'oven_brick'}_f0.webp`)
+            : kitchenPreviewUrl;
+        if (sceneUrl && sceneUrl !== _lastOvenPreviewUrl) {
+            Sprites.load(sceneUrl).then((img) => {
                 if (!img) return;
-                _lastOvenPreviewUrl = ovenUrl;
+                _lastOvenPreviewUrl = sceneUrl;
                 const currentOvenEl = document.getElementById('shop-oven');
                 if (currentOvenEl) {
-                    currentOvenEl.style.backgroundImage = `url('${ovenUrl}')`;
+                    currentOvenEl.style.backgroundImage = `url('${sceneUrl}')`;
                 }
             }).catch(() => {});
         }
     } else {
         _previewRenderer.setSceneState({
             equippedDecor,
+            equippedExteriorSkins,
+            decorPositions: state.decorPositions,
+            diningCapacity: 4,
             tipJarTier: Number(state.upgradeTiers?.golden_tip_jar || 0),
         });
         _previewRenderer.start();
@@ -677,7 +845,7 @@ function _updateShopPreview() {
 
 function _renderUpgrades(body) {
     const state = getState();
-    const upgrades = getCatalogs().upgrades || [];
+    const upgrades = (getCatalogs().upgrades || []).filter((u) => u.id !== 'dining_annex');
     const tiersMap = state.upgradeTiers || {};
 
     const ingredients = getCatalogs().ingredients || [];
@@ -1049,7 +1217,7 @@ function _renderCodex(body) {
     body.innerHTML = `
         <div class="h-full flex flex-col gap-2">
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="btn-codex-chapters" class="cozy-btn ${_codexTab === 'chapters' ? 'cozy-btn-terracotta' : 'cozy-btn-cream'} px-4 py-1.5 text-xs sm:text-sm">Chapters (${(state.completedChapters || []).length}/45)</button>
+                <button type="button" id="btn-codex-chapters" class="cozy-btn ${_codexTab === 'chapters' ? 'cozy-btn-terracotta' : 'cozy-btn-cream'} px-4 py-1.5 text-xs sm:text-sm">Seasons</button>
                 <button type="button" id="btn-codex-cast" class="cozy-btn ${_codexTab === 'cast' ? 'cozy-btn-terracotta' : 'cozy-btn-cream'} px-4 py-1.5 text-xs sm:text-sm">Neighbors (${characters.length})</button>
             </div>
             <div id="codex-panel" class="flex-1 min-h-0 flex flex-col gap-2"></div>
@@ -1076,6 +1244,7 @@ function _renderCodex(body) {
         const curCh = Number(state.currentChapter || 1);
 
         panel.innerHTML = `
+            <h2 class="text-sm font-black">Season 1 · Maple Street <small>(${completedSet.size}/${chapters.length} chapters)</small></h2>
             <div class="flex-1 min-h-0 cozy-scroll cozy-grid-chapters pr-0.5">${
                 pageInfo.slice.map((ch) => {
                     const mastered = completedSet.has(ch.chapterNumber);
@@ -1125,7 +1294,7 @@ function _renderCodex(body) {
         const affMap = state.characterAffinity || {};
         const keepsakesSet = new Set(state.unlockedKeepsakes || []);
         const sigsSet = new Set(state.unlockedSignatures || []);
-        const metDay = Number(state.currentDay || 1);
+        const metDay = Number(state.storyDay || 1);
 
         panel.innerHTML = `
             <div class="flex-1 min-h-0 cozy-scroll cozy-grid-wide pr-0.5">${
@@ -1311,12 +1480,13 @@ function _renderSettings(body) {
     const settings = getSettings();
     const bgmPct = Math.round(Number(settings.bgmVolume ?? 0.46) * 100);
     const sfxPct = Math.round(Number(settings.sfxVolume ?? 1) * 100);
+    const ambientPct = Math.round(Number(settings.ambientVolume ?? 0.45) * 100);
     const textSpeed = Number(settings.textSpeed ?? 1);
 
     body.innerHTML = `
         <div class="h-full cozy-scroll max-w-2xl mx-auto space-y-3 pr-0.5">
             <div class="cozy-card p-4 space-y-3">
-                <h3 class="text-xs sm:text-sm font-black text-[#C0583D] uppercase">Sound</h3>
+                <h3 class="text-xs sm:text-sm font-black text-[#C0583D] uppercase">Sound &amp; Ambience</h3>
                 <label class="flex items-center justify-between gap-3 text-xs sm:text-sm font-extrabold">
                     <span>Music Volume (<span id="set-bgm-pct">${bgmPct}%</span>)</span>
                     <input id="set-bgm-vol" type="range" min="0" max="100" value="${bgmPct}" class="flex-1 max-w-[200px]">
@@ -1324,6 +1494,10 @@ function _renderSettings(body) {
                 <label class="flex items-center justify-between gap-3 text-xs sm:text-sm font-extrabold">
                     <span>Sound Effects (<span id="set-sfx-pct">${sfxPct}%</span>)</span>
                     <input id="set-sfx-vol" type="range" min="0" max="100" value="${sfxPct}" class="flex-1 max-w-[200px]">
+                </label>
+                <label class="flex items-center justify-between gap-3 text-xs sm:text-sm font-extrabold">
+                    <span>Ambience (Oven &amp; Cafe) (<span id="set-ambient-pct">${ambientPct}%</span>)</span>
+                    <input id="set-ambient-vol" type="range" min="0" max="100" value="${ambientPct}" class="flex-1 max-w-[200px]">
                 </label>
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
                     <button type="button" id="btn-set-bgm-mute" class="cozy-btn ${settings.bgmMuted ? 'cozy-btn-cream' : 'cozy-btn-sage'} py-2.5 text-xs sm:text-sm">
@@ -1387,6 +1561,15 @@ function _renderSettings(body) {
         savePrefs({ sfxVolume: Number(e.target.value) / 100 });
     });
 
+    document.getElementById('set-ambient-vol')?.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        _setText('set-ambient-pct', `${val}%`);
+        CozyAudio.applySettings({ ...getSettings(), ambientVolume: val / 100 });
+    });
+    document.getElementById('set-ambient-vol')?.addEventListener('change', (e) => {
+        savePrefs({ ambientVolume: Number(e.target.value) / 100 });
+    });
+
     document.getElementById('set-text-speed')?.addEventListener('input', (e) => {
         _setText('set-speed-val', `${(Number(e.target.value) / 10).toFixed(1)}x`);
     });
@@ -1415,6 +1598,7 @@ function _renderSettings(body) {
         savePrefs({
             bgmVolume: 0.46,
             sfxVolume: 1.0,
+            ambientVolume: 0.45,
             bgmMuted: false,
             sfxMuted: false,
             textSpeed: 1.0,

@@ -187,7 +187,7 @@
                             </div>
                         </label>
 
-                        <div class="cozy-card-flat bg-[#FAF4EA] p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <div class="cozy-card-flat bg-[#FAF4EA] p-2.5 grid grid-cols-2 gap-1.5">
                             <div id="pw-rule-length" class="pw-rule-item" data-valid="false">
                                 <span class="pw-rule-dot"></span><span>At least 8 characters</span>
                             </div>
@@ -200,7 +200,7 @@
                             <div id="pw-rule-special" class="pw-rule-item" data-valid="false">
                                 <span class="pw-rule-dot"></span><span>1 special character (!@#$...)</span>
                             </div>
-                            <div id="pw-rule-match" class="pw-rule-item sm:col-span-2" data-valid="false">
+                            <div id="pw-rule-match" class="pw-rule-item col-span-2" data-valid="false">
                                 <span class="pw-rule-dot"></span><span>Passwords match</span>
                             </div>
                         </div>

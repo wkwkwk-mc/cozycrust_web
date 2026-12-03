@@ -1,7 +1,12 @@
+import { drawEntranceGuest, drawEntranceWall } from './shopEntrance.js';
 import { AUDIO_PATHS, CozyAudio } from './audio';
 import { Sprites } from './assets';
+import { getStageScale } from './fullscreen.js';
 
 import speechTimings from './speechTimings.json';
+import cutsceneEyes from './cutsceneEyes.json';
+
+const CUTSCENE_EYES_PATH = 'assets/images/characters/cutscene_eyes.webp';
 
 const TABLE_LAYOUTS = {
     banquette: { seat: { x: 102, y: 483 }, tabletop: { x: 178, y: 457 }, spacing: 572, booth: true },
@@ -22,6 +27,7 @@ const RENDER_SLOTS = [
     'ceilingLights', 'windowLights', 'floorSign', 'counterLeft',
     'counterRight', 'pizzaBox', 'pet', 'mascot',
 ];
+const EXTERIOR_SLOTS = ['awning', 'planter', 'streetSign'];
 const OPTIONAL_SLOTS = new Set(['ceilingLights', 'windowLights', 'floorSign', 'pet', 'mascot']);
 const IDLE_COUNTER_LEFT = new Set(['top_lucky_cat', 'top_plant', 'top_flower_vase', 'top_bonsai', 'top_candle_lantern']);
 const ANIM_COUNTER_RIGHT = new Set(['top_espresso', 'top_jukebox', 'top_tea_set', 'top_gramophone']);
@@ -42,9 +48,20 @@ export class RestaurantStageRenderer {
                 this.defaultDecorBySlot.set(d.slot, d);
             }
         }
+        this.exteriorById = new Map((catalogs.exteriorSkins || []).map((e) => [e.id, e]));
+        this.defaultExteriorBySlot = new Map();
+        for (const e of catalogs.exteriorSkins || []) {
+            if (!this.defaultExteriorBySlot.has(e.slot)) {
+                this.defaultExteriorBySlot.set(e.slot, e);
+            }
+        }
 
         this.equippedDecor = {};
         this.resolvedDecor = {};
+        this.equippedExteriorSkins = {};
+        this.resolvedExterior = {};
+        this.rushQueue = [];
+        this.diningCapacity = 4;
         this.tipJarTier = 0;
         this.customer = null;
         this.owner = null;
@@ -53,7 +70,7 @@ export class RestaurantStageRenderer {
 
         this.cssW = 800;
         this.cssH = 450;
-        this.dpr = Math.min(2, window.devicePixelRatio || 1);
+        this.dpr = 1;
         this.sunbeamGrad = null;
 
         this.walkers = [
@@ -75,11 +92,31 @@ export class RestaurantStageRenderer {
             this.sunbeamGrad = grad;
         }
 
+        // Pre-bake reusable lantern glow sprite to avoid creating 6 radial gradients per frame at dusk.
+        const haloCanvas = document.createElement('canvas');
+        haloCanvas.width = 76;
+        haloCanvas.height = 76;
+        const hctx = haloCanvas.getContext('2d');
+        if (hctx) {
+            const halo = hctx.createRadialGradient(38, 38, 1, 38, 38, 38);
+            halo.addColorStop(0, 'rgba(255,218,147,0.65)');
+            halo.addColorStop(1, 'rgba(255,218,147,0)');
+            hctx.fillStyle = halo;
+            hctx.fillRect(0, 0, 76, 76);
+            hctx.fillStyle = 'rgba(255,226,167,1)';
+            hctx.beginPath();
+            hctx.ellipse(38, 38, 5, 7, 0, 0, Math.PI * 2);
+            hctx.fill();
+        }
+        this.lanternHaloCanvas = haloCanvas;
+
         this._syncCanvasMetrics();
         if (typeof ResizeObserver !== 'undefined' && this.canvas) {
             this._resizeObserver = new ResizeObserver(() => this._syncCanvasMetrics());
             this._resizeObserver.observe(this.canvas);
         }
+        this._onStageResize = () => this._syncCanvasMetrics();
+        window.addEventListener('cozy:stage-resize', this._onStageResize);
 
         if (interactive && this.canvas) {
             this.onPointerDown = this.handlePointerDown.bind(this);
@@ -94,7 +131,8 @@ export class RestaurantStageRenderer {
         if (!w || !h) return;
         this.cssW = w;
         this.cssH = h;
-        this.dpr = Math.min(2, window.devicePixelRatio || 1);
+        const stageScale = getStageScale();
+        this.dpr = Math.min(2.5, Math.max(1, (window.devicePixelRatio || 1) * stageScale), Math.sqrt(3686400 / (w * h)));
         const targetW = Math.round(w * this.dpr);
         const targetH = Math.round(h * this.dpr);
         if (this.canvas.width !== targetW || this.canvas.height !== targetH) {
@@ -103,19 +141,34 @@ export class RestaurantStageRenderer {
         }
     }
 
-    setSceneState({ equippedDecor, tipJarTier = 0, customer = null, owner = null, seatedDiners = [] }) {
+    setSceneState({ equippedDecor, equippedExteriorSkins = null, decorPositions = {}, diningCapacity = 4, tipJarTier = 0, customer = null, owner = null, seatedDiners = [], rushQueue = [] }) {
         const prevCustomerId = this.customer?.id || null;
         this.equippedDecor = equippedDecor || {};
+        if (equippedExteriorSkins !== null) {
+            this.equippedExteriorSkins = equippedExteriorSkins || {};
+        }
+        this.decorPositions = decorPositions || {};
+        this.diningCapacity = Math.max(4, Number(diningCapacity || 4));
         this.tipJarTier = tipJarTier;
         this.customer = customer;
         this.owner = owner;
         this.seatedDiners = seatedDiners || [];
+        this.rushQueue = Array.isArray(rushQueue) ? rushQueue.slice(0, 3) : [];
 
         const resolved = {};
         for (const slot of RENDER_SLOTS) {
             resolved[slot] = this.decorForSlot(slot, OPTIONAL_SLOTS.has(slot));
         }
         this.resolvedDecor = resolved;
+
+        const resolvedExt = {};
+        for (const slot of EXTERIOR_SLOTS) {
+            const id = this.equippedExteriorSkins?.[slot];
+            resolvedExt[slot] = (id && this.exteriorById.has(id))
+                ? this.exteriorById.get(id)
+                : (this.defaultExteriorBySlot.get(slot) || null);
+        }
+        this.resolvedExterior = resolvedExt;
 
         if (!this.customer || (prevCustomerId && prevCustomerId !== this.customer.id)) {
             this.slotCache.delete('customer');
@@ -144,6 +197,11 @@ export class RestaurantStageRenderer {
         };
 
         queue('assets/images/restaurant/outside_street_bg.webp');
+        for (const frames of WALKER_PATHS) {
+            for (const path of frames) {
+                queue(path);
+            }
+        }
 
         for (const slot of RENDER_SLOTS) {
             const item = this.resolvedDecor[slot];
@@ -163,12 +221,22 @@ export class RestaurantStageRenderer {
             }
         }
 
+        for (const slot of EXTERIOR_SLOTS) {
+            const ext = this.resolvedExterior[slot];
+            if (ext?.sceneAsset) queue(ext.sceneAsset);
+        }
+
+        for (const qId of this.rushQueue) {
+            if (qId) queue(`assets/images/characters/${qId}_neutral.webp`);
+        }
+
         if (this.tipJarTier > 0) {
             queue(`assets/images/restaurant/bank_tier_${this.tipJarTier}.webp`);
         }
 
         if (this.customer?.id) {
-            const pose = this.customer.expression || 'neutral';
+            if (this.owner) queue(CUTSCENE_EYES_PATH);
+            const pose = this.customer.id.startsWith('guest_') ? 'neutral' : this.customer.expression || 'neutral';
             queue(`assets/images/characters/${this.customer.id}_${pose}.webp`);
             queue(`assets/images/characters/${this.customer.id}_neutral.webp`);
             const talkKey = this._resolveTalkKey(this.customer.id, pose);
@@ -188,7 +256,7 @@ export class RestaurantStageRenderer {
         }
 
         for (const g of this.seatedDiners) {
-            for (let f = 0; f < 4; f++) {
+            for (let f = 0; f < EAT_HOLDS_MS.length; f++) {
                 queue(`assets/images/characters/${g.characterId}_eat_f${f}.webp`);
             }
             if (g.pizzaBoxAsset) queue(g.pizzaBoxAsset);
@@ -215,8 +283,10 @@ export class RestaurantStageRenderer {
             if (!this.running) return;
             const dt = Math.min(0.05, Math.max(0.001, (now - this.lastTime) / 1000));
             this.lastTime = now;
-            this.update(dt, now);
-            this.render(now);
+            if (!document.hidden && this.cssW > 0 && this.cssH > 0) {
+                this.update(dt, now);
+                this.render(now);
+            }
             this.rafId = requestAnimationFrame(loop);
         };
         this.rafId = requestAnimationFrame(loop);
@@ -234,6 +304,10 @@ export class RestaurantStageRenderer {
         this.stop();
         this._resizeObserver?.disconnect();
         this._resizeObserver = null;
+        if (this._onStageResize) {
+            window.removeEventListener('cozy:stage-resize', this._onStageResize);
+            this._onStageResize = null;
+        }
         if (this.onPointerDown && this.canvas) {
             this.canvas.removeEventListener('pointerdown', this.onPointerDown);
         }
@@ -279,8 +353,8 @@ export class RestaurantStageRenderer {
     handlePointerDown(e) {
         const rect = this.canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        const px = e.clientX - rect.left;
-        const py = e.clientY - rect.top;
+        const px = (e.clientX - rect.left) * (this.cssW / rect.width);
+        const py = (e.clientY - rect.top) * (this.cssH / rect.height);
 
         for (let i = this.hitBoxes.length - 1; i >= 0; i--) {
             const box = this.hitBoxes[i];
@@ -297,6 +371,33 @@ export class RestaurantStageRenderer {
                 return;
             }
         }
+    }
+
+    _drawExpandedShell(ctx, width, wing, backScale, wall, floor) {
+        // Reuse the equipped material so the floor, baseboard and side walls meet at the same horizon.
+        const shell = this.expandedShell;
+        if (shell?.width === width && shell.wall === wall && shell.floor === floor) {
+            ctx.drawImage(shell.canvas, 0, 0, width, 720);
+            return;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(width);
+        canvas.height = 720;
+        const surface = canvas.getContext('2d');
+        surface.fillStyle = '#e6cfab';
+        surface.fillRect(0, 0, width, 720);
+        surface.drawImage(floor, 0, 487, 1920, 233, (width - 1920) / 2, 329, 1920, 391);
+        const backTop = 330 - 486 * backScale;
+        for (let x = 0; x < wing; x++) {
+            const z = 1 - x / wing;
+            const top = backTop - 105 * z;
+            const height = 331 + 174 * z - top;
+            const strip = 2 + 290 * (1 - z);
+            surface.drawImage(wall, strip, 0, 3, 487, x, top, 1.15, height);
+            surface.drawImage(wall, 1916 - strip, 0, 3, 487, width - x - 1, top, 1.15, height);
+        }
+        this.expandedShell = { width, wall, floor, canvas };
+        ctx.drawImage(canvas, 0, 0, width, 720);
     }
 
     render(now) {
@@ -316,11 +417,11 @@ export class RestaurantStageRenderer {
         const wideW = 1920;
         const stageH = 720;
         const screenAspect = cssW / Math.max(1, cssH);
-        const stageW = screenAspect > coreW / stageH ? Math.min(wideW, Math.max(coreW, stageH * screenAspect)) : coreW;
+        const stageW = Math.min(wideW, stageH * screenAspect);
         const coreLeft = (stageW - coreW) / 2;
         const wideLeft = (stageW - wideW) / 2;
 
-        const scale = Math.min(cssW / stageW, cssH / stageH);
+        const scale = Math.max(cssW / stageW, cssH / stageH);
         const drawW = stageW * scale;
         const drawH = stageH * scale;
         const offsetX = (cssW - drawW) / 2;
@@ -333,14 +434,15 @@ export class RestaurantStageRenderer {
         this.hitBoxes.length = 0;
         const recordHit = (id, sx, sy, sw, sh, sfx, iconPath) => {
             if (!this.interactive) return;
+            const matrix = ctx.getTransform();
             this.hitBoxes.push({
                 id,
-                x: offsetX + sx * scale,
-                y: offsetY + sy * scale,
-                w: sw * scale,
-                h: sh * scale,
-                stageCenterX: sx + sw * 0.5,
-                stageTopY: sy + 8,
+                x: (matrix.e + sx * matrix.a) / dpr,
+                y: (matrix.f + sy * matrix.d) / dpr,
+                w: sw * matrix.a / dpr,
+                h: sh * matrix.d / dpr,
+                stageCenterX: ((matrix.e + (sx + sw * .5) * matrix.a) / dpr - offsetX) / scale,
+                stageTopY: ((matrix.f + (sy + 8) * matrix.d) / dpr - offsetY) / scale,
                 sfx,
                 iconPath,
             });
@@ -381,9 +483,10 @@ export class RestaurantStageRenderer {
         };
 
         const tapFrameUrl = (item, target) => {
+            if (this.tapBursts.length === 0 || !item.framePrefix) return itemFallback(item);
             const burst = this.tapBursts.findLast((entry) => entry.target === target);
             const frame = burst ? 1 + Math.floor((now - burst.bornAt) / 110) : 0;
-            return item.framePrefix && frame > 0 && frame < item.frameCount
+            return frame > 0 && frame < item.frameCount
                 ? `${item.framePrefix}${frame}.webp`
                 : itemFallback(item);
         };
@@ -397,8 +500,55 @@ export class RestaurantStageRenderer {
             return item.sceneAsset;
         };
 
+        const expanded = true;
+        const wing = stageW * .10;
+        const backScale = Math.max((stageW - 2 * wing) / wideW, Math.min(.72, stageW / 1480));
+        if (expanded) {
+            const floorImage = Sprites.get(this.resolvedDecor.flooring?.sceneAsset) || this.slotCache.get('flooring') || null;
+            const wallImage = Sprites.get(this.resolvedDecor.wallpaper?.sceneAsset) || this.slotCache.get('wallpaper') || null;
+            if (floorImage) this.slotCache.set('flooring', floorImage);
+            if (wallImage) this.slotCache.set('wallpaper', wallImage);
+            if (floorImage && wallImage) this._drawExpandedShell(ctx, stageW, wing, backScale, wallImage, floorImage);
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(wing, 0, stageW - 2 * wing, 331);
+            ctx.clip();
+            ctx.translate(stageW / 2, 330);
+            ctx.scale(backScale, backScale);
+            ctx.translate(-stageW / 2, -486);
+        }
         drawSlotImg('outside_street', 'assets/images/restaurant/outside_street_bg.webp', wideLeft, 0, wideW, stageH);
 
+        // Mount two sconces to the bakery facade in the part visible through the shop window.
+        for (const x of [951, 1190]) {
+            const cx = wideLeft + x;
+            ctx.fillStyle = '#65564d';
+            ctx.fillRect(cx - 2, 247, 4, 19);
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, 250);
+            ctx.lineTo(cx, 244);
+            ctx.lineTo(cx + 8, 250);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillRect(cx - 6, 250, 12, 12);
+            ctx.fillStyle = '#d7caae';
+            ctx.fillRect(cx - 4, 251, 8, 9);
+        }
+        const dusk = Math.max(0, Math.min(1, ((this.daylightProgress || 0) - 0.60) / 0.32));
+        if (dusk) {
+            ctx.fillStyle = `rgba(38, 44, 84, ${dusk * 0.78})`;
+            ctx.fillRect(wideLeft, 0, wideW, stageH);
+            // Lanterns share coordinates with the exterior artwork, behind the window frame.
+            if (this.lanternHaloCanvas) {
+                ctx.save();
+                ctx.globalAlpha = dusk;
+                for (const [x, y] of [[194,226], [444,226], [1506,226], [1694,226], [951,255], [1190,255]]) {
+                    const cx = wideLeft + x;
+                    ctx.drawImage(this.lanternHaloCanvas, cx - 38, y - 38);
+                }
+                ctx.restore();
+            }
+        }
         for (let laneIdx = 0; laneIdx < this.walkers.length; laneIdx++) {
             const w = this.walkers[laneIdx];
             if (!w.active) continue;
@@ -420,6 +570,38 @@ export class RestaurantStageRenderer {
             );
         }
 
+        for (let qIdx = 0; qIdx < this.rushQueue.length; qIdx++) {
+            const qId = this.rushQueue[qIdx];
+            if (!qId) continue;
+            const bob = Math.sin(now * 0.005 + qIdx * 1.6) * 2.5;
+            const qx = coreLeft + 448 + qIdx * 96;
+            const qy = 204 + bob;
+            drawSlotImg(
+                `rush_queue_${qIdx}`,
+                `assets/images/characters/${qId}_neutral.webp`,
+                qx,
+                qy,
+                104,
+                114
+            );
+        }
+
+        const extSign = this.resolvedExterior.streetSign;
+        if (extSign?.sceneAsset) {
+            const sway = Math.sin(now * 0.0022) * 1.8;
+            drawSlotImg('ext_streetSign', extSign.sceneAsset, coreLeft + 748 + sway, 174, 86, 86);
+        }
+
+        const extPlanter = this.resolvedExterior.planter;
+        if (extPlanter?.sceneAsset) {
+            drawSlotImg('ext_planter', extPlanter.sceneAsset, coreLeft + 376, 258, 462, 68);
+        }
+
+        const extAwning = this.resolvedExterior.awning;
+        if (extAwning?.sceneAsset) {
+            drawSlotImg('ext_awning', extAwning.sceneAsset, coreLeft + 370, 118, 474, 72);
+        }
+
         const rd = this.resolvedDecor;
         const wall = rd.wallpaper;
         const floor = rd.flooring;
@@ -435,10 +617,21 @@ export class RestaurantStageRenderer {
         const pet = rd.pet;
         const mascot = rd.mascot;
 
-        if (floor) drawSlotImg('flooring', floor.sceneAsset, wideLeft, 0, wideW, stageH);
-        if (wall) drawSlotImg('wallpaper', wall.sceneAsset, wideLeft, 0, wideW, stageH);
+        if (floor && !expanded) drawSlotImg('flooring', floor.sceneAsset, wideLeft, 0, wideW, stageH);
+        if (this.arrival) {
+            ctx.save();
+            ctx.translate(wideLeft, 0);
+            const wallImg = Sprites.get(wall?.sceneAsset) || this.slotCache.get('wallpaper') || null;
+            if (wallImg) this.slotCache.set('wallpaper', wallImg);
+            drawEntranceWall(ctx, wallImg, this.arrival);
+            ctx.restore();
+        } else if (wall) {
+            drawSlotImg('wallpaper', wall.sceneAsset, wideLeft, 0, wideW, stageH);
+        }
 
-        if (this.sunbeamGrad) {
+        if (this.sunbeamGrad && dusk < 1) {
+            ctx.save();
+            ctx.globalAlpha = 1 - dusk;
             ctx.fillStyle = this.sunbeamGrad;
             ctx.beginPath();
             ctx.moveTo(coreLeft + coreW * 0.30, stageH * 0.19);
@@ -447,6 +640,7 @@ export class RestaurantStageRenderer {
             ctx.lineTo(coreLeft + coreW * 0.23, stageH * 0.78);
             ctx.closePath();
             ctx.fill();
+            ctx.restore();
         }
 
         if (windowLights) {
@@ -457,8 +651,11 @@ export class RestaurantStageRenderer {
 
         if (wallArt) {
             const artUrl = wallArt.id === 'art_neon_cat' ? frameUrl(wallArt, 460) : tapFrameUrl(wallArt, 'wallArt');
-            drawSlotImg('wallArt', artUrl, coreLeft + 66, 118, 224, 172, false, itemFallback(wallArt));
-            recordHit('wallArt', coreLeft + 66, 118, 224, 172, AUDIO_PATHS.sfxButtonTap, 'assets/images/ui/icon_star.webp');
+            const w = Math.min(224, stageW * .18);
+            const anchors = [Math.max(2, coreLeft+66), 6, stageW-w-12];
+            const x = anchors[this.decorPositions?.wallArt || 0];
+            drawSlotImg('wallArt', artUrl, x, 118, w, w*172/224, false, itemFallback(wallArt));
+            recordHit('wallArt', x, 118, w, w*172/224, AUDIO_PATHS.sfxButtonTap, 'assets/images/ui/icon_star.webp');
         }
 
         if (ceilingLights) {
@@ -472,88 +669,12 @@ export class RestaurantStageRenderer {
             this.slotCache.delete('ceilingLights_2');
         }
 
-        if (tables) {
-            drawSlotImg('tables', tables.sceneAsset, coreLeft, 0, 1280, 720);
-            const layout = TABLE_LAYOUTS[tables.id] || TABLE_LAYOUTS.default;
-            let hasDiners = false;
-
-            for (const g of this.seatedDiners) {
-                if (g.seatIndex !== 0 && g.seatIndex !== 1) continue;
-                hasDiners = true;
-                const mirrored = g.seatIndex === 1;
-                const center = layout.tabletop.x + g.seatIndex * layout.spacing;
-                const seatX = center + (layout.seat.x - layout.tabletop.x) * (mirrored ? -1 : 1);
-                const adult = g.characterId !== 'leo_kid';
-                const size = adult ? 270 : 218;
-                const spriteW = 280;
-                const thighX = 110;
-                const thighY = 202;
-                const scaleFactor = size / spriteW;
-                const top = layout.seat.y - thighY * scaleFactor;
-                const left = coreLeft + seatX - (mirrored ? spriteW - thighX : thighX) * scaleFactor;
-                const elapsed = (((now - (g.startedAt || 0) + g.seatIndex * 170) % EAT_CYCLE_MS) + EAT_CYCLE_MS) % EAT_CYCLE_MS;
-                let acc = 0;
-                let frameIdx = 0;
-                for (let f = 0; f < EAT_HOLDS_MS.length; f++) {
-                    acc += EAT_HOLDS_MS[f];
-                    if (elapsed < acc) {
-                        frameIdx = f;
-                        break;
-                    }
-                }
-                const visH = layout.booth ? layout.seat.y + 15 - top : size;
-                ctx.save();
-                ctx.beginPath();
-                ctx.rect(left, top, size, visH);
-                ctx.clip();
-                drawSlotImg(
-                    `diner_${g.seatIndex}_${g.characterId}`,
-                    `assets/images/characters/${g.characterId}_eat_f${frameIdx}.webp`,
-                    left,
-                    top,
-                    size,
-                    size,
-                    mirrored,
-                    `assets/images/characters/${g.characterId}_eat_f0.webp`
-                );
-                ctx.restore();
-            }
-
-            if (hasDiners) {
-                drawSlotImg('tables_front', `assets/images/restaurant/${tables.id}_front.webp`, coreLeft, 0, 1280, 720);
-                for (const g of this.seatedDiners) {
-                    if (g.seatIndex !== 0 && g.seatIndex !== 1) continue;
-                    const bSize = 56;
-                    const artCenterY = (109 + 244) / (2 * 256);
-                    const bx = coreLeft + layout.tabletop.x + g.seatIndex * layout.spacing - bSize / 2;
-                    const by = layout.tabletop.y - bSize * artCenterY;
-                    drawSlotImg(
-                        `diner_box_${g.seatIndex}`,
-                        g.pizzaBoxAsset || 'assets/images/restaurant/box_kraft.webp',
-                        bx,
-                        by,
-                        bSize,
-                        bSize,
-                        false,
-                        'assets/images/restaurant/box_kraft.webp'
-                    );
-                }
-            }
-        }
-
         const drawShadow = (cx, y, w) => {
             ctx.fillStyle = 'rgba(58, 46, 52, 0.24)';
             ctx.beginPath();
             ctx.ellipse(cx, y, w * 0.36, 7, 0, 0, Math.PI * 2);
             ctx.fill();
         };
-
-        if (floorSign) {
-            drawShadow(coreLeft + 1134 + 66, 376 + 136, 132);
-            drawSlotImg('floorSign', floorSign.sceneAsset, coreLeft + 1134, 376, 132, 144, false, itemFallback(floorSign));
-        } else {
-            this.slotCache.delete('floorSign');
-        }
 
         if (pet && pet.framePrefix) {
             drawShadow(coreLeft + 694 + 62, 248 + 118, 124);
@@ -563,19 +684,95 @@ export class RestaurantStageRenderer {
             this.slotCache.delete('pet');
         }
 
+        const signPosition = this.decorPositions?.floorSign || 0;
+        const signWidth = Math.min(90, stageW * .072);
+        if (expanded) ctx.restore();
+        if (this.arrival) drawEntranceGuest(ctx, this.arrival, dpr);
+
+        // Mascot positioned neatly in the upper-right interior corner beside the doorway.
+        if (mascot && mascot.framePrefix) {
+            const mascotW = Math.min(156, stageW * 0.122);
+            const mascotH = mascotW * (342 / 268);
+            const mx = stageW * 0.875 - mascotW * 0.5;
+            const my = 408 - mascotH;
+            drawShadow(mx + mascotW * 0.44, 404, mascotW * 0.82);
+            drawSlotImg('mascot', tapFrameUrl(mascot, 'mascot'), mx, my, mascotW, mascotH, false, `${mascot.framePrefix}0.webp`);
+            recordHit('mascot', mx, my, mascotW, mascotH, AUDIO_PATHS.sfxCoinChime, 'assets/images/ui/icon_star.webp');
+        } else {
+            this.slotCache.delete('mascot');
+        }
+
+        if (tables) {
+            const layout = TABLE_LAYOUTS[tables.id] || TABLE_LAYOUTS.default;
+            const back = Sprites.get(tables.sceneAsset);
+            const front = Sprites.get(`assets/images/restaurant/${tables.id}_front.webp`);
+            // Front pair anchored symmetrically in left/right foreground corners; rear pair centered symmetrically in the middle.
+            for (let seat = 0; seat < this.diningCapacity; seat++) {
+                const side = seat % 2;
+                const mirrored = side === 1;
+                const cropX = side * layout.spacing;
+                const center = layout.tabletop.x + cropX;
+                const rear = seat < 2;
+                const scale = Math.min(rear ? 0.57 : 0.85, stageW / (rear ? 1850 : 1250));
+                const destination = stageW * (rear ? [0.38, 0.62][side] : [0.21, 0.79][side]);
+                const guest = this.seatedDiners.find(d => d.seatIndex === seat);
+                ctx.save();
+                ctx.translate(destination, rear ? 404 : 547);
+                ctx.scale(scale, scale);
+                ctx.translate(-center, -580);
+                if (back) ctx.drawImage(back, cropX, 0, 370, 720, cropX, 0, 370, 720);
+                if (guest) {
+                    const size = guest.characterId === 'leo_kid' ? 218 : 270;
+                    const seatX = center + (layout.seat.x-layout.tabletop.x) * (mirrored ? -1 : 1);
+                    const top = layout.seat.y - 202 * size / 280;
+                    const left = seatX - (mirrored ? 170 : 110) * size / 280;
+                    const elapsed = ((now-guest.startedAt+seat*170) % EAT_CYCLE_MS + EAT_CYCLE_MS) % EAT_CYCLE_MS;
+                    let frame = 0, end = EAT_HOLDS_MS[0];
+                    while (elapsed >= end && frame < 3) end += EAT_HOLDS_MS[++frame];
+                    const path = `assets/images/characters/${guest.characterId}_eat_f`;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(left, top-2, size, layout.booth ? layout.seat.y + 17 - top : size+4);
+                    ctx.clip();
+                    drawSlotImg(`diner_${seat}_${guest.characterId}`, path+frame+'.webp',
+                        left, top, size, size, mirrored, path+'0.webp');
+                    ctx.restore();
+                    if (front) ctx.drawImage(front, cropX, 0, 370, 720, cropX, 0, 370, 720);
+                    const box = guest.pizzaBoxAsset || rd.pizzaBox?.sceneAsset || 'assets/images/restaurant/box_kraft.webp';
+                    drawSlotImg('diner_box_'+seat, box, center-28, layout.tabletop.y-38.6, 56, 56);
+                }
+                for (const [slot, item] of [['counterLeft', counterLeft], ['counterRight', counterRight]]) {
+                    const place = this.decorPositions?.[slot] || 0;
+                    if (!item || place === 0 || seat !== (place === 1 ? 0 : this.diningCapacity-1)) continue;
+                    const x = center + (slot === 'counterLeft' ? -72 : 29);
+                    drawSlotImg(slot, frameUrl(item,600), x, layout.tabletop.y-41, 43, 43);
+                }
+                ctx.restore();
+            }
+        }
+
+        if (floorSign) {
+            // Ground floor sign neatly on the wooden floor (default: lower-left corner clear of tables and upper-right mascot).
+            const signAnchors = [
+                [stageW * 0.082, 478],
+                [stageW * 0.50, 414],
+                [stageW * 0.918, 478],
+            ];
+            const [anchorX, signBase] = signAnchors[signPosition] || signAnchors[0];
+            const signX = Math.max(8, Math.min(stageW - signWidth - 8, anchorX - signWidth * 0.5));
+            const signHeight = signWidth * 144 / 132;
+            drawShadow(signX + signWidth / 2, signBase - 4, signWidth * 0.9);
+            drawSlotImg('floorSign', floorSign.sceneAsset, signX, signBase - signHeight, signWidth, signHeight, false, itemFallback(floorSign));
+        } else {
+            this.slotCache.delete('floorSign');
+        }
+
         const counterH = 186;
         const counterCharBottom = stageH - (counterH - 22);
         const counterPropBottom = stageH - (counterH - 22);
 
-        if (mascot && mascot.framePrefix) {
-            const mx = coreLeft + 888;
-            const my = stageH - (counterH - 36) - 342;
-            drawShadow(mx + 112, my + 334, 224);
-            drawSlotImg('mascot', tapFrameUrl(mascot, 'mascot'), mx, my, 268, 342, false, `${mascot.framePrefix}0.webp`);
-            recordHit('mascot', mx, my, 268, 342, AUDIO_PATHS.sfxCoinChime, 'assets/images/ui/icon_star.webp');
-        } else {
-            this.slotCache.delete('mascot');
-        }
+        const isTwoCharConversation = Boolean(this.customer && this.owner);
+        const eyeSheet = isTwoCharConversation ? Sprites.get(CUTSCENE_EYES_PATH) : null;
 
         const drawTalkingCharacter = (id, slotKey, x, y, size, exp, talking, bounceAt, flipX = false) => {
             const pose = id === 'owner' ? (exp === 'happy' ? 'happy' : 'idle') : (exp || 'neutral');
@@ -608,6 +805,7 @@ export class RestaurantStageRenderer {
             ctx.translate(x + size * 0.5, y + size + dy);
             ctx.scale(flipX ? -sx : sx, sy);
 
+            let eyeTile;
             if (sheet && Array.isArray(frames) && frames.length > 0) {
                 const totalDur = frames[frames.length - 1] || 1;
                 const elapsed = (((now - (bounceAt || 0)) % totalDur) + totalDur) % totalDur;
@@ -615,16 +813,29 @@ export class RestaurantStageRenderer {
                 if (index < 0) index = frames.length - 1;
                 const width = sheet.naturalWidth / frames.length;
                 ctx.drawImage(sheet, index * width, 0, width, sheet.naturalHeight, -size / 2, -size, size, size);
+                eyeTile = cutsceneEyes.poses[talkKey.slice(0, -'_talk'.length)];
             } else {
-                let img = Sprites.getWithFallback(basePath, fallbackPath);
-                if (img) {
-                    this.slotCache.set(slotKey, img);
-                } else {
-                    img = this.slotCache.get(slotKey) || null;
+                const primary = Sprites.get(basePath);
+                const img = primary || Sprites.get(fallbackPath);
+                let portrait = this.slotCache.get(slotKey);
+                if (img && portrait?.img !== img) {
+                    const drawnPose = primary ? pose : (id === 'owner' ? 'idle' : 'neutral');
+                    portrait = { img, eyeTile: cutsceneEyes.poses[`${id}_${drawnPose}`] };
+                    this.slotCache.set(slotKey, portrait);
                 }
-                if (img) {
-                    ctx.drawImage(img, -size / 2, -size, size, size);
+                if (portrait) {
+                    ctx.drawImage(portrait.img, -size / 2, -size, size, size);
+                    eyeTile = portrait.eyeTile;
                 }
+            }
+            // Both eyes share the portrait transform, including the owner's mirrored position.
+            if (eyeSheet && eyeTile) {
+                const [tile, left, top] = eyeTile;
+                const { columns, tileWidth, tileHeight, portraitSize } = cutsceneEyes;
+                const scale = size / portraitSize;
+                ctx.drawImage(eyeSheet,
+                    (tile % columns) * tileWidth, Math.floor(tile / columns) * tileHeight, tileWidth, tileHeight,
+                    -size / 2 + left * scale, -size + top * scale, tileWidth * scale, tileHeight * scale);
             }
             ctx.restore();
 
@@ -639,8 +850,6 @@ export class RestaurantStageRenderer {
             );
         };
 
-        const isTwoCharConversation = Boolean(this.customer && this.owner);
-
         if (this.customer) {
             const cLeft = this.owner ? coreLeft + 56 : coreLeft + 188;
             drawTalkingCharacter(
@@ -649,7 +858,7 @@ export class RestaurantStageRenderer {
                 cLeft,
                 counterCharBottom - 356,
                 356,
-                this.customer.expression,
+                this.customer.id.startsWith('guest_') ? 'neutral' : this.customer.expression,
                 this.customer.talking,
                 this.customer.bounceAt,
                 false
@@ -674,8 +883,8 @@ export class RestaurantStageRenderer {
             drawSlotImg('counter', counter.sceneAsset, wideLeft, stageH - counterH, wideW, counterH);
         }
 
-        if (counterLeft) {
-            const lx = coreLeft + 26;
+        if (counterLeft && !this.decorPositions?.counterLeft) {
+            const lx = Math.max(8, coreLeft + 26);
             const ly = counterPropBottom - 118;
             const dur = counterLeft.id === 'top_lucky_cat' ? 360 : 760;
             const url = IDLE_COUNTER_LEFT.has(counterLeft.id) ? frameUrl(counterLeft, dur) : tapFrameUrl(counterLeft, 'counterLeft');
@@ -692,8 +901,8 @@ export class RestaurantStageRenderer {
             );
         }
 
-        if (counterRight) {
-            const rx = coreLeft + 972;
+        if (counterRight && !this.decorPositions?.counterRight) {
+            const rx = Math.min(stageW - 285, coreLeft + 972);
             const ry = counterPropBottom - 120;
             let url = tapFrameUrl(counterRight, 'counterRight');
             if (this.tipJarTier > 0 && counterRight.id === 'top_tip_jar') {
@@ -707,7 +916,7 @@ export class RestaurantStageRenderer {
         }
 
         if (pizzaBox) {
-            const bx = coreLeft + 1110;
+            const bx = Math.min(stageW - 154, coreLeft + 1110);
             const by = counterPropBottom - 4 - 130;
             drawShadow(bx + 73, by + 126, 146);
             drawSlotImg('pizzaBox', pizzaBox.sceneAsset, bx, by, 146, 130, false, 'assets/images/restaurant/box_kraft.webp');

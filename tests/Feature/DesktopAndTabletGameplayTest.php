@@ -1,21 +1,23 @@
 <?php
 
+use App\Models\SaveSlot;
+use App\Models\User;
 use Database\Seeders\GameDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function desktopHeaders(string $token): array
+function desktopHeaders(): array
 {
     return [
         'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36',
-        'X-Cozy-Device-Token' => $token,
     ];
 }
 
 it('plays a complete day 1 loop from profile setup to end of day and persists normalized tables', function (): void {
     $this->seed(GameDataSeeder::class);
-    $headers = desktopHeaders('device-loop-1');
+    $this->actingAs(User::factory()->create());
+    $headers = desktopHeaders();
 
     // 1. Bootstrap returns catalogs, 3 slots, and default active slot 1
     $boot = $this->withHeaders($headers)
@@ -41,13 +43,14 @@ it('plays a complete day 1 loop from profile setup to end of day and persists no
         ->and($setup['state']['displayPlayerName'])->toBe('Bella')
         ->and($setup['state']['displayPizzeriaName'])->toBe('Maple Hearth');
 
-    // 3. Start Day 1
+    // 3. Start Day 1 at morning opening (9:00 AM)
     $dayStart = $this->withHeaders($headers)
-        ->postJson('/api/v1/day/start')
+        ->postJson('/api/v1/day/start', ['startAtOpening' => true])
         ->assertStatus(200)
         ->json();
 
     expect($dayStart['dayData']['day'])->toBe(1)
+        ->and($dayStart['dayData']['clock']['elapsedMs'])->toBe(0)
         ->and($dayStart['dayData']['storyBeat']['id'])->toBe('ch1_day1_open')
         ->and(count($dayStart['dayData']['orders']))->toBeGreaterThanOrEqual(3);
 
@@ -107,12 +110,10 @@ it('plays a complete day 1 loop from profile setup to end of day and persists no
         ->and($orderRes['state']['totalOrdersServed'])->toBe(1)
         ->and($orderRes['state']['currentPerfectStreak'])->toBe(1);
 
-    // 6. Claim daily quest & finish day
+    // 6. Claim completed daily quest (1 perfect pie) & finish day
     $this->withHeaders($headers)
         ->postJson('/api/v1/quest/claim', [
-            'questId' => 'dq_1_serve',
-            'rewardCoins' => 19,
-            'rewardGems' => 1,
+            'questId' => 'dq_1_perfect',
         ])
         ->assertStatus(200)
         ->assertJsonPath('state.gems', 4);
@@ -126,7 +127,7 @@ it('plays a complete day 1 loop from profile setup to end of day and persists no
                 'salesCoins' => $orderRes['boostedCoins'],
                 'tipCoins' => $orderRes['grade']['tipEarned'],
                 'ingredientCost' => $orderRes['discountedSpend'],
-                'rentCost' => 22,
+                'rentCost' => 30,
                 'xpGained' => $orderRes['xpGain'],
                 'tossedPizzas' => 0,
                 'reviews' => [],
@@ -139,21 +140,13 @@ it('plays a complete day 1 loop from profile setup to end of day and persists no
         ->and($eod['state']['bestZeroWasteStreak'])->toBe(1);
 });
 
-it('supports shop decor, upgrades, save slots, settings, and transfer code sync', function (): void {
+it('supports shop decor, upgrades, save slots, and settings', function (): void {
     $this->seed(GameDataSeeder::class);
-    $headers = desktopHeaders('device-shop-1');
+    $this->actingAs(User::factory()->create());
+    $headers = desktopHeaders();
 
-    // Grant starting coins via quest claims so we can purchase decor & upgrades
-    $this->withHeaders($headers)->postJson('/api/v1/quest/claim', [
-        'questId' => 'test_grant_1',
-        'rewardCoins' => 500,
-        'rewardGems' => 2,
-    ])->assertStatus(200);
-    $this->withHeaders($headers)->postJson('/api/v1/quest/claim', [
-        'questId' => 'test_grant_2',
-        'rewardCoins' => 400,
-        'rewardGems' => 0,
-    ])->assertStatus(200);
+    $this->withHeaders($headers)->getJson('/api/v1/bootstrap')->assertOk();
+    SaveSlot::where('slot_number', 1)->firstOrFail()->update(['coins' => 3500, 'has_started' => true, 'is_empty' => false]);
 
     // Buy + equip wallpaper
     $buyDecor = $this->withHeaders($headers)
@@ -187,20 +180,14 @@ it('supports shop decor, upgrades, save slots, settings, and transfer code sync'
         ->assertStatus(200)
         ->assertJsonPath('settings.textSpeed', 1.5);
 
-    // Switch slot 2, then load original profile via transfer code from another device
-    $boot = $this->withHeaders($headers)->getJson('/api/v1/bootstrap')->json();
-    $code = $boot['profile']['transferCode'];
-
+    // Start fresh in slot 2, then switch back to slot 1
     $this->withHeaders($headers)
-        ->postJson('/api/v1/slots/switch', ['slotNumber' => 2])
+        ->postJson('/api/v1/slots/fresh', ['slotNumber' => 2])
         ->assertStatus(200)
         ->assertJsonPath('profile.activeSlotId', 2);
 
-    $transferRes = $this->withHeaders(desktopHeaders('device-brand-new-999'))
-        ->postJson('/api/v1/account/transfer', ['transferCode' => $code])
+    $this->withHeaders($headers)
+        ->postJson('/api/v1/slots/switch', ['slotNumber' => 1])
         ->assertStatus(200)
-        ->json();
-
-    expect($transferRes['profile']['transferCode'])->toBe($code)
-        ->and($transferRes['profile']['activeSlotId'])->toBe(2);
+        ->assertJsonPath('profile.activeSlotId', 1);
 });

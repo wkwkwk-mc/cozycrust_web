@@ -1,0 +1,64 @@
+{
+  "sideItems": [
+    {
+      "id": "garlic_knots",
+      "name": "Garlic Knots",
+      "category": "bread",
+      "description": "Warm brushed garlic-butter dough knots dusted with parmesan.",
+      "priceCoins": 6,
+      "pantryCost": 1,
+      "unlockDay": 2,
+      "iconAsset": "assets/images/ingredients/side_garlic_knots.webp"
+    },
+    {
+      "id": "marinara_dip",
+      "name": "Marinara Dip",
+      "category": "dip",
+      "description": "Simmered San Marzano dipping cup with fresh basil.",
+      "priceCoins": 4,
+      "pantryCost": 1,
+      "unlockDay": 2,
+      "iconAsset": "assets/images/ingredients/side_marinara_dip.webp"
+    },
+    {
+      "id": "blood_orange_soda",
+      "name": "Italian Soda",
+      "category": "drink",
+      "description": "Chilled sparkling Sicilian blood-orange craft soda.",
+      "priceCoins": 7,
+      "pantryCost": 1,
+      "unlockDay": 3,
+      "iconAsset": "assets/images/ingredients/side_blood_orange_soda.webp"
+    },
+    {
+      "id": "herb_ranch_dip",
+      "name": "Herb Ranch Cup",
+      "category": "dip",
+      "description": "Cool buttermilk herb dipping cup made for crispy crusts.",
+      "priceCoins": 5,
+      "pantryCost": 1,
+      "unlockDay": 4,
+      "iconAsset": "assets/images/ingredients/side_herb_ranch_dip.webp"
+    },
+    {
+      "id": "amalfi_lemonade",
+      "name": "Amalfi Lemonade",
+      "category": "drink",
+      "description": "Fresh-pressed citrus lemonade served over crushed ice.",
+      "priceCoins": 8,
+      "pantryCost": 1,
+      "unlockDay": 5,
+      "iconAsset": "assets/images/ingredients/side_amalfi_lemonade.webp"
+    },
+    {
+      "id": "truffle_breadsticks",
+      "name": "Truffle Sticks",
+      "category": "bread",
+      "description": "Crisp wood-baked rosemary & black-truffle breadsticks.",
+      "priceCoins": 10,
+      "pantryCost": 2,
+      "unlockDay": 7,
+      "iconAsset": "assets/images/ingredients/side_truffle_breadsticks.webp"
+    }
+  ]
+}

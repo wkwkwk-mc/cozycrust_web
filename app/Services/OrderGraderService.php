@@ -11,9 +11,7 @@ class OrderGraderService
     /** @var list<array{0: float, 1: float}>|null */
     private static ?array $samplePoints = null;
 
-    public function __construct(private readonly GameCatalogService $catalog)
-    {
-    }
+    public function __construct(private readonly GameCatalogService $catalog) {}
 
     /**
      * @return list<array{0: float, 1: float}>
@@ -40,20 +38,45 @@ class OrderGraderService
         return self::$samplePoints = $pts;
     }
 
+    private const array MEAT_TOPPINGS = [
+        'pepperoni',
+        'sausage',
+        'ham',
+        'bacon',
+        'chicken',
+        'anchovies',
+        'shrimp',
+        'prosciutto',
+        'salami',
+    ];
+
     /**
-     * @param  list<array{dx: float, dy: float}>  $strokes
+     * @param  list<array{dx: float, dy: float, sauce?: string}>  $strokes
      */
-    public function estimateCoverage(array $strokes, float $brushRadiusNorm): float
+    public function estimateCoverage(array $strokes, float $brushRadiusNorm, string $zone = 'full', ?string $matchSauce = null): float
     {
         $samples = self::samplePoints();
         if ($samples === [] || $strokes === []) {
             return 0.0;
         }
 
+        $filtered = $matchSauce === null
+            ? $strokes
+            : array_values(array_filter($strokes, static fn (array $pt): bool => ($pt['sauce'] ?? null) === $matchSauce));
+
+        if ($filtered === []) {
+            return 0.0;
+        }
+
         $rSq = $brushRadiusNorm * $brushRadiusNorm;
+        $zoneTotal = 0;
         $covered = 0;
         foreach ($samples as [$sx, $sy]) {
-            foreach ($strokes as $pt) {
+            if ($zone !== 'full' && ! $this->isPointInZone($sx, $sy, $zone)) {
+                continue;
+            }
+            $zoneTotal++;
+            foreach ($filtered as $pt) {
                 $dx = $sx - (float) ($pt['dx'] ?? $pt[0] ?? 0.0);
                 $dy = $sy - (float) ($pt['dy'] ?? $pt[1] ?? 0.0);
                 if (($dx * $dx + $dy * $dy) <= $rSq) {
@@ -63,7 +86,7 @@ class OrderGraderService
             }
         }
 
-        return $covered / count($samples);
+        return $zoneTotal > 0 ? $covered / $zoneTotal : 0.0;
     }
 
     public function isPointInZone(float $nx, float $ny, string $zone): bool
@@ -115,6 +138,8 @@ class OrderGraderService
         int $currentPerfectStreak = 0,
         float $ovenSweetSpotBonus = 0.0,
         float $brushRadius = 0.23,
+        ?string $packedSideId = null,
+        bool $isRushHour = false,
     ): array {
         $specs = $order['pizzas'] ?? [];
         $count = min(count($specs), count($builtPizzas));
@@ -179,18 +204,52 @@ class OrderGraderService
             }
 
             $specSauce = $spec['sauce'] ?? 'tomato';
+            $specSauceLeft = $spec['sauceLeft'] ?? null;
+            $specSauceRight = $spec['sauceRight'] ?? null;
             $builtSauce = $built['sauce'] ?? 'tomato';
-            $sauceCov = isset($built['sauceStrokes']) && is_array($built['sauceStrokes'])
-                ? ($builtSauce === 'none' ? 0.0 : $this->estimateCoverage($built['sauceStrokes'], $brushRadius * 0.86))
+            $rawSauceStrokes = is_array($built['sauceStrokes'] ?? null) ? $built['sauceStrokes'] : [];
+            $taggedSauceStrokes = array_map(static function (array $pt) use ($builtSauce): array {
+                if (! isset($pt['sauce'])) {
+                    $pt['sauce'] = $builtSauce;
+                }
+
+                return $pt;
+            }, $rawSauceStrokes);
+            $rawCheeseStrokes = is_array($built['cheeseStrokes'] ?? null) ? $built['cheeseStrokes'] : [];
+
+            $sauceCov = $rawSauceStrokes !== []
+                ? ($builtSauce === 'none' && $specSauceLeft === null ? 0.0 : $this->estimateCoverage($taggedSauceStrokes, $brushRadius * 0.86))
                 : (float) ($built['sauceCoverage'] ?? 0.0);
-            $cheeseCov = isset($built['cheeseStrokes']) && is_array($built['cheeseStrokes'])
-                ? $this->estimateCoverage($built['cheeseStrokes'], $brushRadius * 0.74)
+            $cheeseCov = $rawCheeseStrokes !== []
+                ? $this->estimateCoverage($rawCheeseStrokes, $brushRadius * 0.74)
                 : (float) ($built['cheeseCoverage'] ?? 0.0);
 
-            if ($specSauce === 'none') {
+            if ($specSauceLeft !== null && $specSauceRight !== null && $specSauceLeft !== $specSauceRight) {
+                $leftScore = $specSauceLeft === 'none'
+                    ? ($this->estimateCoverage($taggedSauceStrokes, $brushRadius * 0.86, 'leftHalf') < 0.12 ? 1.0 : 0.2)
+                    : min(1.0, $this->estimateCoverage($taggedSauceStrokes, $brushRadius * 0.86, 'leftHalf', $specSauceLeft) / 0.82);
+                $rightScore = $specSauceRight === 'none'
+                    ? ($this->estimateCoverage($taggedSauceStrokes, $brushRadius * 0.86, 'rightHalf') < 0.12 ? 1.0 : 0.2)
+                    : min(1.0, $this->estimateCoverage($taggedSauceStrokes, $brushRadius * 0.86, 'rightHalf', $specSauceRight) / 0.82);
+                $saucePart = ($leftScore + $rightScore) * 0.5;
+                if ($saucePart < 0.90) {
+                    $notes[] = $labelPrefix.'Wanted '.($sauceLabels[$specSauceLeft] ?? $specSauceLeft).' on left and '.($sauceLabels[$specSauceRight] ?? $specSauceRight).' on right.';
+                }
+            } elseif ($specSauce === 'none') {
                 $saucePart = ($builtSauce === 'none' || $sauceCov < 0.08) ? 1.0 : 0.15;
                 if ($saucePart < 0.5) {
                     $notes[] = $labelPrefix.'Asked for no sauce.';
+                }
+            } elseif ($rawSauceStrokes !== []) {
+                $matchCov = $this->estimateCoverage($taggedSauceStrokes, $brushRadius * 0.86, 'full', $specSauce);
+                if ($matchCov <= 0.04 && $builtSauce !== $specSauce) {
+                    $saucePart = 0.12;
+                    $notes[] = $labelPrefix.'Wrong sauce — needed '.($sauceLabels[$specSauce] ?? $specSauce).'.';
+                } else {
+                    $saucePart = min(1.0, max(0.0, $matchCov / 0.88));
+                    if ($saucePart < 0.90) {
+                        $notes[] = $labelPrefix.'Spread '.($sauceLabels[$specSauce] ?? $specSauce).' evenly to the crust edge.';
+                    }
                 }
             } elseif ($builtSauce !== $specSauce) {
                 $saucePart = 0.12;
@@ -203,10 +262,19 @@ class OrderGraderService
             }
 
             $wantCheese = (bool) ($spec['wantCheese'] ?? true);
-            if (! $wantCheese) {
+            $cheeseZone = $spec['cheeseZone'] ?? ($wantCheese ? 'full' : 'none');
+            if ($cheeseZone === 'none' || ! $wantCheese) {
                 $cheesePart = $cheeseCov < 0.08 ? 1.0 : 0.15;
                 if ($cheesePart < 0.5) {
                     $notes[] = $labelPrefix.'Asked for no cheese.';
+                }
+            } elseif ($cheeseZone === 'leftHalf' || $cheeseZone === 'rightHalf') {
+                $otherZone = $cheeseZone === 'leftHalf' ? 'rightHalf' : 'leftHalf';
+                $targetCov = $this->estimateCoverage($rawCheeseStrokes, $brushRadius * 0.74, $cheeseZone);
+                $leakCov = $this->estimateCoverage($rawCheeseStrokes, $brushRadius * 0.74, $otherZone);
+                $cheesePart = min(1.0, max(0.0, ($targetCov / 0.82) - max(0.0, $leakCov - 0.16) * 0.75));
+                if ($cheesePart < 0.90) {
+                    $notes[] = $labelPrefix.'Keep mozzarella strictly on the '.($zoneLabels[$cheeseZone] ?? $cheeseZone).'.';
                 }
             } else {
                 $cheesePart = min(1.0, max(0.0, $cheeseCov / 0.88));
@@ -215,6 +283,29 @@ class OrderGraderService
                 }
             }
             $sauceCheeseScore = ($saucePart + $cheesePart) * 0.5;
+
+            $dietaryTag = $order['dietaryTag'] ?? null;
+            if ($dietaryTag !== null) {
+                $hasMeat = false;
+                foreach (($built['toppings'] ?? []) as $bt) {
+                    if (in_array($bt['toppingId'] ?? '', self::MEAT_TOPPINGS, true)) {
+                        $hasMeat = true;
+                        break;
+                    }
+                }
+                if (($dietaryTag === 'vegetarian' || $dietaryTag === 'vegan') && $hasMeat) {
+                    $sauceCheeseScore = min($sauceCheeseScore, 0.45);
+                    $notes[] = $labelPrefix.'Dietary alert: guest requested no meat!';
+                }
+                if (($dietaryTag === 'vegan' || $dietaryTag === 'dairy_free') && $cheeseCov >= 0.08) {
+                    $sauceCheeseScore = min($sauceCheeseScore, 0.40);
+                    $notes[] = $labelPrefix.'Allergy alert: guest requested dairy-free (no cheese)!';
+                }
+                if ($dietaryTag === 'wheat_only' && $builtDough !== 'wheat') {
+                    $doughScore = 0.15;
+                    $notes[] = $labelPrefix.'Dietary alert: guest requested 100% Wheat dough!';
+                }
+            }
 
             $specToppings = $spec['toppings'] ?? [];
             $builtToppings = $built['toppings'] ?? [];
@@ -246,6 +337,7 @@ class OrderGraderService
 
                     if ($matching === []) {
                         $notes[] = $labelPrefix.'Forgot '.$ingName.'.';
+
                         continue;
                     }
 
@@ -399,19 +491,41 @@ class OrderGraderService
             $basePay += (int) ($sp['basePay'] ?? 18);
         }
 
+        $basePay = (int) round($basePay * 0.62);
         $coinsEarned = match ($outcome) {
             'perfect' => $basePay,
-            'acceptable' => (int) round($basePay * (0.68 + $totalScore * 0.32)),
-            default => (int) round($basePay * 0.25),
+            'acceptable' => (int) round($basePay * (0.56 + $totalScore * 0.36)),
+            default => (int) round($basePay * 0.15),
         };
 
+        $sideBonusCoins = 0;
+        $sideTipBonus = 0;
+        $requestedSideId = isset($order['sideItemId']) && is_string($order['sideItemId']) ? $order['sideItemId'] : null;
+        if ($requestedSideId !== null && $requestedSideId !== '') {
+            $side = $this->catalog->sideItemById($requestedSideId);
+            if ($side !== null) {
+                if ($packedSideId === $requestedSideId) {
+                    $sideBonusCoins = (int) $side->price_coins;
+                    $sideTipBonus = max(2, (int) round($side->price_coins * 0.45));
+                } else {
+                    $notes[] = 'Forgot to pack the '.$side->name.' side on the Slice desk.';
+                }
+            }
+        }
+
+        $isVipCritic = (bool) ($order['isVipCritic'] ?? false);
+        $vipMultiplier = ($isVipCritic && $outcome !== 'failed') ? 2.0 : 1.0;
+
+        $coinsEarned = (int) round(($coinsEarned + $sideBonusCoins) * $vipMultiplier);
+
         $streakMult = $outcome === 'perfect'
-            ? ($currentPerfectStreak >= 9 ? 0.30 : ($currentPerfectStreak >= 4 ? 0.20 : ($currentPerfectStreak >= 2 ? 0.10 : 0.0)))
+            ? ($currentPerfectStreak >= 9 ? 0.22 : ($currentPerfectStreak >= 4 ? 0.15 : ($currentPerfectStreak >= 2 ? 0.08 : 0.0)))
             : 0.0;
 
         $rawTip = $outcome === 'failed'
             ? 0
-            : (int) round($basePay * (0.09 + $totalScore * 0.17) * $service * $tipMultiplier);
+            : (int) round(($basePay * (0.06 + $totalScore * 0.13) * $service * $tipMultiplier + $sideTipBonus) * $vipMultiplier);
+        $rushBonus = ($isRushHour && $outcome !== 'failed' && $patience >= 0.60) ? max(2, (int) round($rawTip * 0.15)) : 0;
         $streakBonus = $rawTip > 0 ? (int) round($rawTip * $streakMult) : 0;
 
         $xpEarned = match ($outcome) {
@@ -419,6 +533,9 @@ class OrderGraderService
             'acceptable' => 24 * $count,
             default => 8 * $count,
         };
+        if ($isVipCritic && $outcome !== 'failed') {
+            $xpEarned = (int) round($xpEarned * 1.5);
+        }
 
         return [
             'doughScore' => $avgDough,
@@ -433,8 +550,11 @@ class OrderGraderService
             'outcome' => $outcome,
             'reactionTier' => $tier,
             'coinsEarned' => $coinsEarned,
-            'tipEarned' => $rawTip + $streakBonus,
+            'tipEarned' => $rawTip + $streakBonus + $rushBonus,
             'streakBonusCoins' => $streakBonus,
+            'rushBonusCoins' => $rushBonus,
+            'sideBonusCoins' => $sideBonusCoins,
+            'isVipCritic' => $isVipCritic,
             'xpEarned' => $xpEarned,
             'feedbackNotes' => array_slice($notes, 0, 3),
         ];

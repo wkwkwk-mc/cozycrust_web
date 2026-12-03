@@ -13,6 +13,8 @@
                 <img src="/assets/images/ui/icon_gem.webp" alt="Gems" class="w-4 h-4">
                 <span id="sub-gems">3</span>
             </span>
+            <button id="btn-sub-manual" type="button" class="cozy-btn cozy-btn-compact cozy-btn-cream px-3 py-1.5 text-sm font-black" title="Player Manual" aria-label="Player Manual">?</button>
+            <button type="button" data-fullscreen-toggle class="cozy-btn cozy-btn-compact cozy-btn-cream px-3 py-1.5 text-xs" aria-label="Fullscreen"></button>
         </div>
     </header>
 

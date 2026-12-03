@@ -6,10 +6,13 @@ use App\Models\Achievement;
 use App\Models\Chapter;
 use App\Models\Character;
 use App\Models\DecorItem;
+use App\Models\ExteriorSkin;
 use App\Models\Ingredient;
+use App\Models\KitchenSkin;
 use App\Models\OrderTemplate;
 use App\Models\Recipe;
 use App\Models\SeasonalPack;
+use App\Models\SideItem;
 use App\Models\StaffMember;
 use App\Models\Upgrade;
 use Closure;
@@ -21,7 +24,7 @@ use Throwable;
 
 class GameCatalogService
 {
-    public const int DAILY_RENT_BASE = 22;
+    public const int DAILY_RENT_BASE = 30;
 
     public const int XP_PER_LEVEL_BASE = 150;
 
@@ -47,6 +50,15 @@ class GameCatalogService
 
     /** @var Collection<string, DecorItem>|null */
     private ?Collection $decorItems = null;
+
+    /** @var Collection<string, KitchenSkin>|null */
+    private ?Collection $kitchenSkins = null;
+
+    /** @var Collection<string, SideItem>|null */
+    private ?Collection $sideItems = null;
+
+    /** @var Collection<string, ExteriorSkin>|null */
+    private ?Collection $exteriorSkins = null;
 
     /** @var Collection<string, SeasonalPack>|null */
     private ?Collection $seasonalPacks = null;
@@ -89,6 +101,9 @@ class GameCatalogService
             'ingredients',
             'recipes',
             'decor_items',
+            'kitchen_skins',
+            'side_items',
+            'exterior_skins',
             'seasonal_packs',
             'upgrades',
             'staff_members',
@@ -109,29 +124,60 @@ class GameCatalogService
     }
 
     /**
+     * Cache a catalog payload in the file store.
+     *
+     * Empty payloads are never cached (and are ignored if found in the cache), so
+     * hitting the game before the database is migrated/seeded can't "freeze" an
+     * empty catalog for the whole TTL.
+     *
      * @param  Closure(): array<mixed>  $resolver
+     * @param  (Closure(array<mixed>): bool)|null  $isCacheable
      * @return array<mixed>
      */
-    private function rememberArray(string $key, Closure $resolver): array
+    private function rememberArray(string $key, Closure $resolver, ?Closure $isCacheable = null): array
     {
         if (app()->environment('testing')) {
             return $resolver();
         }
 
+        $isCacheable ??= fn (array $payload): bool => $payload !== [];
+
         try {
             $store = Cache::store('file');
             $fullKey = self::CACHE_PREFIX.$key;
             $cached = $store->get($fullKey);
-            if (is_array($cached)) {
+            if (is_array($cached) && $isCacheable($cached)) {
                 return $cached;
             }
+
             $fresh = $resolver();
-            $store->put($fullKey, $fresh, self::CACHE_TTL_SECONDS);
+
+            if ($isCacheable($fresh)) {
+                $store->put($fullKey, $fresh, self::CACHE_TTL_SECONDS);
+            } else {
+                $store->forget($fullKey);
+            }
 
             return $fresh;
         } catch (Throwable) {
             return $resolver();
         }
+    }
+
+    /**
+     * The client export is only worth caching once the core catalogs are seeded.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private static function isCompleteClientExport(array $payload): bool
+    {
+        foreach (['ingredients', 'recipes', 'decorItems', 'chapters'] as $section) {
+            if (empty($payload[$section])) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -155,7 +201,7 @@ class GameCatalogService
             ->all());
 
         /** @var Model $prototype */
-        $prototype = new $modelClass();
+        $prototype = new $modelClass;
         $collection = new EloquentCollection(
             array_map(fn (array $attrs): Model => $prototype->newFromBuilder($attrs), $rows)
         );
@@ -207,6 +253,57 @@ class GameCatalogService
     public function decorById(string $id): ?DecorItem
     {
         return $this->decorItems()->get($id);
+    }
+
+    /**
+     * @return Collection<string, KitchenSkin>
+     */
+    public function kitchenSkins(): Collection
+    {
+        return $this->kitchenSkins ??= $this->rememberModels(
+            'kitchen_skins',
+            KitchenSkin::class,
+            fn (): Collection => KitchenSkin::orderBy('sort_order')->get()
+        );
+    }
+
+    public function kitchenSkinById(string $id): ?KitchenSkin
+    {
+        return $this->kitchenSkins()->get($id);
+    }
+
+    /**
+     * @return Collection<string, SideItem>
+     */
+    public function sideItems(): Collection
+    {
+        return $this->sideItems ??= $this->rememberModels(
+            'side_items',
+            SideItem::class,
+            fn (): Collection => SideItem::orderBy('sort_order')->get()
+        );
+    }
+
+    public function sideItemById(string $id): ?SideItem
+    {
+        return $this->sideItems()->get($id);
+    }
+
+    /**
+     * @return Collection<string, ExteriorSkin>
+     */
+    public function exteriorSkins(): Collection
+    {
+        return $this->exteriorSkins ??= $this->rememberModels(
+            'exterior_skins',
+            ExteriorSkin::class,
+            fn (): Collection => ExteriorSkin::orderBy('sort_order')->get()
+        );
+    }
+
+    public function exteriorSkinById(string $id): ?ExteriorSkin
+    {
+        return $this->exteriorSkins()->get($id);
     }
 
     /**
@@ -328,7 +425,7 @@ class GameCatalogService
             ->values()
             ->all());
 
-        $chapterPrototype = new Chapter();
+        $chapterPrototype = new Chapter;
         $beatPrototype = $chapterPrototype->beats()->getRelated();
         $items = [];
 
@@ -343,6 +440,13 @@ class GameCatalogService
         }
 
         return $this->chapters = (new EloquentCollection($items))->keyBy('chapter_number');
+    }
+
+    public function fullPackGemPrice(SeasonalPack $pack): int
+    {
+        $chapter = $this->decorItems()->only($pack->decor_ids_json)->max('required_chapter') ?? 1;
+
+        return 125 + (int) round(4.5 * min(45, $chapter));
     }
 
     public function chapterForDay(int $storyDay): ?Chapter
@@ -433,6 +537,46 @@ class GameCatalogService
                 'extraGuests' => $d->extra_guests,
                 'buffSummary' => $d->buff_summary,
             ])->all(),
+            'kitchenSkins' => $this->kitchenSkins()->values()->map(fn (KitchenSkin $k): array => [
+                'id' => $k->id,
+                'slot' => $k->slot,
+                'name' => $k->name,
+                'description' => $k->description,
+                'priceCoins' => $k->price_coins,
+                'priceGems' => $k->price_gems,
+                'requiredChapter' => $k->required_chapter,
+                'previewAsset' => $k->preview_asset,
+                'sceneAsset' => $k->scene_asset,
+                'tipBonusPct' => $k->tip_bonus_pct,
+                'patienceBonusPct' => $k->patience_bonus_pct,
+                'ovenSpeedBonusPct' => $k->oven_speed_bonus_pct,
+                'xpBonusPct' => $k->xp_bonus_pct,
+                'buffSummary' => $k->buff_summary,
+            ])->all(),
+            'sideItems' => $this->sideItems()->values()->map(fn (SideItem $s): array => [
+                'id' => $s->id,
+                'name' => $s->name,
+                'category' => $s->category,
+                'description' => $s->description,
+                'priceCoins' => $s->price_coins,
+                'pantryCost' => $s->pantry_cost,
+                'unlockDay' => $s->unlock_day,
+                'iconAsset' => $s->icon_asset,
+            ])->all(),
+            'exteriorSkins' => $this->exteriorSkins()->values()->map(fn (ExteriorSkin $e): array => [
+                'id' => $e->id,
+                'slot' => $e->slot,
+                'name' => $e->name,
+                'description' => $e->description,
+                'priceCoins' => $e->price_coins,
+                'priceGems' => $e->price_gems,
+                'requiredChapter' => $e->required_chapter,
+                'previewAsset' => $e->preview_asset,
+                'sceneAsset' => $e->scene_asset,
+                'tipBonusPct' => $e->tip_bonus_pct,
+                'patienceBonusPct' => $e->patience_bonus_pct,
+                'buffSummary' => $e->buff_summary,
+            ])->all(),
             'seasonalPacks' => $this->seasonalPacks()->values()->map(fn (SeasonalPack $p): array => [
                 'id' => $p->id,
                 'title' => $p->title,
@@ -440,6 +584,7 @@ class GameCatalogService
                 'description' => $p->description,
                 'decorIds' => $p->decor_ids_json,
                 'discountPct' => $p->discount_pct,
+                'fullPriceGems' => $this->fullPackGemPrice($p),
                 'setBonusMinPieces' => $p->set_bonus_min_pieces,
                 'setBonusLabel' => $p->set_bonus_label,
                 'setTipBonusPct' => $p->set_tip_bonus_pct,
@@ -518,9 +663,11 @@ class GameCatalogService
                     'headline' => $b->headline,
                     'newsBody' => $b->news_body,
                     'hasChoices' => collect($b->lines_json)->contains(fn (array $l): bool => ! empty($l['choices'])),
+                    'lines' => $b->lines_json,
+                    'featuredOrder' => $b->featured_order_json,
                     'hasFeaturedOrder' => $b->featured_order_json !== null,
                 ])->values()->all(),
             ])->all(),
-        ]);
+        ], self::isCompleteClientExport(...));
     }
 }

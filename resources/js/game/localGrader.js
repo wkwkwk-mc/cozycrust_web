@@ -1,5 +1,11 @@
+import { pantryUse } from './pantry';
+import walkIns from '../../../database/data/walkins.json';
 import { formatZoneLabel } from './assets.js';
-import { catalogCharacter, catalogIngredient, getCatalogs, weatherForDay } from './store.js';
+import { catalogCharacter, catalogIngredient, catalogSideItem, getCatalogs, weatherForDay } from './store.js';
+
+const MEAT_TOPPINGS = new Set([
+    'pepperoni', 'sausage', 'ham', 'bacon', 'chicken', 'anchovies', 'shrimp', 'prosciutto', 'salami',
+]);
 
 const DOUGH_RADIUS_NORM = 0.83;
 const GRID_SIZE = 20;
@@ -24,16 +30,24 @@ export function xpNeededForLevel(level) {
     return 150 + Math.max(0, Number(level || 1) - 1) * 85;
 }
 
-export function estimateCoverage(strokes, brushRadiusNorm) {
+export function estimateCoverage(strokes, brushRadiusNorm, zone = 'full', matchSauce = null) {
     if (!Array.isArray(strokes) || strokes.length === 0 || SAMPLE_POINTS.length === 0) {
         return 0;
     }
+    const filtered = matchSauce === null
+        ? strokes
+        : strokes.filter((pt) => (pt.sauce || null) === matchSauce);
+    if (filtered.length === 0) return 0;
+
     const rSq = brushRadiusNorm * brushRadiusNorm;
+    let zoneTotal = 0;
     let covered = 0;
     for (let i = 0; i < SAMPLE_POINTS.length; i++) {
         const [sx, sy] = SAMPLE_POINTS[i];
-        for (let j = 0; j < strokes.length; j++) {
-            const pt = strokes[j];
+        if (zone !== 'full' && !isPointInZone(sx, sy, zone)) continue;
+        zoneTotal++;
+        for (let j = 0; j < filtered.length; j++) {
+            const pt = filtered[j];
             const dx = sx - Number(pt.dx ?? pt[0] ?? 0);
             const dy = sy - Number(pt.dy ?? pt[1] ?? 0);
             if (dx * dx + dy * dy <= rSq) {
@@ -42,7 +56,7 @@ export function estimateCoverage(strokes, brushRadiusNorm) {
             }
         }
     }
-    return covered / SAMPLE_POINTS.length;
+    return zoneTotal > 0 ? covered / zoneTotal : 0;
 }
 
 export function isPointInZone(nx, ny, zone) {
@@ -78,6 +92,8 @@ export function gradeOrderLocally({
     currentPerfectStreak = 0,
     ovenSweetSpotBonus = 0,
     brushRadius = 0.23,
+    packedSideId = null,
+    isRushHour = false,
 }) {
     const specs = order?.pizzas || [];
     const builtList = builtPizzas || [];
@@ -131,18 +147,46 @@ export function gradeOrderLocally({
         }
 
         const specSauce = spec.sauce || 'tomato';
+        const specSauceLeft = spec.sauceLeft || null;
+        const specSauceRight = spec.sauceRight || null;
         const builtSauce = built.sauce || 'tomato';
-        const sauceCov = Array.isArray(built.sauceStrokes)
-            ? (builtSauce === 'none' ? 0 : estimateCoverage(built.sauceStrokes, brushRadius * 0.86))
+        const rawSauceStrokes = Array.isArray(built.sauceStrokes) ? built.sauceStrokes : [];
+        const taggedSauceStrokes = rawSauceStrokes.map((pt) => (pt.sauce ? pt : { ...pt, sauce: builtSauce }));
+        const rawCheeseStrokes = Array.isArray(built.cheeseStrokes) ? built.cheeseStrokes : [];
+
+        const sauceCov = rawSauceStrokes.length > 0
+            ? (builtSauce === 'none' && !specSauceLeft ? 0 : estimateCoverage(taggedSauceStrokes, brushRadius * 0.86))
             : Number(built.sauceCoverage || 0);
-        const cheeseCov = Array.isArray(built.cheeseStrokes)
-            ? estimateCoverage(built.cheeseStrokes, brushRadius * 0.74)
+        const cheeseCov = rawCheeseStrokes.length > 0
+            ? estimateCoverage(rawCheeseStrokes, brushRadius * 0.74)
             : Number(built.cheeseCoverage || 0);
 
         let saucePart = 1.0;
-        if (specSauce === 'none') {
+        if (specSauceLeft && specSauceRight && specSauceLeft !== specSauceRight) {
+            const leftScore = specSauceLeft === 'none'
+                ? (estimateCoverage(taggedSauceStrokes, brushRadius * 0.86, 'leftHalf') < 0.12 ? 1.0 : 0.2)
+                : Math.min(1.0, estimateCoverage(taggedSauceStrokes, brushRadius * 0.86, 'leftHalf', specSauceLeft) / 0.82);
+            const rightScore = specSauceRight === 'none'
+                ? (estimateCoverage(taggedSauceStrokes, brushRadius * 0.86, 'rightHalf') < 0.12 ? 1.0 : 0.2)
+                : Math.min(1.0, estimateCoverage(taggedSauceStrokes, brushRadius * 0.86, 'rightHalf', specSauceRight) / 0.82);
+            saucePart = (leftScore + rightScore) * 0.5;
+            if (saucePart < 0.90) {
+                notes.push(`${labelPrefix}Wanted ${sauceLabels[specSauceLeft] || specSauceLeft} on left and ${sauceLabels[specSauceRight] || specSauceRight} on right.`);
+            }
+        } else if (specSauce === 'none') {
             saucePart = (builtSauce === 'none' || sauceCov < 0.08) ? 1.0 : 0.15;
             if (saucePart < 0.5) notes.push(`${labelPrefix}Asked for no sauce.`);
+        } else if (rawSauceStrokes.length > 0) {
+            const matchCov = estimateCoverage(taggedSauceStrokes, brushRadius * 0.86, 'full', specSauce);
+            if (matchCov <= 0.04 && builtSauce !== specSauce) {
+                saucePart = 0.12;
+                notes.push(`${labelPrefix}Wrong sauce — needed ${sauceLabels[specSauce] || specSauce}.`);
+            } else {
+                saucePart = Math.min(1.0, Math.max(0, matchCov / 0.88));
+                if (saucePart < 0.90) {
+                    notes.push(`${labelPrefix}Spread ${sauceLabels[specSauce] || specSauce} evenly to the crust edge.`);
+                }
+            }
         } else if (builtSauce !== specSauce) {
             saucePart = 0.12;
             notes.push(`${labelPrefix}Wrong sauce — needed ${sauceLabels[specSauce] || specSauce}.`);
@@ -154,17 +198,44 @@ export function gradeOrderLocally({
         }
 
         const wantCheese = spec.wantCheese !== false;
+        const cheeseZone = spec.cheeseZone || (wantCheese ? 'full' : 'none');
         let cheesePart = 1.0;
-        if (!wantCheese) {
+        if (cheeseZone === 'none' || !wantCheese) {
             cheesePart = cheeseCov < 0.08 ? 1.0 : 0.15;
             if (cheesePart < 0.5) notes.push(`${labelPrefix}Asked for no cheese.`);
+        } else if (cheeseZone === 'leftHalf' || cheeseZone === 'rightHalf') {
+            const otherZone = cheeseZone === 'leftHalf' ? 'rightHalf' : 'leftHalf';
+            const targetCov = estimateCoverage(rawCheeseStrokes, brushRadius * 0.74, cheeseZone);
+            const leakCov = estimateCoverage(rawCheeseStrokes, brushRadius * 0.74, otherZone);
+            cheesePart = Math.min(1.0, Math.max(0, (targetCov / 0.82) - Math.max(0, leakCov - 0.16) * 0.75));
+            if (cheesePart < 0.90) {
+                notes.push(`${labelPrefix}Keep mozzarella strictly on the ${formatZoneLabel(cheeseZone)}.`);
+            }
         } else {
             cheesePart = Math.min(1.0, Math.max(0, cheeseCov / 0.88));
             if (cheesePart < 0.90) {
                 notes.push(`${labelPrefix}Spread a fuller, even coat of mozzarella.`);
             }
         }
-        const sauceCheeseScore = (saucePart + cheesePart) * 0.5;
+        let sauceCheeseScore = (saucePart + cheesePart) * 0.5;
+
+        const dietaryTag = order?.dietaryTag || null;
+        let finalDoughScore = doughScore;
+        if (dietaryTag) {
+            const hasMeat = (built.toppings || []).some((bt) => MEAT_TOPPINGS.has(bt.toppingId));
+            if ((dietaryTag === 'vegetarian' || dietaryTag === 'vegan') && hasMeat) {
+                sauceCheeseScore = Math.min(sauceCheeseScore, 0.45);
+                notes.push(`${labelPrefix}Dietary alert: guest requested no meat!`);
+            }
+            if ((dietaryTag === 'vegan' || dietaryTag === 'dairy_free') && cheeseCov >= 0.08) {
+                sauceCheeseScore = Math.min(sauceCheeseScore, 0.40);
+                notes.push(`${labelPrefix}Allergy alert: guest requested dairy-free (no cheese)!`);
+            }
+            if (dietaryTag === 'wheat_only' && builtDough !== 'wheat') {
+                finalDoughScore = 0.15;
+                notes.push(`${labelPrefix}Dietary alert: guest requested 100% Wheat dough!`);
+            }
+        }
 
         const specToppings = spec.toppings || [];
         const builtToppings = built.toppings || [];
@@ -262,7 +333,7 @@ export function gradeOrderLocally({
             notes.push(`${labelPrefix}Needed ${targetSlices} slices (got ${builtSlices}).`);
         }
 
-        sumDough += doughScore;
+        sumDough += finalDoughScore;
         sumSauceCheese += sauceCheeseScore;
         sumToppings += toppingScore;
         sumBake += bakeScore;
@@ -317,22 +388,44 @@ export function gradeOrderLocally({
         basePay += Math.min(65, Math.max(8, Number(sp.basePay ?? 18)));
     }
 
-    const coinsEarned = outcome === 'perfect'
+    basePay = Math.round(basePay * 0.62);
+    const rawCoinsEarned = outcome === 'perfect'
         ? basePay
         : outcome === 'acceptable'
-        ? Math.round(basePay * (0.68 + totalScore * 0.32))
-        : Math.round(basePay * 0.25);
+        ? Math.round(basePay * (0.56 + totalScore * 0.36))
+        : Math.round(basePay * 0.15);
+
+    let sideBonusCoins = 0;
+    let sideTipBonus = 0;
+    const requestedSideId = order?.sideItemId || null;
+    if (requestedSideId) {
+        const side = catalogSideItem(requestedSideId);
+        if (side) {
+            if (packedSideId === requestedSideId) {
+                sideBonusCoins = Number(side.priceCoins || 6);
+                sideTipBonus = Math.max(2, Math.round(sideBonusCoins * 0.45));
+            } else {
+                notes.push(`Forgot to pack the ${side.name} side on the Slice desk.`);
+            }
+        }
+    }
+
+    const isVipCritic = Boolean(order?.isVipCritic);
+    const vipMult = (isVipCritic && outcome !== 'failed') ? 2.0 : 1.0;
+    const coinsEarned = Math.round((rawCoinsEarned + sideBonusCoins) * vipMult);
 
     const streakMult = outcome === 'perfect'
-        ? (currentPerfectStreak >= 9 ? 0.30 : currentPerfectStreak >= 4 ? 0.20 : currentPerfectStreak >= 2 ? 0.10 : 0)
+        ? (currentPerfectStreak >= 9 ? 0.22 : currentPerfectStreak >= 4 ? 0.15 : currentPerfectStreak >= 2 ? 0.08 : 0)
         : 0;
 
     const rawTip = outcome === 'failed'
         ? 0
-        : Math.round(basePay * (0.09 + totalScore * 0.17) * service * Number(tipMultiplier || 1));
+        : Math.round((basePay * (0.06 + totalScore * 0.13) * service * Number(tipMultiplier || 1) + sideTipBonus) * vipMult);
+    const rushBonusCoins = (isRushHour && outcome !== 'failed' && patience >= 0.60) ? Math.max(2, Math.round(rawTip * 0.15)) : 0;
     const streakBonusCoins = rawTip > 0 ? Math.round(rawTip * streakMult) : 0;
 
-    const xpEarned = outcome === 'perfect' ? 38 * count : outcome === 'acceptable' ? 24 * count : 8 * count;
+    let xpEarned = outcome === 'perfect' ? 38 * count : outcome === 'acceptable' ? 24 * count : 8 * count;
+    if (isVipCritic && outcome !== 'failed') xpEarned = Math.round(xpEarned * 1.5);
 
     return {
         doughScore: avgDough,
@@ -347,18 +440,17 @@ export function gradeOrderLocally({
         outcome,
         reactionTier,
         coinsEarned,
-        tipEarned: rawTip + streakBonusCoins,
+        tipEarned: rawTip + streakBonusCoins + rushBonusCoins,
         streakBonusCoins,
+        rushBonusCoins,
+        sideBonusCoins,
+        isVipCritic,
         xpEarned,
         feedbackNotes: notes.slice(0, 3),
     };
 }
 
-/**
- * Apply the exact order completion progression to the client state immediately
- * so the HUD, XP, level-ups, and unlocks respond with 0ms latency even offline.
- */
-export function applyOrderLocally(state, { order, builtPizzas, patienceRemainingRatio, ingredientSpend, isDelivery }) {
+export function applyOrderLocally(state, { order, builtPizzas, patienceRemainingRatio, ingredientSpend, isDelivery, packedSideId = null, isRushHour = false, hearthStokeBonus = 0 }) {
     const perks = state.perks || {};
     const weather = weatherForDay(Number(state.currentDay || 1));
     const tipMult = Number(perks.tipMultiplier || 1) + Number(weather.tipMultiplierBonus || 0);
@@ -369,16 +461,22 @@ export function applyOrderLocally(state, { order, builtPizzas, patienceRemaining
         patienceRemainingRatio,
         tipMultiplier: tipMult,
         currentPerfectStreak: Number(state.currentPerfectStreak || 0),
-        ovenSweetSpotBonus: Number(perks.ovenSweetSpotBonus || 0),
+        ovenSweetSpotBonus: Number(perks.ovenSweetSpotBonus || 0) + Number(hearthStokeBonus || 0),
         brushRadius: Number(perks.ladleBrushRadius || 0.23),
+        packedSideId,
+        isRushHour,
     });
 
     const boostedCoins = Math.round(grade.coinsEarned * Number(perks.craftPayMultiplier || 1));
-    const discountedSpend = Math.round(Number(ingredientSpend || 0) * Number(perks.ingredientCostMultiplier || 1));
+    const discountedSpend = pantryUse(Number(ingredientSpend || 0), Number(perks.ingredientCostMultiplier || 1));
     const earned = boostedCoins + Number(grade.tipEarned || 0);
     const xpGain = Math.round(grade.xpEarned * Number(perks.xpMultiplier || 1));
     const pizzaCount = (order?.pizzas || []).length || 1;
     const deliveryGemBonus = (isDelivery && grade.outcome === 'perfect') ? 1 : 0;
+    const vipGemBonus = (Boolean(order?.isVipCritic) && grade.outcome !== 'failed') ? 2 : 0;
+    if (vipGemBonus > 0) {
+        state.viralBuzzDay = Number(state.currentDay || 1) + 1;
+    }
 
     const nextStreak = grade.outcome === 'perfect' ? (Number(state.currentPerfectStreak || 0) + 1) : 0;
     const bestStreak = Math.max(nextStreak, Number(state.bestPerfectStreak || 0));
@@ -388,7 +486,7 @@ export function applyOrderLocally(state, { order, builtPizzas, patienceRemaining
     const unlocks = [];
     const tutorials = [];
 
-    while (xp >= xpNeededForLevel(level)) {
+    while (level < 99 && xp >= xpNeededForLevel(level)) {
         xp -= xpNeededForLevel(level);
         level++;
         const lvCoins = 12 + Math.min(18, Math.max(1, level));
@@ -406,8 +504,19 @@ export function applyOrderLocally(state, { order, builtPizzas, patienceRemaining
 
     state.hasStarted = true;
     state.isEmpty = false;
-    state.coins = Math.min(9999999, Math.max(0, Number(state.coins || 0) + earned - discountedSpend));
-    state.gems = Math.min(999999, Number(state.gems || 0) + deliveryGemBonus);
+    state.pantryUnits = Math.max(0, (state.pantryUnits ?? 100) - discountedSpend);
+    state.coins = Math.min(9999999, Math.max(0, Number(state.coins || 0) + earned));
+    state.gems = Math.min(999999, Number(state.gems || 0) + deliveryGemBonus + vipGemBonus);
+    if (vipGemBonus > 0) {
+        unlocks.push({
+            category: 'VIP Critic Rave Review!',
+            title: 'Viral Buzz Tomorrow (+25% Tips)',
+            subtitle: 'Maple Street foodies loved the review! Expect +25% tips all next shift.',
+            assetPath: 'assets/images/ui/icon_star.webp',
+            bonusCoins: 0,
+            bonusGems: vipGemBonus,
+        });
+    }
     state.chefLevel = level;
     state.chefXp = xp;
     state.xpNeeded = xpNeededForLevel(level);
@@ -419,10 +528,14 @@ export function applyOrderLocally(state, { order, builtPizzas, patienceRemaining
     state.lifetimeCoinsEarned = Number(state.lifetimeCoinsEarned || 0) + earned;
 
     // Update character affinity & loyalty milestones
+    if (order.isStoryOrder || order.id.startsWith('story_')) {
+        state.attemptedStoryOrders = [...new Set([...(state.attemptedStoryOrders || []), order.id])];
+    }
     const charId = order.characterId;
+    state.serviceGuests = [...new Set([...(state.serviceGuests || []), charId])];
     const affMap = { ...(state.characterAffinity || { nonno_bruno: 10 }) };
     const affDelta = grade.outcome === 'perfect' ? 4 : (grade.outcome === 'acceptable' ? 2 : -1);
-    affMap[charId] = Math.min(100, Math.max(0, Number(affMap[charId] || 0) + affDelta));
+    if (!charId.startsWith('guest_') && charId !== 'dispatch') affMap[charId] = Math.min(100, Math.max(0, Number(affMap[charId] || 0) + affDelta));
     state.characterAffinity = affMap;
 
     const char = catalogCharacter(charId);
@@ -545,6 +658,8 @@ export function applyOrderLocally(state, { order, builtPizzas, patienceRemaining
         discountedSpend,
         xpGain,
         deliveryGemBonus,
+        vipGemBonus,
+        viralBuzzGranted: vipGemBonus > 0,
         unlocks,
         tutorials,
     };
@@ -554,20 +669,17 @@ export function applyOrderLocally(state, { order, builtPizzas, patienceRemaining
  * Offline fallback day generator so the player can seamlessly start and play new days
  * while disconnected, with all completed orders and days replaying once back online.
  */
-export function buildOfflineDayPayload(state, catalogs) {
+export function buildOfflineDayPayload(state, catalogs, options = {}) {
     const day = Number(state.currentDay || 1);
     const weather = weatherForDay(day);
     const unlockedRecSet = new Set(state.unlockedRecipes || ['classic_cheese', 'pepperoni_classic', 'margherita']);
     const recipes = (catalogs.recipes || []).filter((r) => unlockedRecSet.has(r.id));
     const safeRecipes = recipes.length ? recipes : (catalogs.recipes || []).slice(0, 3);
-    const chars = (catalogs.characters || []).filter((c) => day >= Number(c.unlockDay || 1));
-    const safeChars = chars.length ? chars : (catalogs.characters || []).slice(0, 4);
-
-    const guestCount = Math.min(7, 3 + Math.floor(day / 3) + Number(state.perks?.extraGuestsPerDay || 0));
+    const guestCount = walkIns.length;
     const orders = [];
 
     for (let i = 0; i < guestCount; i++) {
-        const char = safeChars[(day * 3 + i) % safeChars.length] || { id: 'nonno_bruno', name: 'Bruno' };
+        const char = walkIns[(day * 3 + i) % guestCount];
         const rec = safeRecipes[(day * 5 + i * 2) % safeRecipes.length] || {
             id: 'classic_cheese',
             name: 'Classic Cheese',
@@ -589,13 +701,13 @@ export function buildOfflineDayPayload(state, catalogs) {
             characterId: char.id,
             isStoryOrder: false,
             patienceSeconds: Math.round(95 * (1 + Number(weather.patienceBonus || 0))),
-            greetingLine: `Good to see you, {player}! Fresh pie today?`,
-            orderLine: `Can I get a ${rec.name}, golden and sliced into ${rec.defaultSlices || 6}?`,
-            clarifyLine: `One ${rec.name} on ${rec.dough === 'wheat' ? 'wheat' : 'classic'} dough, ${rec.defaultSlices || 6} slices!`,
+            greetingLine: char.greeting,
+            orderLine: `${char.request} ${rec.name}, golden and sliced into ${rec.defaultSlices || 6}?`,
+            clarifyLine: `${char.name}’s ticket: one ${rec.name} on ${rec.dough === 'wheat' ? 'wheat' : 'classic'} dough, ${rec.defaultSlices || 6} slices!`,
             hintReply: rec.description || 'Just follow the recipe book!',
-            perfectReaction: `Perfetto, {player}! Best ${rec.name} on Maple Street!`,
-            acceptableReaction: `Thanks, {player}! Pretty tasty ${rec.name}.`,
-            failedReaction: `Hmm, this isn't quite the ${rec.name} I asked for, {player}.`,
+            perfectReaction: char.perfect,
+            acceptableReaction: char.acceptable,
+            failedReaction: char.failed,
             pizzas: [{
                 recipeId: rec.id,
                 recipeName: rec.name,
@@ -610,38 +722,54 @@ export function buildOfflineDayPayload(state, catalogs) {
         });
     }
 
+    const storyDay = state.storyDay || day;
+    const chapter = catalogs.chapters?.find(ch => ch.startDay <= storyDay && ch.endDay >= storyDay);
+    const due = (chapter?.beats || []).filter(b => b.triggerDay <= storyDay);
+    const explicit = due.find(b => b.id === options.explicitRetryBeatId);
+    const seen = new Set(state.completedStoryBeats || []);
+    const attempted = new Set(state.attemptedStoryOrders || []);
+    const scene = options.skipCutscene ? null : (explicit || due.find(b => !seen.has(b.id)));
+    const ticket = options.forceRetryOrder ? explicit?.featuredOrder :
+        due.find(b => b.featuredOrder && !attempted.has(b.featuredOrder.id) && (seen.has(b.id) || b === scene))?.featuredOrder;
+    if (ticket) orders.unshift({ ...ticket, isStoryOrder: true });
+    if (options.forceRetryOrder && ticket) orders.splice(1);
+
     const claimedSet = new Set(state.claimedDailyQuests || []);
+    const serveTarget = day <= 2 ? 2 : day <= 8 ? 3 : 4;
+    const perfectTarget = day <= 3 ? 1 : day <= 12 ? 2 : 3;
+    const tipTarget = 12 + Math.min(40, day * 2);
+    const deliveryDay = day >= 3 && day % 2 === 1;
+    const quest = (suffix, kind, title, target, coins, gems) => {
+        const id = `dq_${day}_${suffix}`;
+        return { id, kind, title, target, rewardCoins: coins, rewardGems: gems,
+            claimed: claimedSet.has(id), progress: claimedSet.has(id) ? target : 0 };
+    };
     const dailyQuests = [
-        {
-            id: `dq_${day}_serve`,
-            kind: 'serveOrders',
-            title: `Serve ${Math.min(guestCount, 3)} customers today`,
-            progress: claimedSet.has(`dq_${day}_serve`) ? Math.min(guestCount, 3) : 0,
-            target: Math.min(guestCount, 3),
-            rewardCoins: 18 + Math.min(20, day),
-            rewardGems: 0,
-            claimed: claimedSet.has(`dq_${day}_serve`),
-        },
-        {
-            id: `dq_${day}_perfect`,
-            kind: 'perfectOrders',
-            title: 'Serve 2 perfect pizzas',
-            progress: claimedSet.has(`dq_${day}_perfect`) ? 2 : 0,
-            target: 2,
-            rewardCoins: 22 + Math.min(25, day),
-            rewardGems: 1,
-            claimed: claimedSet.has(`dq_${day}_perfect`),
-        },
+        quest('serve','serveOrders',`Serve ${serveTarget} orders today`,serveTarget,18+Math.min(24,day),1),
+        quest('perfect','perfectOrders',`Nail ${perfectTarget} perfect pies`,perfectTarget,24+Math.min(30,day),1),
+        deliveryDay ? quest('delivery','serveDelivery','Complete one delivery',1,26+Math.min(30,day),2) :
+            quest('tips','earnTips',`Earn ${tipTarget} coins in tips`,tipTarget,20+Math.min(26,day),1),
     ];
+    const delivery = day >= 2 && !options.forceRetryOrder && !options.forceRetryStoryBeat
+        && !(state.serviceGuests || []).includes('dispatch')
+        ? { ...orders[orders.length-1], id: `delivery_day_${day}`, characterId: 'dispatch', isStoryOrder: false }
+        : null;
 
     return {
         day,
         weatherEvent: weather,
+        clock: options.startAtOpening ? {
+            openingId: globalThis.crypto?.randomUUID?.() ?? `local-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+            elapsedMs: 0, ticketId: null,
+        } : null,
         patienceDrainMultiplier: Math.max(0.55, 1.0 - Number(state.perks?.calmPatienceBonus || 0) - Number(weather.patienceBonus || 0)),
-        storyBeat: null,
-        orders,
+        storyDay,
+        storyBeat: scene && !options.forceRetryOrder ? { ...scene, chapterNumber: chapter.chapterNumber } : null,
+        cutsceneOnlyRetry: Boolean(options.forceRetryStoryBeat && scene),
+        orderOnlyRetry: Boolean(options.forceRetryOrder && ticket),
+        orders: options.forceRetryOrder ? orders : orders.filter(o => !(state.serviceGuests || []).includes(o.characterId)),
         dailyQuests,
-        pendingDeliveryOrder: null,
+        pendingDeliveryOrder: delivery,
         offlineFallback: true,
     };
 }
