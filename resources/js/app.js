@@ -1,9 +1,12 @@
 import './game/ui/modal.js';
 import { bootstrapOfflineSync } from './game/api.js';
 import { AUDIO_PATHS, CozyAudio } from './game/audio.js';
+import { deactivateFullscreenEnforcement, initFullscreenControls } from './game/fullscreen.js';
+import { initKeyboardShortcuts } from './game/keyboard.js';
 import { initStore } from './game/store.js';
 import { CozyModal } from './game/ui/modal.js';
 import { CozyNotice } from './game/ui/toast.js';
+import { hideTutorialGuide } from './game/ui/tutorialGuide.js';
 
 import { initAuthGate, enterAuthGate } from './game/screens/authGate.js';
 import { initSplash, runSplashProgress } from './game/screens/splash.js';
@@ -29,6 +32,7 @@ let _currentScreen = null;
 let _subScreenOrigin = 'main-menu';
 
 function navigateTo(key, ctx = null) {
+    hideTutorialGuide();
     if (_currentScreen) {
         _onExitScreen(_currentScreen);
     }
@@ -89,6 +93,7 @@ function handleAuthenticated(bootstrapPayload) {
 }
 
 function handleLogout(noticeMessage = '') {
+    deactivateFullscreenEnforcement();
     stopPatience();
     CozyModal.close(false);
     CozyAudio.stopBgmNode();
@@ -157,6 +162,8 @@ function _installTabletZoomGuards() {
 
 document.addEventListener('DOMContentLoaded', () => {
     _installTabletZoomGuards();
+    initFullscreenControls();
+    initKeyboardShortcuts();
 
     const bootstrap = window.__COZY_BOOTSTRAP__ ?? null;
     if (!bootstrap) {

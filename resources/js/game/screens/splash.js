@@ -1,7 +1,7 @@
 import { AUDIO_PATHS, CozyAudio } from '../audio.js';
 import { Sprites } from '../assets.js';
+import { activateFullscreenEnforcement } from '../fullscreen.js';
 import { getCatalogs, getState } from '../store.js';
-import speechTimings from '../speechTimings.json';
 
 let _navigateTo = null;
 let _entered = false;
@@ -98,12 +98,14 @@ function _collectEssentialAssets() {
         '/assets/images/kitchen/kitchen_bg_prep.webp',
         '/assets/images/kitchen/kitchen_bg_toppings.webp',
         '/assets/images/kitchen/kitchen_bg_slice.webp',
+        '/assets/images/kitchen/bins/bin_dough_classic.webp',
+        '/assets/images/kitchen/bins/bin_dough_wheat.webp',
+        '/assets/images/kitchen/bins/bin_sauce_tomato.webp',
+        '/assets/images/kitchen/bins/bin_sauce_pesto.webp',
+        '/assets/images/kitchen/bins/bin_sauce_garlic.webp',
+        '/assets/images/kitchen/bins/bin_cheese.webp',
         '/assets/images/ingredients/dough_classic.webp',
         '/assets/images/ingredients/dough_wheat.webp',
-        '/assets/images/ingredients/bowl_tomato.webp',
-        '/assets/images/ingredients/bowl_pesto.webp',
-        '/assets/images/ingredients/bowl_garlic.webp',
-        '/assets/images/ingredients/bowl_cheese.webp',
         '/assets/images/ingredients/tool_cutter.webp',
     ]);
 
@@ -117,6 +119,20 @@ function _collectEssentialAssets() {
     const ovenSkin = equippedDecor.ovenSkin || 'oven_brick';
     for (let f = 0; f < 4; f++) {
         add(`assets/images/kitchen/kitchen_bg_oven_${ovenSkin}_f${f}.webp`);
+    }
+
+    const equippedKitchenIds = new Set(Object.values(state.equippedKitchenSkins || {}));
+    for (const skin of catalogs.kitchenSkins || []) {
+        if (!equippedKitchenIds.has(skin.id)) continue;
+        add(skin.sceneAsset);
+        add(skin.previewAsset);
+    }
+
+    const equippedExteriorIds = new Set(Object.values(state.equippedExteriorSkins || {}));
+    for (const ext of catalogs.exteriorSkins || []) {
+        if (!equippedExteriorIds.has(ext.id)) continue;
+        add(ext.sceneAsset);
+        add(ext.previewAsset);
     }
 
     for (const item of catalogs.decorItems || []) {
@@ -137,6 +153,7 @@ function _collectEssentialAssets() {
     for (const ing of catalogs.ingredients || []) {
         if (unlockedIng.has(ing.id)) {
             add(ing.assetPath);
+            add(`assets/images/kitchen/bins/bin_${ing.id}.webp`);
         }
     }
 
@@ -153,18 +170,7 @@ function _collectEssentialAssets() {
         }
     }
 
-    for (const c of catalogs.characters || []) {
-        ['neutral', 'happy', 'thinking', 'annoyed', 'surprised'].forEach((exp) => {
-            add(`assets/images/characters/${c.id}_${exp}.webp`);
-        });
-        for (let f = 0; f < 4; f++) {
-            add(`assets/images/characters/${c.id}_eat_f${f}.webp`);
-        }
-    }
-
-    for (const talkKey of Object.keys(speechTimings || {})) {
-        add(`assets/images/characters/speech/${talkKey}.webp`);
-    }
+    // The floor loads each arriving guest and preloads the four bite frames when they take a seat.
 
     return [...paths];
 }
@@ -172,7 +178,10 @@ function _collectEssentialAssets() {
 async function _onEnter() {
     if (_entered) return;
     _entered = true;
-    await CozyAudio.unlock();
+    await Promise.all([
+        activateFullscreenEnforcement(),
+        CozyAudio.unlock(),
+    ]);
     CozyAudio.playSfx(AUDIO_PATHS.sfxButtonTap);
     CozyAudio.playBgm(AUDIO_PATHS.bgmFloor);
     _navigateTo?.('main-menu');

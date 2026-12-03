@@ -18,7 +18,7 @@
       "bio": "Opened a flashy chain pizzeria across the street, though he keeps sneaking over for your fresh veggie pies.",
       "favoriteRecipe": "Veggie Garden",
       "voicePitch": "low",
-      "unlockDay": 4
+      "unlockDay": 7
     },
     {
       "id": "claire_critic",
@@ -28,7 +28,7 @@
       "bio": "Writes the most-read food column in the city and looks for small kitchens with honest ingredients.",
       "favoriteRecipe": "Sunny Pesto",
       "voicePitch": "mid",
-      "unlockDay": 7
+      "unlockDay": 13
     },
     {
       "id": "oscar_poet",
@@ -38,7 +38,7 @@
       "bio": "Sits on the park bench writing little poems about rain clouds, stray cats, and warm garlic bread.",
       "favoriteRecipe": "Mushroom Melt",
       "voicePitch": "mid",
-      "unlockDay": 1
+      "unlockDay": 15
     },
     {
       "id": "tina_office",
@@ -48,7 +48,7 @@
       "bio": "Works three blocks over and times her fifteen-minute lunch walk down to the second for fresh Margherita.",
       "favoriteRecipe": "Margherita",
       "voicePitch": "high",
-      "unlockDay": 1
+      "unlockDay": 5
     },
     {
       "id": "leo_kid",
@@ -58,7 +58,7 @@
       "bio": "Stops by after soccer practice with dusty sneakers and a pocket full of allowance coins.",
       "favoriteRecipe": "Pepperoni",
       "voicePitch": "high",
-      "unlockDay": 1
+      "unlockDay": 3
     },
     {
       "id": "rosa_farmer",
@@ -68,7 +68,7 @@
       "bio": "Grows sweet peppers, basil, onions, and spicy jalapenos at the edge of town and delivers crates every morning.",
       "favoriteRecipe": "Firehouse Pie",
       "voicePitch": "mid",
-      "unlockDay": 2
+      "unlockDay": 13
     },
     {
       "id": "mayor_greg",
@@ -78,7 +78,7 @@
       "bio": "Knows everyone's first name and brings town volunteers over whenever a festival wraps up.",
       "favoriteRecipe": "Meat Lovers",
       "voicePitch": "low",
-      "unlockDay": 3
+      "unlockDay": 19
     },
     {
       "id": "hana_student",
@@ -88,7 +88,7 @@
       "bio": "Paints tiny watercolors of neighborhood shops and orders late-day pies while finishing class projects.",
       "favoriteRecipe": "House Supreme",
       "voicePitch": "high",
-      "unlockDay": 2
+      "unlockDay": 37
     },
     {
       "id": "sam_delivery",
@@ -98,7 +98,7 @@
       "bio": "Rides all across town delivering parcels and knows every rumor on Maple Street before the paper prints it.",
       "favoriteRecipe": "Sweet & Savory",
       "voicePitch": "mid",
-      "unlockDay": 2
+      "unlockDay": 23
     },
     {
       "id": "nina_music",
@@ -108,7 +108,7 @@
       "bio": "Plays acoustic folk songs at the corner plaza and stops in for warm white-sauce slices after her sets.",
       "favoriteRecipe": "Classic Cheese",
       "voicePitch": "mid",
-      "unlockDay": 3
+      "unlockDay": 20
     },
     {
       "id": "chef_viktor",
@@ -118,7 +118,7 @@
       "bio": "Three-time holder of the Golden Peel who respects anyone who treats dough and oven heat seriously.",
       "favoriteRecipe": "Garlic Shrimp Special",
       "voicePitch": "low",
-      "unlockDay": 15
+      "unlockDay": 49
     }
   ],
   "orderTemplates": [

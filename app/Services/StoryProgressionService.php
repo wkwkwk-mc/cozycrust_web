@@ -11,8 +11,7 @@ class StoryProgressionService
     public function __construct(
         private readonly GameCatalogService $catalog,
         private readonly EffectiveShopPerksService $perksService,
-    ) {
-    }
+    ) {}
 
     public function displayPlayerName(SaveSlot $slot): string
     {
@@ -232,7 +231,7 @@ class StoryProgressionService
 
         return [
             'id' => "delivery_day_{$day}",
-            'characterId' => 'sam_delivery',
+            'characterId' => 'dispatch',
             'greetingLine' => 'Got a delivery for you. Here’s the ticket.',
             'orderLine' => "Express box: {$doughLabel}, {$sauceLabel}, cheese, {$topText}, {$bakeText}, cut in {$slices} slices!",
             'clarifyLine' => "SliceDash Ticket: {$doughLabel}, {$sauceLabel}, cheese, {$topText}, {$bakeText}, {$slices} slices.",
@@ -428,7 +427,7 @@ class StoryProgressionService
         $forceRetryOrder = (bool) ($options['forceRetryOrder'] ?? false);
         $skipCutscene = (bool) ($options['skipCutscene'] ?? false);
         $explicitBeatId = $options['explicitRetryBeatId'] ?? null;
-        $explicitBeat = $explicitBeatId ? StoryBeat::find($explicitBeatId) : null;
+        $explicitBeat = $explicitBeatId && $activeCh ? $activeCh->beats->first(fn (StoryBeat $b): bool => $b->id === $explicitBeatId && $b->trigger_day <= $storyDay) : null;
 
         if ($forceRetryBeat || ($inChapterRetry && ! $skipCutscene && $needChoice && ! $needOrder && ! $needCraft)) {
             $retryScene = $explicitBeat
@@ -473,9 +472,14 @@ class StoryProgressionService
         }
 
         $beat = $explicitBeat ?? $scheduledBeat;
-        $scheduledOrder = $scheduledBeat?->featured_order_json;
+        // Finish yesterday's unserved story ticket before issuing another one.
+        $pendingBeat = $activeCh?->beats->first(fn (StoryBeat $b): bool => $b->trigger_day <= $storyDay && $b->featured_order_json !== null
+            && ! isset($attemptedOrders[$b->featured_order_json['id']])
+            && ($b->id === $scheduledBeat?->id || isset($completedBeats[$b->id]))
+        );
+        $scheduledOrder = $pendingBeat?->featured_order_json;
         $orderSourceBeat = ($scheduledOrder !== null && ! isset($attemptedOrders[$scheduledOrder['id'] ?? '']))
-            ? $scheduledBeat
+            ? $pendingBeat
             : null;
         $showCutscene = ! $skipCutscene && $hasUnplayedScheduled;
 
@@ -510,6 +514,7 @@ class StoryProgressionService
             extraDailyGuests: (int) $perks['extraDailyGuests'],
             storyBeat: $orderSourceBeat,
             unlockedSignatures: $unlockedSigs,
+            serviceDay: (int) $slot->current_day,
         );
 
         $delivery = $slot->current_day >= 2
@@ -558,10 +563,10 @@ class StoryProgressionService
         int $extraDailyGuests,
         ?StoryBeat $storyBeat = null,
         array $unlockedSignatures = [],
+        ?int $serviceDay = null,
     ): array {
-        $nextRand = $this->createSeeder(($day * 7919 + 31) & 0x7FFFFFFF);
-        $baseCount = $day === 1 ? 3 : ($day <= 4 ? 4 : ($day <= 12 ? 5 : ($day <= 25 ? 6 : 7)));
-        $totalOrders = min(10, $baseCount + $extraDailyGuests);
+        $serviceDay ??= $day;
+        $nextRand = $this->createSeeder(($serviceDay * 7919 + 31) & 0x7FFFFFFF);
 
         $result = [];
         $lastCharId = null;
@@ -577,11 +582,11 @@ class StoryProgressionService
 
         $unlockedSet = array_flip($unlockedIngredients);
 
-        if ($unlockedSignatures !== [] && count($result) < $totalOrders) {
+        if ($unlockedSignatures !== []) {
             $eligibleSigs = [];
             foreach ($unlockedSignatures as $sigId) {
                 $char = $this->catalog->characterBySignatureId($sigId);
-                if ($char === null || $char->id === $lastCharId || ! is_array($char->signature_spec_json)) {
+                if ($char === null || $char->unlock_day > $day || $char->id === $lastCharId || ! is_array($char->signature_spec_json)) {
                     continue;
                 }
                 $toppingsOk = true;
@@ -605,7 +610,7 @@ class StoryProgressionService
                     'clarifyLine' => $pick->signature_clarify_line,
                     'hintReply' => "My usual: {$pick->signature_name}",
                     'perfectReaction' => $pick->signature_perfect_line,
-                    'acceptableReaction' => "Almost my secret recipe—still warm and tasty!",
+                    'acceptableReaction' => 'Almost my secret recipe—still warm and tasty!',
                     'failedReaction' => "Oops—that missed my usual order! We'll nail it next visit.",
                     'pizzas' => [$pick->signature_spec_json],
                     'isStoryOrder' => false,
@@ -617,7 +622,7 @@ class StoryProgressionService
 
         $eligibleTemplates = [];
         foreach ($this->catalog->orderTemplates() as $tpl) {
-            if ($tpl->min_day > $day) {
+            if ($tpl->min_day > $day || ($this->catalog->characterById($tpl->character_id)?->unlock_day ?? PHP_INT_MAX) > $day) {
                 continue;
             }
             $allUnlocked = true;
@@ -634,46 +639,80 @@ class StoryProgressionService
             }
         }
 
-        $seq = 1;
-        while (count($result) < $totalOrders) {
-            $nonConsecutive = array_values(array_filter(
-                $eligibleTemplates,
-                static fn ($t): bool => $t->character_id !== $lastCharId
-            ));
-            $useProcedural = $day >= 4 && (($nextRand() % 100) < 55 || $nonConsecutive === []);
-
-            if (! $useProcedural && $nonConsecutive !== []) {
-                $tpl = $nonConsecutive[$nextRand() % count($nonConsecutive)];
-                $balancedPizzas = array_map(static function (array $p): array {
-                    $p['basePay'] = max(12, (int) round(($p['basePay'] ?? 20) * 0.72));
-
-                    return $p;
-                }, $tpl->pizzas_json ?? []);
-
-                $result[] = [
-                    'id' => "day_{$day}_ord_{$seq}",
-                    'characterId' => $tpl->character_id,
-                    'greetingLine' => $tpl->greeting,
-                    'orderLine' => $tpl->order_line,
-                    'clarifyLine' => $tpl->clarify_line,
-                    'hintReply' => $tpl->hint_reply,
-                    'perfectReaction' => $tpl->perfect_reaction,
-                    'acceptableReaction' => $tpl->acceptable_reaction,
-                    'failedReaction' => $tpl->failed_reaction,
-                    'pizzas' => $balancedPizzas,
-                    'isStoryOrder' => false,
-                    'patienceSeconds' => 108 - min(22, intdiv($day, 2)) + 46 * max(0, count($balancedPizzas) - 1),
-                ];
-                $lastCharId = $tpl->character_id;
-            } else {
-                $proc = $this->buildProceduralOrder($day, $seq, $unlockedIngredients, $nextRand, $lastCharId);
-                $result[] = $proc;
-                $lastCharId = $proc['characterId'];
+        $used = array_column($result, 'characterId');
+        $visitors = $this->seededShuffle(json_decode(file_get_contents(database_path('data/walkins.json')), true, flags: JSON_THROW_ON_ERROR), $nextRand);
+        $queue = [];
+        foreach ($visitors as $seq => $guest) {
+            $queue[] = $this->buildProceduralOrder($day, $seq + 1, $unlockedIngredients, $nextRand, $guest);
+        }
+        // A regular can visit after their introduction, once per service.
+        $regularPlaces = 3 + $extraDailyGuests;
+        foreach ($this->seededShuffle($eligibleTemplates, $nextRand) as $tpl) {
+            if ($regularPlaces === 0) {
+                break;
             }
-            $seq++;
+            if (in_array($tpl->character_id, $used, true)) {
+                continue;
+            }
+            $regularPlaces--;
+            $used[] = $tpl->character_id;
+            $queue[] = [
+                'id' => "day_{$serviceDay}_{$tpl->id}",
+                'characterId' => $tpl->character_id,
+                'greetingLine' => $tpl->greeting,
+                'orderLine' => $tpl->order_line,
+                'clarifyLine' => $tpl->clarify_line,
+                'hintReply' => $tpl->hint_reply,
+                'perfectReaction' => $tpl->perfect_reaction,
+                'acceptableReaction' => $tpl->acceptable_reaction,
+                'failedReaction' => $tpl->failed_reaction,
+                'pizzas' => $tpl->pizzas_json,
+                'isStoryOrder' => false,
+                'patienceSeconds' => 100 + 45 * (count($tpl->pizzas_json) - 1),
+            ];
+        }
+        $result = array_merge($result, $this->seededShuffle($queue, $nextRand));
+
+        if ($day >= 2 && count($result) >= 3) {
+            foreach ($result as $idx => $ord) {
+                if (! ($ord['isStoryOrder'] ?? false)) {
+                    $result[$idx]['isVipCritic'] = true;
+                    $result[$idx]['vipTitle'] = 'Maple St. Food Critic';
+                    $result[$idx]['greetingLine'] = 'I am reviewing Maple Street pizzerias today — show me your finest craft!';
+                    break;
+                }
+            }
         }
 
         return $result;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function buildDailyChallengeOrders(string $dateKey): array
+    {
+        $seed = abs(crc32("cozycrust_daily_{$dateKey}")) & 0x7FFFFFFF;
+        $nextRand = $this->createSeeder($seed);
+        $visitors = $this->seededShuffle(
+            json_decode(file_get_contents(database_path('data/walkins.json')), true, flags: JSON_THROW_ON_ERROR),
+            $nextRand
+        );
+        $pool = ['pepperoni', 'mushroom', 'basil', 'olives', 'tomato_slices', 'bell_pepper', 'onion'];
+        $orders = [];
+        for ($i = 0; $i < 4; $i++) {
+            $guest = $visitors[$i % count($visitors)];
+            $order = $this->buildProceduralOrder(6 + $i * 2, $i + 1, $pool, $nextRand, $guest);
+            $order['id'] = "challenge_{$dateKey}_{$i}";
+            $order['isDailyChallenge'] = true;
+            if ($i === 3) {
+                $order['isVipCritic'] = true;
+                $order['vipTitle'] = 'Daily Rush Finale Critic';
+            }
+            $orders[] = $order;
+        }
+
+        return $orders;
     }
 
     /**
@@ -685,33 +724,51 @@ class StoryProgressionService
         int $seq,
         array $unlockedIngredients,
         callable $nextRand,
-        ?string $excludeCharacterId,
+        array $guest,
     ): array {
-        $allChars = $this->catalog->characters()->values()->all();
-        $unlockedChars = array_values(array_filter($allChars, static fn ($c): bool => $c->unlock_day <= $day));
-        $filtered = array_values(array_filter($unlockedChars, static fn ($c): bool => $c->id !== $excludeCharacterId));
-        $poolChars = $filtered !== []
-            ? $filtered
-            : array_values(array_filter($allChars, static fn ($c): bool => $c->id !== $excludeCharacterId));
-
-        $customer = $poolChars !== []
-            ? $poolChars[$nextRand() % count($poolChars)]
-            : $this->catalog->characterById('oscar_poet');
-
         $multiPizza = $day >= 12 && (($nextRand() % 100) < ($day >= 30 ? 36 : 22));
         $pizzaCount = $multiPizza ? 2 : 1;
         $specs = [];
         $descriptions = [];
         $hints = [];
 
+        $meatIds = ['pepperoni', 'sausage', 'ham', 'bacon', 'chicken', 'anchovies', 'shrimp', 'prosciutto', 'salami'];
+        $dietaryTag = null;
+        if ($day >= 3) {
+            $dietRoll = $nextRand() % 100;
+            if ($dietRoll < 12) {
+                $dietaryTag = 'vegetarian';
+            } elseif ($dietRoll < 20) {
+                $dietaryTag = 'vegan';
+            } elseif ($dietRoll < 26 && $day >= 4) {
+                $dietaryTag = 'wheat_only';
+            }
+        }
+
         $pool = $unlockedIngredients;
+        if ($dietaryTag === 'vegetarian' || $dietaryTag === 'vegan') {
+            $vegPool = array_values(array_diff($pool, $meatIds));
+            if ($vegPool !== []) {
+                $pool = $vegPool;
+            } else {
+                $dietaryTag = null;
+            }
+        }
         sort($pool);
 
         for ($i = 0; $i < $pizzaCount; $i++) {
-            $dough = ($day >= 4 && ($nextRand() % 100) < 32) ? 'wheat' : 'classic';
+            $dough = $dietaryTag === 'wheat_only'
+                ? 'wheat'
+                : (($day >= 4 && ($nextRand() % 100) < 32) ? 'wheat' : 'classic');
             $sauceRoll = $nextRand() % 100;
             $sauce = $day < 4 ? 'tomato' : ($sauceRoll < 60 ? 'tomato' : ($sauceRoll < 80 ? 'pesto' : 'whiteGarlic'));
-            $wantCheese = ($nextRand() % 100) < 92;
+            $splitSauce = $day >= 4 && ($nextRand() % 100) < 18;
+            $sauceLeft = $splitSauce ? 'tomato' : null;
+            $sauceRight = $splitSauce ? (($nextRand() % 2 === 0) ? 'pesto' : 'whiteGarlic') : null;
+            $wantCheese = $dietaryTag === 'vegan' ? false : (($nextRand() % 100) < 92);
+            $cheeseZone = ! $wantCheese
+                ? 'none'
+                : (($day >= 5 && ! $splitSauce && ($nextRand() % 100) < 12) ? (($nextRand() % 2 === 0) ? 'leftHalf' : 'rightHalf') : 'full');
             $wellDone = $day >= 5 && ($nextRand() % 100) < 28;
             $slices = [4, 6, 8][$nextRand() % 3];
             $isHalfSplit = $day >= 5 && count($pool) >= 2 && ($nextRand() % 100) < 30;
@@ -742,60 +799,85 @@ class StoryProgressionService
                 }
             }
 
-            $basePay = 12 + count($rules) * 3 + ($dough === 'wheat' ? 2 : 0) + min(8, intdiv($day, 6));
+            $basePay = 12 + count($rules) * 3 + ($dough === 'wheat' ? 2 : 0) + ($splitSauce ? 3 : 0) + min(8, intdiv($day, 6));
             $bakeText = $wellDone ? 'well done' : 'golden';
-            $cheeseText = $wantCheese ? 'cheese' : 'no cheese';
+            $cheeseText = match ($cheeseZone) {
+                'none' => 'no cheese',
+                'leftHalf' => 'cheese on the left half only',
+                'rightHalf' => 'cheese on the right half only',
+                default => 'cheese',
+            };
             $doughLabel = $dough === 'wheat' ? 'Wheat Dough' : 'Classic Dough';
-            $sauceLabel = match ($sauce) {
+            $labelOfSauce = static fn (string $s): string => match ($s) {
                 'pesto' => 'Basil Pesto',
                 'whiteGarlic' => 'Garlic Cream',
+                'none' => 'No Sauce',
                 default => 'Tomato Sauce',
             };
+            $sauceLabel = $splitSauce
+                ? "{$labelOfSauce($sauceLeft)} on the left half and {$labelOfSauce($sauceRight)} on the right half"
+                : $labelOfSauce($sauce);
 
-            $specs[] = [
+            $specRow = [
                 'dough' => $dough,
-                'sauce' => $sauce,
+                'sauce' => $splitSauce ? $sauceLeft : $sauce,
                 'wantCheese' => $wantCheese,
+                'cheeseZone' => $cheeseZone,
                 'toppings' => $rules,
                 'bakePreference' => $wellDone ? 'wellDone' : 'regular',
                 'targetSlices' => $slices,
-                'recipeName' => $isHalfSplit ? 'Half & Half Custom' : 'Custom House Pie',
+                'recipeName' => $splitSauce ? 'Half-Sauce Artisan Pie' : ($isHalfSplit ? 'Half & Half Custom' : 'Custom House Pie'),
                 'basePay' => $basePay,
             ];
+            if ($splitSauce) {
+                $specRow['sauceLeft'] = $sauceLeft;
+                $specRow['sauceRight'] = $sauceRight;
+            }
+            $specs[] = $specRow;
 
             $prefix = $pizzaCount > 1 ? 'Pie '.($i + 1).': ' : '';
             $descriptions[] = "{$prefix}{$doughLabel}, {$sauceLabel}, {$cheeseText}, {$topSummary}, baked {$bakeText}, cut in {$slices} slices";
             $hints[] = "{$prefix}{$doughLabel} + {$sauceLabel} + {$cheeseText} + {$topSummary} ({$bakeText}, {$slices} slices)";
         }
 
-        $greetings = [
-            'Smells awesome in here today!',
-            'Glad I caught you before the rush!',
-            'My stomach has been waiting all morning for this.',
-            'Hey chef! Ready to bake something tasty?',
-            'Nothing beats a hot slice from Maple Street!',
-        ];
-        $greeting = $greetings[($day + $seq) % count($greetings)];
-        $fullDesc = implode('. ', $descriptions);
-        $custId = $customer?->id ?? 'oscar_poet';
-        $orderLine = ($custId === 'oscar_poet' && $pizzaCount === 1)
-            ? "I’ve been looking forward to {$fullDesc}."
-            : "Can I get {$fullDesc}?";
+        $sideItemId = null;
+        $sideNote = '';
+        if ($day >= 2 && ($nextRand() % 100) < 38) {
+            $eligibleSides = $this->catalog->sideItems()
+                ->filter(static fn ($s): bool => $s->unlock_day <= $day)
+                ->values()
+                ->all();
+            if ($eligibleSides !== []) {
+                $pickedSide = $eligibleSides[$nextRand() % count($eligibleSides)];
+                $sideItemId = $pickedSide->id;
+                $sideNote = " Plus a side of {$pickedSide->name}!";
+            }
+        }
 
-        return [
-            'id' => "day_{$day}_proc_{$seq}",
-            'characterId' => $custId,
-            'greetingLine' => $greeting,
-            'orderLine' => $orderLine,
-            'clarifyLine' => "Sure thing! {$fullDesc}.",
-            'hintReply' => implode(' | ', $hints),
-            'perfectReaction' => 'Spot on! Hot, crispy, and packed with flavor. Best shop in town!',
-            'acceptableReaction' => 'Nice and warm — hits the spot! Thanks a bunch!',
-            'failedReaction' => 'Hmm, this came out pretty different from what I asked for...',
+        $description = implode('. ', $descriptions);
+
+        $orderOut = [
+            'id' => "day_{$day}_walkin_{$seq}",
+            'characterId' => $guest['id'],
+            'greetingLine' => $guest['greeting'],
+            'orderLine' => $guest['request'].' '.$description.'.'.$sideNote,
+            'clarifyLine' => $guest['name']."'s ticket: ".$description.'.'.$sideNote,
+            'hintReply' => implode(' | ', $hints).($sideNote !== '' ? ' | '.$sideNote : ''),
+            'perfectReaction' => $guest['perfect'],
+            'acceptableReaction' => $guest['acceptable'],
+            'failedReaction' => $guest['failed'],
             'pizzas' => $specs,
             'isStoryOrder' => false,
             'patienceSeconds' => max(76, ($pizzaCount === 2 ? 142 : 102) - min(18, intdiv($day, 3))),
         ];
+        if ($dietaryTag !== null) {
+            $orderOut['dietaryTag'] = $dietaryTag;
+        }
+        if ($sideItemId !== null) {
+            $orderOut['sideItemId'] = $sideItemId;
+        }
+
+        return $orderOut;
     }
 
     /**

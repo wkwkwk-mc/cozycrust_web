@@ -157,12 +157,14 @@ class GameBootstrapController extends Controller
         $validated = $request->validate([
             'bgmVolume' => ['required', 'numeric', 'min:0', 'max:1'],
             'sfxVolume' => ['required', 'numeric', 'min:0', 'max:1'],
+            'ambientVolume' => ['sometimes', 'numeric', 'min:0', 'max:1'],
             'bgmMuted' => ['required', 'boolean'],
             'sfxMuted' => ['required', 'boolean'],
             'textSpeed' => ['required', 'numeric', 'min:0.5', 'max:2.5'],
             'hapticsEnabled' => ['required', 'boolean'],
             'screenShakeEnabled' => ['required', 'boolean'],
         ]);
+        $validated['ambientVolume'] = (float) ($validated['ambientVolume'] ?? 0.45);
 
         $profile = $this->resolveProfile($request, $saveSlotService);
         $profile->update(['settings_json' => $validated]);

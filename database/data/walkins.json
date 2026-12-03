@@ -1,0 +1,82 @@
+[
+  {
+    "id": "guest_fern",
+    "name": "Fern",
+    "role": "Cycle courier",
+    "greeting": "The hill smells of basil halfway up. I coasted the last bit.",
+    "request": "My lunch break fits exactly one",
+    "perfect": "I'll take the long way back for this crust.",
+    "acceptable": "Still warm in my saddlebag.",
+    "failed": "Think my ticket took a wrong turn."
+  },
+  {
+    "id": "guest_mei",
+    "name": "Mei",
+    "role": "Bookbinder",
+    "greeting": "I finally got the glue off my fingers. Lunch?",
+    "request": "Save me a seat for",
+    "perfect": "That edge crackles like a new endpaper.",
+    "acceptable": "A good companion for the next chapter.",
+    "failed": "I think our pages got shuffled."
+  },
+  {
+    "id": "guest_luz",
+    "name": "Luz",
+    "role": "Florist",
+    "greeting": "I left the last bunch of daisies in a jar next door.",
+    "request": "What would go with a day among the flowers? I fancy",
+    "perfect": "Even the basil looks freshly picked.",
+    "acceptable": "Just right for a little greenhouse break.",
+    "failed": "Somebody else's bouquet, I think."
+  },
+  {
+    "id": "guest_nico",
+    "name": "Nico",
+    "role": "Bicycle mechanic",
+    "greeting": "Six punctures before lunch. At least yours is a good kind of wheel.",
+    "request": "My order for the workbench is",
+    "perfect": "Every slice lines up. Beautiful work.",
+    "acceptable": "That'll keep the workshop going.",
+    "failed": "Something in this order needs adjusting."
+  },
+  {
+    "id": "guest_amos",
+    "name": "Amos",
+    "role": "Tram conductor",
+    "greeting": "The tram's parked and my bell gets a rest.",
+    "request": "Before my next departure, I'd like",
+    "perfect": "Bang on time and baked through.",
+    "acceptable": "Enough to see me to the depot.",
+    "failed": "My ticket says something different."
+  },
+  {
+    "id": "guest_nell",
+    "name": "Nell",
+    "role": "Retired seamstress",
+    "greeting": "I came for the corner seat. Better light for undoing stitches.",
+    "request": "While I untangle this sleeve, could I have",
+    "perfect": "Even slices, like a well-cut pattern.",
+    "acceptable": "Lovely. I'll finish the hem here.",
+    "failed": "I must have given you the wrong pattern."
+  },
+  {
+    "id": "guest_ravi",
+    "name": "Ravi",
+    "role": "Radio technician",
+    "greeting": "We got the little station back on air. Can you hear it from here?",
+    "request": "My break between broadcasts calls for",
+    "perfect": "Listen to that crust. I'd put it on air.",
+    "acceptable": "That's lunch sorted for the afternoon show.",
+    "failed": "I think our signals crossed."
+  },
+  {
+    "id": "guest_ada",
+    "name": "Ada",
+    "role": "Potter",
+    "greeting": "My first set of plates survived the kiln today.",
+    "request": "For the very first plate I'd like",
+    "perfect": "That color on the rim! I wish my glaze did that.",
+    "acceptable": "Looks lovely on the new plate.",
+    "failed": "I had a different shape in mind."
+  }
+]

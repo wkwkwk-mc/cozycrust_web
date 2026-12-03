@@ -13,6 +13,7 @@ use App\Services\StoryProgressionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class GamePlayController extends Controller
 {
@@ -27,16 +28,40 @@ class GamePlayController extends Controller
             'forceRetryStoryBeat' => ['sometimes', 'boolean'],
             'forceRetryOrder' => ['sometimes', 'boolean'],
             'skipCutscene' => ['sometimes', 'boolean'],
+            'startAtOpening' => ['sometimes', 'boolean'],
             'explicitRetryBeatId' => ['nullable', 'string', 'max:80'],
         ]);
 
         $profile = $this->resolveProfile($request, $saveSlotService);
-        $slot = $saveSlotService->normalizeStoryProgression($saveSlotService->activeSlot($profile));
-        $dayPayload = $storyService->buildDayPayload($slot, $validated);
+        $activeSlot = $saveSlotService->activeSlot($profile);
+        [$slot, $dayPayload] = DB::transaction(function () use ($activeSlot, $saveSlotService, $storyService, $validated): array {
+            $slot = SaveSlot::whereKey($activeSlot->id)->lockForUpdate()->firstOrFail();
+            $slot = $saveSlotService->normalizeStoryProgression($slot);
+            $day = $storyService->buildDayPayload($slot, $validated);
+            if (($validated['startAtOpening'] ?? false) && ! $day['orderOnlyRetry'] && ! $day['cutsceneOnlyRetry']) {
+                $state = $slot->state_json ?? SaveSlot::defaultStateJson();
+                $state['shiftClock'] = ['openingId' => (string) Str::uuid(), 'elapsedMs' => 0, 'ticketId' => null];
+                $slot->update(['state_json' => $state]);
+            }
+
+            return [$slot, $day];
+        });
+
+        if (! $dayPayload['orderOnlyRetry'] && ! $dayPayload['cutsceneOnlyRetry']) {
+            $dayPayload['clock'] = $slot->state_json['shiftClock'] ?? null;
+            $served = $slot->state_json['serviceGuests'] ?? [];
+            $dayPayload['orders'] = array_values(array_filter($dayPayload['orders'],
+                fn (array $o): bool => ! in_array($o['characterId'], $served, true)));
+            if (in_array('dispatch', $served, true)) {
+                $dayPayload['pendingDeliveryOrder'] = null;
+            }
+        }
 
         $claimedSet = array_flip($slot->state_json['claimedDailyQuests'] ?? []);
         if (! empty($dayPayload['dailyQuests'])) {
-            $dayPayload['dailyQuests'] = array_map(static function (array $q) use ($claimedSet): array {
+            $totals = $slot->state_json['serviceStats'] ?? [];
+            $dayPayload['dailyQuests'] = array_map(static function (array $q) use ($claimedSet, $totals): array {
+                $q['progress'] = min($q['target'], $totals[$q['kind']] ?? 0);
                 if (isset($claimedSet[$q['id']])) {
                     $q['claimed'] = true;
                     $q['progress'] = $q['target'];
@@ -50,6 +75,39 @@ class GamePlayController extends Controller
             'dayData' => $dayPayload,
             'state' => $saveSlotService->slotToClientState($slot),
         ], $profile);
+    }
+
+    public function checkpointClock(Request $request, SaveSlotService $saves): JsonResponse
+    {
+        $input = $request->validate([
+            'day' => ['required', 'integer', 'min:1'],
+            'slotNumber' => ['required', 'integer', 'between:1,3'],
+            'generation' => ['required', 'string', 'max:64'],
+            'elapsedMs' => ['required', 'integer', 'between:0,360000'],
+            'openingId' => ['nullable', 'string', 'max:64'],
+            'ticketId' => ['nullable', 'string', 'max:80'],
+        ]);
+        $profile = $this->resolveProfile($request, $saves);
+        DB::transaction(function () use ($profile, $input): void {
+            $slot = SaveSlot::where('player_profile_id', $profile->id)
+                ->where('slot_number', $input['slotNumber'])->lockForUpdate()->firstOrFail();
+            $state = $slot->state_json ?? [];
+            if ($slot->current_day !== (int) $input['day']
+                || (string) ($state['saveGeneration'] ?? $slot->id) !== $input['generation']
+                || ($state['shiftClock']['openingId'] ?? null) !== ($input['openingId'] ?? null)
+                || ($state['shiftClock']['elapsedMs'] ?? 0) > $input['elapsedMs']) {
+                return;
+            }
+            $state['shiftClock'] = [
+                'openingId' => $input['openingId'] ?? null,
+                'elapsedMs' => $input['elapsedMs'],
+                'ticketId' => $input['ticketId'] ?? null,
+            ];
+            $slot->state_json = $state;
+            $slot->save();
+        });
+
+        return response()->json(['success' => true]);
     }
 
     public function recordStoryChoice(
@@ -271,16 +329,24 @@ class GamePlayController extends Controller
         StoryProgressionService $storyService,
     ): JsonResponse {
         $validated = $request->validate([
+            'serviceDay' => ['sometimes', 'integer', 'min:1'],
             'submissionId' => ['nullable', 'string', 'max:64'],
             'order' => ['required', 'array'],
             'order.id' => ['required', 'string', 'max:80'],
             'order.characterId' => ['required', 'string', 'max:64'],
+            'order.isStoryOrder' => ['sometimes', 'boolean'],
+            'order.isVipCritic' => ['sometimes', 'boolean'],
+            'order.dietaryTag' => ['nullable', 'string', 'max:32'],
+            'order.sideItemId' => ['nullable', 'string', 'max:64'],
             'order.pizzas' => ['required', 'array', 'min:1', 'max:4'],
             'builtPizzas' => ['required', 'array', 'max:4'],
             'patienceRemainingRatio' => ['required', 'numeric', 'min:0', 'max:1'],
             'ingredientSpend' => ['required', 'integer', 'min:0', 'max:500'],
             'isDelivery' => ['sometimes', 'boolean'],
             'weatherTipBonus' => ['sometimes', 'numeric', 'min:0', 'max:1'],
+            'packedSideId' => ['nullable', 'string', 'max:64'],
+            'isRushHour' => ['sometimes', 'boolean'],
+            'hearthStokeBonus' => ['sometimes', 'numeric', 'min:0', 'max:0.06'],
         ]);
 
         $profile = $this->resolveProfile($request, $saveSlotService);
@@ -316,14 +382,22 @@ class GamePlayController extends Controller
             $weatherTipBonus = (float) ($weather['tipMultiplierBonus'] ?? 0.0);
             $tipMult = (float) $perks['tipMultiplier'] + $weatherTipBonus;
 
+            $packedSideId = isset($validated['packedSideId']) && is_string($validated['packedSideId'])
+                ? trim($validated['packedSideId'])
+                : null;
+            $isRushHour = (bool) ($validated['isRushHour'] ?? false);
+            $hearthStokeBonus = (float) ($validated['hearthStokeBonus'] ?? 0.0);
+
             $grade = $grader->gradeOrder(
                 order: $order,
                 builtPizzas: $validated['builtPizzas'],
                 patienceRemainingRatio: (float) $validated['patienceRemainingRatio'],
                 tipMultiplier: $tipMult,
                 currentPerfectStreak: (int) $slot->current_perfect_streak,
-                ovenSweetSpotBonus: (float) $perks['ovenSweetSpotBonus'],
+                ovenSweetSpotBonus: (float) $perks['ovenSweetSpotBonus'] + $hearthStokeBonus,
                 brushRadius: (float) $perks['ladleBrushRadius'],
+                packedSideId: $packedSideId,
+                isRushHour: $isRushHour,
             );
 
             $state = $slot->state_json ?? SaveSlot::defaultStateJson();
@@ -333,9 +407,11 @@ class GamePlayController extends Controller
                     'slot' => $slot,
                     'grade' => $grade,
                     'boostedCoins' => (int) round($grade['coinsEarned'] * $perks['craftPayMultiplier']),
-                    'discountedSpend' => (int) round((int) $validated['ingredientSpend'] * $perks['ingredientCostMultiplier']),
+                    'discountedSpend' => min(24, max(1, (int) round((int) $validated['ingredientSpend'] * $perks['ingredientCostMultiplier']))),
                     'xpGain' => (int) round($grade['xpEarned'] * $perks['xpMultiplier']),
                     'deliveryGemBonus' => ($isDelivery && $grade['outcome'] === 'perfect') ? 1 : 0,
+                    'vipGemBonus' => 0,
+                    'viralBuzzGranted' => false,
                     'unlocks' => [],
                     'tutorials' => [],
                 ];
@@ -349,8 +425,20 @@ class GamePlayController extends Controller
                 $state['recentOrderSubmissions'] = $recentSubs;
             }
 
+            abort_if(isset($validated['serviceDay']) && (int) $validated['serviceDay'] !== (int) $slot->current_day, 422, 'This shift has already closed.');
+            $visitor = $order['characterId'];
+            $storyDay = (int) $slot->current_day - (int) $slot->story_day_offset;
+            $character = $catalog->characters()->get($visitor);
+            abort_if($character && $character->unlock_day > $storyDay, 422, 'This neighbor has not arrived on Maple Street yet.');
+            $served = $state['serviceGuests'] ?? [];
+            $chapterReplay = str_starts_with($order['id'], 'story_')
+                && in_array((int) $slot->current_chapter, $state['chapterRetryUnlocked'] ?? [], true);
+            abort_if(in_array($visitor, $served, true) && ! $chapterReplay, 422, 'This customer has already been served today.');
+            $state['serviceGuests'] = array_values(array_unique([...$served, $visitor]));
+
             $boostedCoins = (int) round($grade['coinsEarned'] * $perks['craftPayMultiplier']);
-            $discountedSpend = (int) round((int) $validated['ingredientSpend'] * $perks['ingredientCostMultiplier']);
+            $discountedSpend = min(24, max(1, (int) round((int) $validated['ingredientSpend'] * $perks['ingredientCostMultiplier'])));
+            abort_if($discountedSpend > ($state['pantryUnits'] ?? 100), 422, 'Restock the pantry to serve this ticket.');
             $earned = $boostedCoins + (int) $grade['tipEarned'];
             $xpGain = (int) round($grade['xpEarned'] * $perks['xpMultiplier']);
             $pizzaCount = count($order['pizzas']);
@@ -364,12 +452,13 @@ class GamePlayController extends Controller
                 : (int) $slot->fast_rush_orders;
 
             $charId = $order['characterId'];
-            $affMap = $state['characterAffinity'] ?? ['nonno_bruno' => 10];
-            $affDelta = $grade['outcome'] === 'perfect' ? 4 : ($grade['outcome'] === 'acceptable' ? 2 : -1);
-            $affMap[$charId] = min(100, max(0, (int) ($affMap[$charId] ?? 0) + $affDelta));
-            $state['characterAffinity'] = $affMap;
+            if ($character !== null) {
+                $affMap = $state['characterAffinity'] ?? ['nonno_bruno' => 10];
+                $affDelta = $grade['outcome'] === 'perfect' ? 4 : ($grade['outcome'] === 'acceptable' ? 2 : -1);
+                $affMap[$charId] = min(100, max(0, (int) ($affMap[$charId] ?? 0) + $affDelta));
+                $state['characterAffinity'] = $affMap;
+            }
 
-            $storyDay = (int) $slot->current_day - (int) $slot->story_day_offset;
             $activeCh = (int) ($catalog->chapterForDay($storyDay)?->chapter_number ?? $slot->current_chapter);
 
             if ($storyDay <= GameCatalogService::TOTAL_STORY_DAYS) {
@@ -408,18 +497,33 @@ class GamePlayController extends Controller
             $level = (int) $slot->chef_level;
             $xp = (int) $slot->chef_xp + $xpGain;
             $leveledUp = [];
-            while ($xp >= GameCatalogService::xpNeededForLevel($level)) {
+            while ($level < 99 && $xp >= GameCatalogService::xpNeededForLevel($level)) {
                 $xp -= GameCatalogService::xpNeededForLevel($level);
                 $level++;
                 $leveledUp[] = $level;
             }
 
             $deliveryGemBonus = ($isDelivery && $grade['outcome'] === 'perfect') ? 1 : 0;
+            $vipGemBonus = ((bool) ($order['isVipCritic'] ?? false) && $grade['outcome'] !== 'failed') ? 2 : 0;
+            if ($vipGemBonus > 0) {
+                $state['viralBuzzDay'] = (int) $slot->current_day + 1;
+            }
 
+            $state['pantryUnits'] = max(0, ($state['pantryUnits'] ?? 100) - $discountedSpend);
+            $totals = $state['serviceStats'] ?? [];
+            foreach ([
+                'serveOrders' => 1,
+                'perfectOrders' => (int) ($grade['outcome'] === 'perfect'),
+                'earnTips' => $grade['tipEarned'],
+                'serveDelivery' => (int) ($isDelivery && $grade['outcome'] !== 'failed'),
+            ] as $key => $delta) {
+                $totals[$key] = ($totals[$key] ?? 0) + $delta;
+            }
+            $state['serviceStats'] = $totals;
             $slot->has_started = true;
             $slot->is_empty = false;
-            $slot->coins = min(9999999, max(0, (int) $slot->coins + $earned - $discountedSpend));
-            $slot->gems = min(999999, (int) $slot->gems + $deliveryGemBonus);
+            $slot->coins = min(9999999, max(0, (int) $slot->coins + $earned));
+            $slot->gems = min(999999, (int) $slot->gems + $deliveryGemBonus + $vipGemBonus);
             $slot->chef_level = $level;
             $slot->chef_xp = $xp;
             $slot->total_pizzas_served += $pizzaCount;
@@ -433,6 +537,16 @@ class GamePlayController extends Controller
 
             $unlockQueue = [];
             $tutorialQueue = [];
+            if ($vipGemBonus > 0) {
+                $unlockQueue[] = [
+                    'category' => 'VIP Critic Rave Review!',
+                    'title' => 'Viral Buzz Tomorrow (+25% Tips)',
+                    'subtitle' => 'Maple Street foodies loved the review! Expect +25% tips all next shift.',
+                    'assetPath' => 'assets/images/ui/icon_star.webp',
+                    'bonusCoins' => 0,
+                    'bonusGems' => $vipGemBonus,
+                ];
+            }
             foreach ($leveledUp as $lv) {
                 $lvCoins = 12 + min(18, max(1, $lv));
                 $unlockQueue[] = [
@@ -458,6 +572,8 @@ class GamePlayController extends Controller
                 'discountedSpend' => $discountedSpend,
                 'xpGain' => $xpGain,
                 'deliveryGemBonus' => $deliveryGemBonus,
+                'vipGemBonus' => $vipGemBonus,
+                'viralBuzzGranted' => $vipGemBonus > 0,
                 'unlocks' => $unlockQueue,
                 'tutorials' => $tutorialQueue,
             ];
@@ -470,6 +586,8 @@ class GamePlayController extends Controller
             'discountedSpend' => $result['discountedSpend'],
             'xpGain' => $result['xpGain'],
             'deliveryGemBonus' => $result['deliveryGemBonus'],
+            'vipGemBonus' => $result['vipGemBonus'],
+            'viralBuzzGranted' => $result['viralBuzzGranted'],
             'unlocks' => $result['unlocks'],
             'tutorials' => $result['tutorials'],
         ], $profile);
@@ -512,6 +630,9 @@ class GamePlayController extends Controller
                 return ['error' => 'This quest reward has already been claimed.', 'status' => 422];
             }
 
+            if (($state['serviceStats'][$matchedQuest['kind']] ?? 0) < $matchedQuest['target']) {
+                return ['error' => 'Finish this quest before collecting its reward.', 'status' => 422];
+            }
             $coins = (int) ($matchedQuest['rewardCoins'] ?? 0);
             $gems = (int) ($matchedQuest['rewardGems'] ?? 0);
 
@@ -594,6 +715,10 @@ class GamePlayController extends Controller
             $completedDay = (int) $slot->current_day;
             $rentPaid = GameCatalogService::DAILY_RENT_BASE + min(18, intdiv($completedDay, 3));
             $summary['rentCost'] = $rentPaid;
+            $summary['ingredientCost'] = $state['restockSpend'] ?? 0;
+            $state['restockSpend'] = 0;
+            $state['serviceGuests'] = [];
+            unset($state['shiftClock']);
 
             // Auto-claim any completed, unclaimed daily quests from today
             $autoClaimIds = array_values(array_unique(array_filter(
@@ -620,6 +745,9 @@ class GamePlayController extends Controller
                     continue;
                 }
                 $q = $todayById[$qid];
+                if (($state['serviceStats'][$q['kind']] ?? 0) < $q['target']) {
+                    continue;
+                }
                 $qc = (int) ($q['rewardCoins'] ?? 0);
                 $qg = (int) ($q['rewardGems'] ?? 0);
                 $claimedQuests[] = $qid;
@@ -636,6 +764,7 @@ class GamePlayController extends Controller
                 ];
             }
 
+            $state['serviceStats'] = [];
             $state['claimedDailyQuests'] = $claimedQuests;
             $summary['questCoins'] = $questCoins;
             $summary['questGems'] = $questGems;
@@ -665,6 +794,12 @@ class GamePlayController extends Controller
             $unlockQueue = [];
             $tutorialQueue = [];
 
+            DB::table('save_slot_garden_plots')
+                ->where('save_slot_id', $slot->id)
+                ->whereNotNull('crop_id')
+                ->where('growth_stage', '<', 3)
+                ->increment('growth_stage');
+
             if ($activeCh !== null && $storyDay <= GameCatalogService::TOTAL_STORY_DAYS) {
                 $chNum = (int) $activeCh->chapter_number;
                 $hasChoices = $activeCh->beats->contains(fn ($b): bool => collect($b->lines_json ?? [])->contains(fn (array $l): bool => ! empty($l['choices'])));
@@ -686,7 +821,12 @@ class GamePlayController extends Controller
                 $state['chapterStoryOrderPoints'] = $orderPts;
                 $slot->state_json = $state;
 
-                if ($storyDay >= $activeCh->end_day && ! in_array($chNum, $completedChapters, true)) {
+                $todayUnfinished = $activeCh->beats->contains(fn ($b): bool => $b->trigger_day <= $storyDay
+                    && (! in_array($b->id, $completedBeats, true)
+                        || ($b->featured_order_json && ! in_array($b->featured_order_json['id'], $state['attemptedStoryOrders'] ?? [], true))));
+                if ($todayUnfinished) {
+                    $nextStoryOffset++;
+                } elseif ($storyDay >= $activeCh->end_day && ! in_array($chNum, $completedChapters, true)) {
                     if ($storyService->chapterMasteryPct($slot, $chNum) >= 100) {
                         $completedChapters[] = $chNum;
                         $retryUnlocked = array_values(array_filter($retryUnlocked, static fn (int $n): bool => $n !== $chNum));

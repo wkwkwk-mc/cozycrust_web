@@ -24,6 +24,44 @@ class ShopManagementController extends Controller
         'mascot',
     ];
 
+    public function restock(Request $request, SaveSlotService $saves): JsonResponse
+    {
+        $input = $request->validate([
+            'units' => ['required', 'integer', 'between:1,250'],
+            'receipt' => ['required', 'uuid'],
+            'community' => ['sometimes', 'boolean'],
+        ]);
+        $profile = $this->resolveProfile($request, $saves);
+        $active = $saves->activeSlot($profile);
+        $slot = DB::transaction(function () use ($active, $input): SaveSlot {
+            $slot = SaveSlot::whereKey($active->id)->lockForUpdate()->firstOrFail();
+            $state = $slot->state_json ?? [];
+            $receipts = $state['pantryReceipts'] ?? [];
+            if (in_array($input['receipt'], $receipts, true)) {
+                return $slot;
+            }
+            $capacity = 100 + 50 * (int) ($state['upgradeTiers']['pantry_shelves'] ?? 0);
+            $stock = (int) ($state['pantryUnits'] ?? 100);
+            $units = min($capacity - $stock, (int) $input['units']);
+            $cost = (int) ceil($units / 2);
+            if ($input['community'] ?? false) {
+                abort_unless($stock + 2 * $slot->coins < 24 && $units <= 24 - $stock, 422, 'Your pantry can cover a regular order.');
+                $cost = 0;
+            }
+            abort_if($units <= 0 || $cost > $slot->coins, 422, 'Check your balance and pantry space.');
+            $slot->coins -= $cost;
+            $state['pantryUnits'] = $stock + $units;
+            $state['restockSpend'] = ($state['restockSpend'] ?? 0) + $cost;
+            $state['pantryReceipts'] = array_slice([...$receipts, $input['receipt']], -80);
+            $slot->state_json = $state;
+            $slot->save();
+
+            return $slot;
+        });
+
+        return $this->jsonWithDeviceCookie(['state' => $saves->slotToClientState($slot)], $profile);
+    }
+
     public function purchaseDecor(
         Request $request,
         SaveSlotService $saveSlotService,
@@ -93,6 +131,7 @@ class ShopManagementController extends Controller
     ): JsonResponse {
         $validated = $request->validate([
             'decorId' => ['required', 'string', 'max:80'],
+            'position' => ['sometimes', 'integer', 'between:0,2'],
         ]);
 
         $item = $catalog->decorById($validated['decorId']);
@@ -103,7 +142,7 @@ class ShopManagementController extends Controller
         $profile = $this->resolveProfile($request, $saveSlotService);
         $activeSlot = $saveSlotService->activeSlot($profile);
 
-        $result = DB::transaction(function () use ($activeSlot, $item, $saveSlotService): array {
+        $result = DB::transaction(function () use ($activeSlot, $item, $saveSlotService, $validated): array {
             $slot = SaveSlot::where('id', $activeSlot->id)->lockForUpdate()->firstOrFail();
             $state = $slot->state_json ?? SaveSlot::defaultStateJson();
             $owned = $state['ownedDecorIds'] ?? SaveSlot::defaultOwnedDecor();
@@ -115,6 +154,9 @@ class ShopManagementController extends Controller
             $equipped = $state['equippedDecor'] ?? SaveSlot::defaultEquippedDecor();
             $equipped[$item->slot] = $item->id;
             $state['equippedDecor'] = $equipped;
+            if (isset($validated['position'])) {
+                $state['decorPositions'][$item->slot] = (int) $validated['position'];
+            }
             $slot->state_json = $state;
             $saveSlotService->syncNormalizedTables($slot, 'equip_decor', $item->id);
 
@@ -163,6 +205,248 @@ class ShopManagementController extends Controller
         ], $profile);
     }
 
+    public function purchaseKitchenSkin(
+        Request $request,
+        SaveSlotService $saveSlotService,
+        GameCatalogService $catalog,
+    ): JsonResponse {
+        $validated = $request->validate([
+            'skinId' => ['required', 'string', 'max:80'],
+        ]);
+
+        $skin = $catalog->kitchenSkinById($validated['skinId']);
+        if ($skin === null) {
+            return response()->json(['message' => 'Kitchen skin not found.'], 404);
+        }
+
+        $profile = $this->resolveProfile($request, $saveSlotService);
+        $activeSlot = $saveSlotService->activeSlot($profile);
+
+        $result = DB::transaction(function () use ($activeSlot, $skin, $saveSlotService): array {
+            $slot = SaveSlot::where('id', $activeSlot->id)->lockForUpdate()->firstOrFail();
+            $state = $slot->state_json ?? SaveSlot::defaultStateJson();
+            $owned = array_values(array_unique(array_merge(
+                SaveSlot::defaultOwnedKitchenSkins(),
+                $state['ownedKitchenSkinIds'] ?? [],
+            )));
+            $equipped = array_merge(
+                SaveSlot::defaultEquippedKitchenSkins(),
+                $state['equippedKitchenSkins'] ?? [],
+            );
+
+            if (in_array($skin->id, $owned, true)) {
+                $equipped[$skin->slot] = $skin->id;
+                $state['ownedKitchenSkinIds'] = $owned;
+                $state['equippedKitchenSkins'] = $equipped;
+                $slot->state_json = $state;
+                $saveSlotService->syncNormalizedTables($slot, 'equip_kitchen_skin', $skin->id);
+
+                return ['slot' => $slot->fresh() ?? $slot];
+            }
+
+            $completedChapters = $state['completedChapters'] ?? [];
+            if ($slot->current_chapter < $skin->required_chapter && ! in_array($skin->required_chapter - 1, $completedChapters, true)) {
+                return ['error' => "Requires Chapter {$skin->required_chapter}.", 'status' => 422];
+            }
+            if ($slot->coins < $skin->price_coins || $slot->gems < $skin->price_gems) {
+                return ['error' => 'Not enough coins or gems.', 'status' => 422];
+            }
+
+            $owned[] = $skin->id;
+            $equipped[$skin->slot] = $skin->id;
+            $slot->coins -= (int) $skin->price_coins;
+            $slot->gems -= (int) $skin->price_gems;
+            $state['ownedKitchenSkinIds'] = array_values(array_unique($owned));
+            $state['equippedKitchenSkins'] = $equipped;
+            $slot->state_json = $state;
+            $saveSlotService->syncNormalizedTables($slot, 'buy_kitchen_skin', $skin->id);
+
+            return ['slot' => $slot->fresh() ?? $slot];
+        });
+
+        if (isset($result['error'])) {
+            return response()->json(['message' => $result['error']], $result['status']);
+        }
+
+        return $this->jsonWithDeviceCookie([
+            'success' => true,
+            'state' => $saveSlotService->slotToClientState($result['slot']),
+        ], $profile);
+    }
+
+    public function equipKitchenSkin(
+        Request $request,
+        SaveSlotService $saveSlotService,
+        GameCatalogService $catalog,
+    ): JsonResponse {
+        $validated = $request->validate([
+            'skinId' => ['required', 'string', 'max:80'],
+        ]);
+
+        $skin = $catalog->kitchenSkinById($validated['skinId']);
+        if ($skin === null) {
+            return response()->json(['message' => 'Kitchen skin not found.'], 404);
+        }
+
+        $profile = $this->resolveProfile($request, $saveSlotService);
+        $activeSlot = $saveSlotService->activeSlot($profile);
+
+        $result = DB::transaction(function () use ($activeSlot, $skin, $saveSlotService): array {
+            $slot = SaveSlot::where('id', $activeSlot->id)->lockForUpdate()->firstOrFail();
+            $state = $slot->state_json ?? SaveSlot::defaultStateJson();
+            $owned = array_values(array_unique(array_merge(
+                SaveSlot::defaultOwnedKitchenSkins(),
+                $state['ownedKitchenSkinIds'] ?? [],
+            )));
+
+            if (! in_array($skin->id, $owned, true)) {
+                return ['error' => 'You do not own this kitchen skin yet.', 'status' => 422];
+            }
+
+            $equipped = array_merge(
+                SaveSlot::defaultEquippedKitchenSkins(),
+                $state['equippedKitchenSkins'] ?? [],
+            );
+            $equipped[$skin->slot] = $skin->id;
+            $state['ownedKitchenSkinIds'] = $owned;
+            $state['equippedKitchenSkins'] = $equipped;
+            $slot->state_json = $state;
+            $saveSlotService->syncNormalizedTables($slot, 'equip_kitchen_skin', $skin->id);
+
+            return ['slot' => $slot->fresh() ?? $slot];
+        });
+
+        if (isset($result['error'])) {
+            return response()->json(['message' => $result['error']], $result['status']);
+        }
+
+        return $this->jsonWithDeviceCookie([
+            'success' => true,
+            'state' => $saveSlotService->slotToClientState($result['slot']),
+        ], $profile);
+    }
+
+    public function purchaseExteriorSkin(
+        Request $request,
+        SaveSlotService $saveSlotService,
+        GameCatalogService $catalog,
+    ): JsonResponse {
+        $validated = $request->validate([
+            'skinId' => ['required', 'string', 'max:80'],
+        ]);
+
+        $skin = $catalog->exteriorSkinById($validated['skinId']);
+        if ($skin === null) {
+            return response()->json(['message' => 'Exterior skin not found.'], 404);
+        }
+
+        $profile = $this->resolveProfile($request, $saveSlotService);
+        $activeSlot = $saveSlotService->activeSlot($profile);
+
+        $result = DB::transaction(function () use ($activeSlot, $skin, $saveSlotService): array {
+            $slot = SaveSlot::where('id', $activeSlot->id)->lockForUpdate()->firstOrFail();
+            $state = $slot->state_json ?? SaveSlot::defaultStateJson();
+            $owned = array_values(array_unique(array_merge(
+                SaveSlot::defaultOwnedExteriorSkins(),
+                $state['ownedExteriorSkinIds'] ?? [],
+            )));
+            $equipped = array_merge(
+                SaveSlot::defaultEquippedExteriorSkins(),
+                $state['equippedExteriorSkins'] ?? [],
+            );
+
+            if (in_array($skin->id, $owned, true)) {
+                $equipped[$skin->slot] = $skin->id;
+                $state['ownedExteriorSkinIds'] = $owned;
+                $state['equippedExteriorSkins'] = $equipped;
+                $slot->state_json = $state;
+                $saveSlotService->syncNormalizedTables($slot, 'equip_exterior_skin', $skin->id);
+
+                return ['slot' => $slot->fresh() ?? $slot];
+            }
+
+            $completedChapters = $state['completedChapters'] ?? [];
+            if ($slot->current_chapter < $skin->required_chapter && ! in_array($skin->required_chapter - 1, $completedChapters, true)) {
+                return ['error' => "Requires Chapter {$skin->required_chapter}.", 'status' => 422];
+            }
+            if ($slot->coins < $skin->price_coins || $slot->gems < $skin->price_gems) {
+                return ['error' => 'Not enough coins or gems.', 'status' => 422];
+            }
+
+            $owned[] = $skin->id;
+            $equipped[$skin->slot] = $skin->id;
+            $slot->coins -= (int) $skin->price_coins;
+            $slot->gems -= (int) $skin->price_gems;
+            $state['ownedExteriorSkinIds'] = array_values(array_unique($owned));
+            $state['equippedExteriorSkins'] = $equipped;
+            $slot->state_json = $state;
+            $saveSlotService->syncNormalizedTables($slot, 'buy_exterior_skin', $skin->id);
+
+            return ['slot' => $slot->fresh() ?? $slot];
+        });
+
+        if (isset($result['error'])) {
+            return response()->json(['message' => $result['error']], $result['status']);
+        }
+
+        return $this->jsonWithDeviceCookie([
+            'success' => true,
+            'state' => $saveSlotService->slotToClientState($result['slot']),
+        ], $profile);
+    }
+
+    public function equipExteriorSkin(
+        Request $request,
+        SaveSlotService $saveSlotService,
+        GameCatalogService $catalog,
+    ): JsonResponse {
+        $validated = $request->validate([
+            'skinId' => ['required', 'string', 'max:80'],
+        ]);
+
+        $skin = $catalog->exteriorSkinById($validated['skinId']);
+        if ($skin === null) {
+            return response()->json(['message' => 'Exterior skin not found.'], 404);
+        }
+
+        $profile = $this->resolveProfile($request, $saveSlotService);
+        $activeSlot = $saveSlotService->activeSlot($profile);
+
+        $result = DB::transaction(function () use ($activeSlot, $skin, $saveSlotService): array {
+            $slot = SaveSlot::where('id', $activeSlot->id)->lockForUpdate()->firstOrFail();
+            $state = $slot->state_json ?? SaveSlot::defaultStateJson();
+            $owned = array_values(array_unique(array_merge(
+                SaveSlot::defaultOwnedExteriorSkins(),
+                $state['ownedExteriorSkinIds'] ?? [],
+            )));
+
+            if (! in_array($skin->id, $owned, true)) {
+                return ['error' => 'You do not own this storefront item yet.', 'status' => 422];
+            }
+
+            $equipped = array_merge(
+                SaveSlot::defaultEquippedExteriorSkins(),
+                $state['equippedExteriorSkins'] ?? [],
+            );
+            $equipped[$skin->slot] = $skin->id;
+            $state['ownedExteriorSkinIds'] = $owned;
+            $state['equippedExteriorSkins'] = $equipped;
+            $slot->state_json = $state;
+            $saveSlotService->syncNormalizedTables($slot, 'equip_exterior_skin', $skin->id);
+
+            return ['slot' => $slot->fresh() ?? $slot];
+        });
+
+        if (isset($result['error'])) {
+            return response()->json(['message' => $result['error']], $result['status']);
+        }
+
+        return $this->jsonWithDeviceCookie([
+            'success' => true,
+            'state' => $saveSlotService->slotToClientState($result['slot']),
+        ], $profile);
+    }
+
     public function purchaseSeasonalPack(
         Request $request,
         SaveSlotService $saveSlotService,
@@ -186,8 +470,6 @@ class ShopManagementController extends Controller
             $owned = $state['ownedDecorIds'] ?? SaveSlot::defaultOwnedDecor();
             $ownedSet = array_flip($owned);
 
-            $rawCoins = 0;
-            $rawGems = 0;
             $missing = 0;
             $reqChapter = 1;
             foreach (($pack->decor_ids_json ?? []) as $did) {
@@ -199,8 +481,6 @@ class ShopManagementController extends Controller
                     $reqChapter = $item->required_chapter;
                 }
                 if (! isset($ownedSet[$did])) {
-                    $rawCoins += $item->price_coins;
-                    $rawGems += $item->price_gems;
                     $missing++;
                 }
             }
@@ -228,12 +508,11 @@ class ShopManagementController extends Controller
                 return ['error' => "Requires Chapter {$reqChapter}.", 'status' => 422];
             }
 
-            $disc = 1.0 - (float) $pack->discount_pct;
-            $coinCost = $rawCoins > 0 ? min(999999, max(1, (int) round($rawCoins * $disc))) : 0;
-            $gemCost = $rawGems > 0 ? min(99999, max(1, (int) round($rawGems * $disc))) : 0;
+            $fullPrice = $catalog->fullPackGemPrice($pack);
+            $gemCost = (int) ceil($fullPrice * $missing / max(1, count($pack->decor_ids_json ?? [])));
 
-            if ($slot->coins < $coinCost || $slot->gems < $gemCost) {
-                return ['error' => 'Not enough coins or gems for this seasonal pack.', 'status' => 422];
+            if ($slot->gems < $gemCost) {
+                return ['error' => 'Not enough gems for this set.', 'status' => 422];
             }
 
             foreach (($pack->decor_ids_json ?? []) as $did) {
@@ -244,7 +523,6 @@ class ShopManagementController extends Controller
                 }
             }
 
-            $slot->coins -= $coinCost;
             $slot->gems -= $gemCost;
             $state['ownedDecorIds'] = array_values(array_unique($owned));
             $state['equippedDecor'] = $equipped;
@@ -353,6 +631,9 @@ class ShopManagementController extends Controller
             $slot = SaveSlot::where('id', $activeSlot->id)->lockForUpdate()->firstOrFail();
             $state = $slot->state_json ?? SaveSlot::defaultStateJson();
             $tiers = $state['upgradeTiers'] ?? SaveSlot::defaultUpgradeTiers();
+            if ($upgrade->id === 'dining_annex') {
+                return ['error' => 'The expanded dining room is already included by default.', 'status' => 422];
+            }
             $currentTier = (int) ($tiers[$upgrade->id] ?? 0);
 
             if ($currentTier >= $upgrade->max_tier) {

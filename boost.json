@@ -2,5 +2,13 @@
     "agents": [
         "claude_code"
     ],
-    "guidelines": true
+    "cloud": true,
+    "guidelines": true,
+    "skills": [
+        "infer-conventions",
+        "deploying-to-cloud",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "tailwindcss-development"
+    ]
 }

@@ -26,9 +26,9 @@
         </div>
 
         <button id="btn-splash-enter" type="button"
-                class="hidden cozy-btn cozy-btn-terracotta px-6 py-2.5 text-sm w-full">
-            <img src="/assets/images/ui/icon_flame.webp" alt="" class="w-5 h-5">
-            <span>Tap to Play</span>
+                class="hidden cozy-btn cozy-btn-terracotta px-7 py-3.5 text-base w-full">
+            <img src="/assets/images/ui/icon_flame.webp" alt="" class="w-6 h-6">
+            <span>Tap to Play Fullscreen</span>
         </button>
     </div>
 </section>

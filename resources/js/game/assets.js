@@ -3,6 +3,7 @@ class SpriteCache {
         this.images = new Map();
         this.pending = new Map();
         this.failedAt = new Map();
+        this.speechSheets = [];
     }
 
     normalizePath(path) {
@@ -81,6 +82,11 @@ class SpriteCache {
                 if (result && result.naturalWidth > 0) {
                     this.failedAt.delete(key);
                     this.images.set(key, result);
+                    // Each speech sheet decodes to 2.25 MiB. Keep recent conversations available.
+                    if (key.includes('/characters/speech/')) {
+                        this.speechSheets.push(key);
+                        if (this.speechSheets.length > 8) this.images.delete(this.speechSheets.shift());
+                    }
                     resolve(result);
                 } else {
                     this.failedAt.set(key, performance.now());
@@ -98,7 +104,7 @@ class SpriteCache {
                 }
             };
             img.onerror = () => finish(null);
-            img.src = key;
+            img.src = versionedAssetUrl(key);
         });
 
         this.pending.set(key, p);
@@ -131,6 +137,27 @@ class SpriteCache {
 }
 
 export const Sprites = new SpriteCache();
+
+export function versionedAssetUrl(path) {
+    if (!path) return '';
+    const key = path.startsWith('/') ? path : `/${path}`;
+    if (key.includes('?')) return key;
+    if (key.includes('/characters/speech/') || /\/characters\/(?:\w+_(?:neutral|happy|annoyed|thinking|surprised)|main_chef_half_(?:idle|happy)_f0)\.webp$/.test(key)) {
+        return `${key}?v=8`;
+    }
+    if (key.includes('/characters/guest_')) {
+        return `${key}?v=7`;
+    }
+    if (
+        key.includes('/assets/images/kitchen/')
+        || key.includes('/assets/images/restaurant/')
+        || key.includes('/assets/images/ingredients/side_')
+        || key.includes('/assets/images/ui/garden_')
+    ) {
+        return `${key}?v=11`;
+    }
+    return key;
+}
 
 export function personalizeText(raw, state) {
     if (!raw) return '';

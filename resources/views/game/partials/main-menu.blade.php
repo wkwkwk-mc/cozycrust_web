@@ -15,13 +15,13 @@
                     </div>
                 </div>
 
-                <div class="hidden md:flex cozy-card-flat bg-[#FFF6DE] px-3 py-1.5 items-center gap-1.5">
+                <div class="flex cozy-card-flat bg-[#FFF6DE] px-3 py-1.5 items-center gap-1.5">
                     <div id="menu-prestige-stars" class="flex items-center gap-0.5"></div>
                     <span id="menu-prestige-title" class="text-xs font-black text-[#3A2E34]">Cozy Corner</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-nowrap">
                 <span class="cozy-pill">
                     <img src="/assets/images/ui/icon_coin.webp" alt="Coins" class="w-4 h-4">
                     <span id="menu-coins">55</span>
@@ -30,21 +30,22 @@
                     <img src="/assets/images/ui/icon_gem.webp" alt="Gems" class="w-4 h-4">
                     <span id="menu-gems">3</span>
                 </span>
-                <button id="btn-menu-guide" type="button" class="cozy-btn cozy-btn-butter px-3.5 py-2 text-xs sm:text-sm">
+                <button id="btn-menu-guide" type="button" class="cozy-btn cozy-btn-butter px-3.5 py-2 text-sm">
                     <img src="/assets/images/ui/icon_book.webp" alt="" class="w-4 h-4">
-                    <span class="hidden sm:inline">How to Play</span>
+                    <span>How to Play</span>
                 </button>
-                <button id="btn-menu-slots" type="button" class="cozy-btn cozy-btn-cream px-3.5 py-2 text-xs sm:text-sm">
+                <button id="btn-menu-slots" type="button" class="cozy-btn cozy-btn-cream px-3.5 py-2 text-sm">
                     <img src="/assets/images/ui/icon_shop.webp" alt="" class="w-4 h-4">
-                    <span class="hidden sm:inline">Saves</span>
+                    <span>Saves</span>
                 </button>
-                <button id="btn-menu-account" type="button" class="cozy-btn cozy-btn-cream px-3.5 py-2 text-xs sm:text-sm">
+                <button id="btn-menu-account" type="button" class="cozy-btn cozy-btn-cream px-3.5 py-2 text-sm">
                     <img src="/assets/images/ui/icon_people.webp" alt="" class="w-4 h-4">
-                    <span id="menu-account-label" class="hidden sm:inline max-w-[120px] truncate">Account</span>
+                    <span id="menu-account-label" class="max-w-[120px] truncate">Account</span>
                 </button>
-                <button id="btn-menu-sound" type="button" class="cozy-btn cozy-btn-cream px-2.5 py-2 text-xs" aria-label="Toggle Sound">
-                    <img id="menu-sound-icon" src="/assets/images/ui/icon_sound_on.webp" alt="Sound" class="w-4 h-4">
+                <button id="btn-menu-sound" type="button" class="cozy-btn cozy-btn-compact cozy-btn-cream px-3 py-2 text-xs" aria-label="Toggle Sound">
+                    <img id="menu-sound-icon" src="/assets/images/ui/icon_sound_on.webp" alt="Sound" class="w-5 h-5">
                 </button>
+                <button type="button" data-fullscreen-toggle class="cozy-btn cozy-btn-compact cozy-btn-cream px-3 py-2 text-xs" aria-label="Fullscreen"></button>
             </div>
         </header>
 
@@ -89,7 +90,16 @@
                 </div>
                 <footer class="flex items-center justify-between flex-wrap gap-2">
                     <span id="menu-pie-stats" class="cozy-pill"></span>
-                    <div class="flex gap-2">
+                    <div class="flex gap-2 flex-wrap">
+                        <button id="btn-menu-garden" type="button" class="relative cozy-btn cozy-btn-sage px-3.5 py-2">
+                            <img src="/assets/images/ui/garden_basil.webp" alt="" class="w-4 h-4 object-contain">
+                            <span>Garden</span>
+                            <span id="menu-garden-badge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 rounded-full bg-[#E07A5F] text-white border border-[#3A2E34] text-[10px] font-black">1</span>
+                        </button>
+                        <button id="btn-menu-challenge" type="button" class="cozy-btn cozy-btn-butter px-3.5 py-2">
+                            <img src="/assets/images/ui/icon_trophy.webp" alt="" class="w-4 h-4">
+                            <span>Daily Rush</span>
+                        </button>
                         <button type="button" data-nav="settings" class="cozy-btn cozy-btn-cream px-4 py-2">
                             <img src="/assets/images/ui/icon_settings.webp" alt="" class="w-4 h-4">
                             <span>Settings</span>

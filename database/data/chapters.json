@@ -258,7 +258,7 @@
               "speakerId": "owner",
               "speakerName": "{player}",
               "expression": "happy",
-              "text": "'Same again next week.' I'm keeping that."
+              "text": "I'll pin that first ticket above the till. If they come back next week, we'll know which pie they mean."
             }
           ]
         }
@@ -485,7 +485,7 @@
               "speakerId": "owner",
               "speakerName": "You",
               "expression": "happy",
-              "text": "Pull up a stool, Marco. Taste the wheat crust and tell me honestly whether speed beats craft."
+              "text": "Sit on this side of the counter for once, Marco. I'll slice the wheat one while it's still crackling."
             }
           ],
           "featuredOrder": {
@@ -734,7 +734,7 @@
               "speakerId": "owner",
               "speakerName": "You",
               "expression": "happy",
-              "text": "Thank you, Claire. I will keep every single pie worthy of that review — starting with your Veggie Garden today."
+              "text": "Claire, would you mind putting the street name under the photo? People keep missing the turn by the bakery."
             }
           ],
           "featuredOrder": {
@@ -993,7 +993,7 @@
               "speakerId": "mayor_greg",
               "speakerName": "Mayor Greg",
               "expression": "neutral",
-              "text": "Just promise me one thing — keep an eye on the weather radar tonight. Clouds are stacking up over the river bridge."
+              "text": "I'm packing the stage crew's supper now. If that cloud breaks, carry the boxes under your jackets."
             }
           ],
           "featuredOrder": {
@@ -1280,7 +1280,7 @@
               "speakerId": "owner",
               "speakerName": "You",
               "expression": "happy",
-              "text": "One Sweet & Savory tie-breaker coming right off the stone!"
+              "text": "Pineapple gets half the pie. You two can trade slices after you've tasted it."
             }
           ],
           "featuredOrder": {
@@ -1539,7 +1539,7 @@
               "speakerId": "nonno_bruno",
               "speakerName": "Bruno",
               "expression": "neutral",
-              "text": "Bake it golden, cut it steady, and save a slice for Marco too — he earned a seat at our Sunday table during the storm."
+              "text": "When you cut it, leave a piece on the little blue plate. Marco always comes over after he locks up."
             }
           ],
           "featuredOrder": {
@@ -1793,7 +1793,7 @@
               "speakerId": "hana_student",
               "speakerName": "Hana",
               "expression": "thinking",
-              "text": "Ooh, wheat crust with spinach and onion too — wait until my professors taste what real corner-shop craft looks like."
+              "text": "Hold that spinach pie by the window a second. That's exactly the green my painting was missing."
             }
           ],
           "featuredOrder": {
@@ -2053,7 +2053,7 @@
               "speakerId": "claire_critic",
               "speakerName": "Claire",
               "expression": "surprised",
-              "text": "Wait until you hear what just landed in my inbox — the City Bake-Off committee saw you turned down the chain, and they just invited you to the Regional Qualifiers!"
+              "text": "The bake-off committee asked for your address. I sent them a map with the little brick oven circled."
             }
           ],
           "featuredOrder": {
@@ -2307,7 +2307,7 @@
               "speakerId": "marco_rival",
               "speakerName": "Marco",
               "expression": "thinking",
-              "text": "Keep your eye on the gauge and your slices razor-even. Viktor is watching from the back table!"
+              "text": "Don't watch Viktor. Watch the rim of the second pie. I'll hold the boxes for you."
             }
           ],
           "featuredOrder": {
@@ -2584,6 +2584,12 @@
               "text": "Wait until you see the photo I snapped of the crowd outside... though look closely at the corner of the frame after the awards — someone stepped back from the doorway, and our next story starts tomorrow."
             },
             {
+              "speakerId": "owner",
+              "speakerName": "{player}",
+              "expression": "thinking",
+              "text": "Bruno's peel is too short for the competition oven. I'll turn the pies from the side, the way he taught me."
+            },
+            {
               "speakerId": "chef_viktor",
               "speakerName": "Viktor",
               "expression": "neutral",
@@ -2851,7 +2857,7 @@
               "speakerId": "owner",
               "speakerName": "You",
               "expression": "happy",
-              "text": "Especially those. Tell me what would have got you through the door yesterday."
+              "text": "Yesterday you had to tell us from the pavement. Pull up the chair and tell us from here."
             }
           ],
           "featuredOrder": {
@@ -3043,7 +3049,7 @@
               "speakerId": "tina_office",
               "speakerName": "Tina",
               "expression": "happy",
-              "text": "Enough to chew. Put that in Hana's little book."
+              "text": "Enough time to chew. Write that beside the figure in Hana's book, please. Otherwise they'll just see twelve minutes."
             }
           ],
           "featuredOrder": {
@@ -3253,7 +3259,7 @@
               "speakerId": "marco_rival",
               "speakerName": "Marco",
               "expression": "happy",
-              "text": "Yes. Hand me the drying cloth. The shift isn't over."
+              "text": "Hand me the cloth. You did the plates yesterday, and those last two trays are mine."
             }
           ],
           "featuredOrder": {
@@ -3445,7 +3451,7 @@
               "speakerId": "sam_delivery",
               "speakerName": "Sam",
               "expression": "happy",
-              "text": "'Next time, eat with me.' Better add a chair to my route."
+              "text": "'Next time, eat with me.' I'll need to pencil a proper lunch stop onto this route."
             }
           ],
           "featuredOrder": {
@@ -3660,7 +3666,7 @@
               "speakerId": "nina_music",
               "speakerName": "Nina",
               "expression": "happy",
-              "text": "In that case, I will take my entire break."
+              "text": "Then I'm taking my whole break. Somebody else can answer that bell for a change."
             }
           ],
           "featuredOrder": {
@@ -3875,7 +3881,7 @@
               "speakerId": "tina_office",
               "speakerName": "Tina",
               "expression": "happy",
-              "text": "Keep the box. It'll hold all the paper tickets."
+              "text": "Keep the box the offer came in. It's the right width for our paper tickets."
             }
           ],
           "featuredOrder": {
@@ -4061,7 +4067,7 @@
               "speakerId": "marco_rival",
               "speakerName": "Marco",
               "expression": "happy",
-              "text": "A little. Then a kid asked which cook wanted the last piece. That helped."
+              "text": "A kid asked which cook wanted the last piece. Didn't seem to occur to him that we worked behind different doors."
             }
           ],
           "featuredOrder": {
@@ -4253,7 +4259,7 @@
               "speakerId": "rosa_farmer",
               "speakerName": "Rosa",
               "expression": "happy",
-              "text": "Keep that up and I'll have to bring my sister somewhere nice for lunch."
+              "text": "You put the real price on that invoice. I might actually be able to take my sister out for lunch."
             }
           ],
           "featuredOrder": {
@@ -4468,7 +4474,7 @@
               "speakerId": "marco_rival",
               "speakerName": "Marco",
               "expression": "happy",
-              "text": "No. But I do miss my business cards. Leo has fixed every table in town."
+              "text": "Leo's been slipping my old business cards under every wobbly table on the block. Best use they've had in years."
             }
           ],
           "featuredOrder": {
@@ -4689,7 +4695,7 @@
               "speakerId": "rosa_farmer",
               "speakerName": "Rosa",
               "expression": "happy",
-              "text": "My sister! Sam, put that carrier down. Today you're staying to eat."
+              "text": "There's my sister! Sam, put the carrier under your chair. She's ordered enough for you too."
             }
           ],
           "featuredOrder": {
@@ -5009,7 +5015,7 @@
               "speakerId": "tina_office",
               "speakerName": "Tina",
               "expression": "happy",
-              "text": "Someone frame that sentence for the Maple Street Gazette! Let us test the new centennial split right now."
+              "text": "Two ovens with the same soot mark on the plan. Let's try that split pie and see if they baked alike."
             }
           ],
           "featuredOrder": {
@@ -5304,7 +5310,7 @@
               "speakerId": "claire_critic",
               "speakerName": "Claire",
               "expression": "thinking",
-              "text": "And I invited someone very familiar to judge beside them — Champion Viktor wants to taste how our cooperative has grown."
+              "text": "The visiting judges asked to sit with us at lunch. Viktor's already put his hat on the spare chair."
             }
           ],
           "featuredOrder": {
@@ -5604,7 +5610,7 @@
               "speakerId": "nina_music",
               "speakerName": "Nina",
               "expression": "thinking",
-              "text": "Heads up, everyone — the wind just shifted chilly outside. Look at those dark autumn clouds rolling past the fountain."
+              "text": "Hear that rattle at the window? Put the spare lanterns somewhere we can reach in the dark."
             }
           ],
           "featuredOrder": {
@@ -5914,7 +5920,7 @@
               "speakerId": "rosa_farmer",
               "speakerName": "Rosa",
               "expression": "happy",
-              "text": "After patching lanterns all afternoon, I am ready for a crisp Roasted Eggplant pie!"
+              "text": "Smell my sleeves. Lamp oil all the way to the elbows. Make mine eggplant and I'll eat it out here in the sun."
             }
           ],
           "featuredOrder": {
@@ -6241,7 +6247,7 @@
               "speakerId": "chef_viktor",
               "speakerName": "Viktor",
               "expression": "happy",
-              "text": "Step up to the hearth, Master of Maple Street. Bake Bruno's original Classic Cheese alongside the legendary Maple Street Split — for the centennial supper and everyone who helped us get here!"
+              "text": "One plate for the old cheese recipe and one for today's pie. I want the people at the end of the table to try both."
             }
           ],
           "featuredOrder": {
@@ -6534,7 +6540,7 @@
               "speakerId": "owner",
               "speakerName": "{player}",
               "expression": "happy",
-              "text": "The stone deck is singing at peak heat. Coming right up, Claire!"
+              "text": "Leave a little flour on the corner of the reply. Pietro ought to know where we wrote it."
             }
           ],
           "featuredOrder": {
@@ -6832,7 +6838,7 @@
               "speakerId": "mayor_greg",
               "speakerName": "Mayor Greg",
               "expression": "happy",
-              "text": "Now let us feed the mural crew properly — two generous boxes straight from the real oven!"
+              "text": "Set the boxes on the steps. Hana's still got wet paint on both hands."
             }
           ],
           "featuredOrder": {
@@ -7118,7 +7124,7 @@
               "speakerId": "sam_delivery",
               "speakerName": "Sam",
               "expression": "happy",
-              "text": "Helmet buckled, bell ringing — fire up the grand relay finale, {player}!"
+              "text": "That's the last crossing. Save the corner slice for the volunteer who held the gate for every rider."
             }
           ],
           "featuredOrder": {
@@ -7404,7 +7410,7 @@
               "speakerId": "oscar_poet",
               "speakerName": "Oscar",
               "expression": "happy",
-              "text": "Now the band is officially starving — two harmonious pies to celebrate Side A and Side B!"
+              "text": "Side A wants the crisp edges. Side B can argue over the middles once the record's turned."
             }
           ],
           "featuredOrder": {
@@ -7689,7 +7695,7 @@
               "speakerId": "mayor_greg",
               "speakerName": "Mayor Greg",
               "expression": "happy",
-              "text": "Let us toast our rebuilt greenhouse with two bright farm-fresh pies — one green pesto feast and one golden sweet-corn special!"
+              "text": "Rosa saved those leaves from under the broken glass. Put the green pie on top so she sees them first."
             }
           ],
           "featuredOrder": {
@@ -7978,7 +7984,7 @@
               "speakerId": "nonno_bruno",
               "speakerName": "Bruno",
               "expression": "happy",
-              "text": "Ha! Hear that, {player}? You are already inspiring the next generation of Maple Street bakers!"
+              "text": "Leo's put his own thumbprint in the flour. I reckon we can give him a patch of bench next to mine."
             }
           ],
           "featuredOrder": {
@@ -8269,7 +8275,7 @@
               "speakerId": "claire_critic",
               "speakerName": "Claire",
               "expression": "happy",
-              "text": "Let us toast Tina's brand-new chapter with two crisp bistro pies!"
+              "text": "Tina's turned her phone face down. Take your time cutting these. She's staying for lunch."
             }
           ],
           "featuredOrder": {
@@ -8550,7 +8556,7 @@
               "speakerId": "claire_critic",
               "speakerName": "Claire",
               "expression": "happy",
-              "text": "Fire up the closing stanza — two contrasting pies for our poetry anthology toast!"
+              "text": "Leave a clean margin beside the last poem, Oscar. People at the tasting want to write a line back."
             }
           ],
           "featuredOrder": {
@@ -8829,7 +8835,7 @@
               "speakerId": "owner",
               "speakerName": "{player}",
               "expression": "happy",
-              "text": "Best neighbor a corner oven could ask for, Marco. Let us fire up the Sister Kitchen Banquet!"
+              "text": "We have two front doors and one supper to get through them. I'll carry yours across if you carry mine."
             }
           ],
           "featuredOrder": {
@@ -9119,7 +9125,7 @@
               "speakerId": "nonno_bruno",
               "speakerName": "Bruno",
               "expression": "happy",
-              "text": "A hundred years behind us and a hundred more guaranteed ahead! Ring the oven bell, {player} — victory feast for the whole block!"
+              "text": "They can keep the ribbon. Give me a bit of string so we can hang that notice beside the oven."
             }
           ],
           "featuredOrder": {
@@ -9413,7 +9419,7 @@
               "speakerId": "owner",
               "speakerName": "{player}",
               "expression": "happy",
-              "text": "Flour dusted, peel ready. Let us bake something worth hanging on Bruno's bricks!"
+              "text": "Viktor's left a space beneath the guild seal. Let's bake the pie before we decide whose name goes there."
             }
           ],
           "featuredOrder": {
@@ -9699,7 +9705,7 @@
               "speakerId": "tina_office",
               "speakerName": "Tina",
               "expression": "happy",
-              "text": "Let us warm up the sunny morning with two cozy winter pies!"
+              "text": "Look at those wet boots by the door. I'll keep a table clear while the second winter pie comes out."
             }
           ],
           "featuredOrder": {
@@ -9990,7 +9996,7 @@
               "speakerId": "nonno_bruno",
               "speakerName": "Bruno",
               "expression": "happy",
-              "text": "Fire up both halves of the heirloom feast, partner!"
+              "text": "See the crescent my thumb left on that jar? The starter was barely up to there when I carried it here."
             }
           ],
           "featuredOrder": {
@@ -10286,7 +10292,7 @@
               "speakerId": "rosa_farmer",
               "speakerName": "Rosa",
               "expression": "happy",
-              "text": "Two grand festival pies to feed the booth captains before we hang our final milestone banners!"
+              "text": "One box for each end of the street. The booth captains can meet in the middle and swap slices."
             }
           ],
           "featuredOrder": {
@@ -10617,7 +10623,7 @@
               "speakerId": "owner",
               "speakerName": "{player}",
               "expression": "happy",
-              "text": "Pull up a chair, everyone. Marco, could you save those last two places? Sam said the librarians might get away early."
+              "text": "Marco, keep two chairs free. The librarians stacked every table after the festival and never sat at one."
             }
           ],
           "featuredOrder": {
@@ -10915,7 +10921,7 @@
               "speakerId": "sam_delivery",
               "speakerName": "Sam",
               "expression": "happy",
-              "text": "I'll drop the list off when I take the plates back. Somebody wrapped them in the book page from yesterday's paper."
+              "text": "I'll bring the plates when I collect the supper list. Mind the wrapping. Someone's halfway through the story on it."
             }
           ]
         }
@@ -11107,7 +11113,7 @@
               "speakerId": "tina_office",
               "speakerName": "Tina",
               "expression": "happy",
-              "text": "I'll send you a photo before they open it. Someone at the desk has drawn the pig a little chef's hat."
+              "text": "I'll send a picture before the desk opens the box. Somebody gave the little pig on the clipboard a chef's hat."
             }
           ],
           "featuredOrder": {
@@ -11334,7 +11340,7 @@
               "speakerId": "nina_music",
               "speakerName": "Nina",
               "expression": "happy",
-              "text": "Say what you like about his singing. Those boxes got up the steps the right way up."
+              "text": "Did you hear him singing on the stairs? Every box stayed level, even on the high note."
             }
           ],
           "featuredOrder": {
@@ -11561,7 +11567,7 @@
               "speakerId": "marco_rival",
               "speakerName": "Marco",
               "expression": "happy",
-              "text": "Take my chair. I've even got my name underneath it in case you forget to bring it back."
+              "text": "Take my chair for the evening. Look underneath if you forget whose turn it is to bring it back."
             }
           ],
           "featuredOrder": {
@@ -11783,7 +11789,7 @@
               "speakerId": "sam_delivery",
               "speakerName": "Sam",
               "expression": "happy",
-              "text": "Then someone else can take the first slice. I've been smelling these all the way down the street."
+              "text": "You lot have always saved me a slice in a box. Tonight I'd like mine on a plate."
             }
           ],
           "featuredOrder": {

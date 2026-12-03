@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class SaveSlot extends Model
 {
@@ -77,6 +78,52 @@ class SaveSlot extends Model
     }
 
     /**
+     * @return array<string, string>
+     */
+    public static function defaultEquippedKitchenSkins(): array
+    {
+        return [
+            'prepSkin' => 'prep_classic_stainless',
+            'sliceSkin' => 'slice_warm_oak',
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function defaultOwnedKitchenSkins(): array
+    {
+        return [
+            'prep_classic_stainless',
+            'slice_warm_oak',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function defaultEquippedExteriorSkins(): array
+    {
+        return [
+            'awning' => 'awning_terracotta',
+            'planter' => 'planter_oak_herbs',
+            'streetSign' => 'street_sign_wood',
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function defaultOwnedExteriorSkins(): array
+    {
+        return [
+            'awning_terracotta',
+            'planter_oak_herbs',
+            'street_sign_wood',
+        ];
+    }
+
+    /**
      * @return array<string, int>
      */
     public static function defaultUpgradeTiers(): array
@@ -92,6 +139,8 @@ class SaveSlot extends Model
             'artisan_flour_mill' => 0,
             'express_prep_counter' => 0,
             'vip_reservation_book' => 0,
+            'pantry_shelves' => 0,
+            'dining_annex' => 1,
         ];
     }
 
@@ -101,6 +150,7 @@ class SaveSlot extends Model
     public static function defaultStateJson(): array
     {
         return [
+            'saveGeneration' => (string) Str::uuid(),
             'completedStoryBeats' => [],
             'attemptedStoryOrders' => [],
             'perfectStoryOrders' => [],
@@ -114,6 +164,11 @@ class SaveSlot extends Model
             'unlockedRecipes' => ['classic_cheese', 'pepperoni_classic', 'margherita'],
             'ownedDecorIds' => self::defaultOwnedDecor(),
             'equippedDecor' => self::defaultEquippedDecor(),
+            'ownedKitchenSkinIds' => self::defaultOwnedKitchenSkins(),
+            'equippedKitchenSkins' => self::defaultEquippedKitchenSkins(),
+            'ownedExteriorSkinIds' => self::defaultOwnedExteriorSkins(),
+            'equippedExteriorSkins' => self::defaultEquippedExteriorSkins(),
+            'viralBuzzDay' => 0,
             'upgradeTiers' => self::defaultUpgradeTiers(),
             'hiredStaffLevels' => [],
             'activeStaffIds' => [],
@@ -149,6 +204,30 @@ class SaveSlot extends Model
     public function decor(): HasMany
     {
         return $this->hasMany(SaveSlotDecor::class, 'save_slot_id');
+    }
+
+    /**
+     * @return HasMany<SaveSlotKitchenSkin, $this>
+     */
+    public function kitchenSkins(): HasMany
+    {
+        return $this->hasMany(SaveSlotKitchenSkin::class, 'save_slot_id');
+    }
+
+    /**
+     * @return HasMany<SaveSlotExteriorSkin, $this>
+     */
+    public function exteriorSkins(): HasMany
+    {
+        return $this->hasMany(SaveSlotExteriorSkin::class, 'save_slot_id');
+    }
+
+    /**
+     * @return HasMany<SaveSlotGardenPlot, $this>
+     */
+    public function gardenPlots(): HasMany
+    {
+        return $this->hasMany(SaveSlotGardenPlot::class, 'save_slot_id')->orderBy('plot_index');
     }
 
     /**

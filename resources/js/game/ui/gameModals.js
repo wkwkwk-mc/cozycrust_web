@@ -1,6 +1,7 @@
 import { CozyApi } from '../api.js';
 import { AUDIO_PATHS, CozyAudio } from '../audio.js';
 import { escapeHtml, formatCurrencyHtml, personalizeText } from '../assets.js';
+import { isFullscreen, isFullscreenSupported, syncFullscreenButtons } from '../fullscreen.js';
 import { CozyModal } from './modal.js';
 import { CozyNotice } from './toast.js';
 import {
@@ -313,6 +314,10 @@ export function showPauseModal({
             resolve(act);
         };
 
+        const bgmPct = Math.round(Number(settings.bgmVolume ?? 0.46) * 100);
+        const sfxPct = Math.round(Number(settings.sfxVolume ?? 1) * 100);
+        const ambientPct = Math.round(Number(settings.ambientVolume ?? 0.45) * 100);
+
         CozyModal.show({
             title: 'Game Paused',
             icon: '/assets/images/ui/icon_pause.webp',
@@ -321,6 +326,20 @@ export function showPauseModal({
                 <p class="text-xs sm:text-sm font-extrabold text-[#4B4756]">
                     Day ${currentDay} is paused. Customer timers are stopped while this window is open.
                 </p>
+                <div class="cozy-card-flat bg-[#FAF4EA] p-2.5 space-y-2">
+                    <label class="flex items-center justify-between gap-2 text-xs font-extrabold">
+                        <span class="shrink-0">Music (<span id="pause-bgm-pct">${bgmPct}%</span>)</span>
+                        <input id="pause-bgm-vol" type="range" min="0" max="100" value="${bgmPct}" class="w-32">
+                    </label>
+                    <label class="flex items-center justify-between gap-2 text-xs font-extrabold">
+                        <span class="shrink-0">SFX (<span id="pause-sfx-pct">${sfxPct}%</span>)</span>
+                        <input id="pause-sfx-vol" type="range" min="0" max="100" value="${sfxPct}" class="w-32">
+                    </label>
+                    <label class="flex items-center justify-between gap-2 text-xs font-extrabold">
+                        <span class="shrink-0">Ambience (<span id="pause-ambient-pct">${ambientPct}%</span>)</span>
+                        <input id="pause-ambient-vol" type="range" min="0" max="100" value="${ambientPct}" class="w-32">
+                    </label>
+                </div>
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
                     <button type="button" id="pause-toggle-bgm" class="cozy-btn ${settings.bgmMuted ? 'cozy-btn-cream' : 'cozy-btn-sage'} py-2.5 text-xs sm:text-sm">
                         Music: ${settings.bgmMuted ? 'OFF' : 'ON'}
@@ -328,6 +347,11 @@ export function showPauseModal({
                     <button type="button" id="pause-toggle-sfx" class="cozy-btn ${settings.sfxMuted ? 'cozy-btn-cream' : 'cozy-btn-sage'} py-2.5 text-xs sm:text-sm">
                         Sound FX: ${settings.sfxMuted ? 'OFF' : 'ON'}
                     </button>
+                    ${isFullscreenSupported() ? `
+                    <button type="button" data-fullscreen-toggle data-fullscreen-label="true"
+                        class="cozy-btn cozy-btn-butter col-span-2 py-2.5 text-xs sm:text-sm">
+                        ${isFullscreen() ? 'Exit Fullscreen' : 'Fullscreen'}
+                    </button>` : ''}
                 </div>
             `,
             footer: `
@@ -341,6 +365,27 @@ export function showPauseModal({
                 finish('resume');
             },
         });
+        syncFullscreenButtons();
+
+        const bindSlider = (inputId, labelId, key) => {
+            const el = document.getElementById(inputId);
+            el?.addEventListener('input', (e) => {
+                const val = Number(e.target.value);
+                const lbl = document.getElementById(labelId);
+                if (lbl) lbl.textContent = `${val}%`;
+                settings[key] = val / 100;
+                CozyAudio.applySettings(settings);
+            });
+            el?.addEventListener('change', (e) => {
+                settings[key] = Number(e.target.value) / 100;
+                CozyAudio.applySettings(settings);
+                applyServerPayload({ settings });
+                CozyApi.updateSettings(settings).then((res) => applyServerPayload(res)).catch(() => {});
+            });
+        };
+        bindSlider('pause-bgm-vol', 'pause-bgm-pct', 'bgmVolume');
+        bindSlider('pause-sfx-vol', 'pause-sfx-pct', 'sfxVolume');
+        bindSlider('pause-ambient-vol', 'pause-ambient-pct', 'ambientVolume');
 
         document.getElementById('pause-toggle-bgm')?.addEventListener('click', () => {
             settings.bgmMuted = !settings.bgmMuted;
@@ -482,6 +527,6 @@ export function showChapterMissionModal(chapterNum, { onLaunchRetry } = {}) {
     });
     document.getElementById('btn-retry-craft-shift')?.addEventListener('click', () => {
         CozyModal.close(true);
-        onLaunchRetry?.({ skipCutscene: true });
+        onLaunchRetry?.({ skipCutscene: true, startAtOpening: true });
     });
 }

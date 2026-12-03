@@ -30,6 +30,7 @@ class PlayerProfile extends Model
         return [
             'bgmVolume' => 0.46,
             'sfxVolume' => 1.0,
+            'ambientVolume' => 0.45,
             'bgmMuted' => false,
             'sfxMuted' => false,
             'textSpeed' => 1.0,

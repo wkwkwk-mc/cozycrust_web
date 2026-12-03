@@ -8,6 +8,7 @@ let _senderFn = null;
 let _onSyncedFn = null;
 let _onStatusChangeFn = null;
 let _currentScope = 'guest';
+let _listenersBound = false;
 
 function _loadStorage(key, fallback) {
     try {
@@ -50,19 +51,22 @@ export function initOfflineSync({ sender, onSynced, onStatusChange }) {
     _onStatusChangeFn = onStatusChange;
     _queue = _loadQueue();
 
-    window.addEventListener('online', () => {
-        _emitStatus();
-        flushOfflineQueue();
-    });
-    window.addEventListener('offline', () => {
-        _emitStatus();
-    });
-
-    setInterval(() => {
-        if (navigator.onLine !== false && hasPendingSync() && !_flushing) {
+    if (!_listenersBound) {
+        _listenersBound = true;
+        window.addEventListener('online', () => {
+            _emitStatus();
             flushOfflineQueue();
-        }
-    }, 8000);
+        });
+        window.addEventListener('offline', () => {
+            _emitStatus();
+        });
+
+        setInterval(() => {
+            if (navigator.onLine !== false && hasPendingSync() && !_flushing) {
+                flushOfflineQueue();
+            }
+        }, 8000);
+    }
 }
 
 export function setSyncScope(userId, slotNumber) {

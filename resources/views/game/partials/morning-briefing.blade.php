@@ -20,9 +20,11 @@
                     <img src="/assets/images/ui/icon_gem.webp" alt="Gems" class="w-4 h-4">
                     <span id="morning-gems">3</span>
                 </span>
-                <button id="btn-morning-hide-ui" type="button" class="cozy-btn cozy-btn-cream px-3.5 py-2 text-xs sm:text-sm">
+                <button id="btn-morning-hide-ui" type="button" class="cozy-btn cozy-btn-compact cozy-btn-cream px-4 py-2 text-xs sm:text-sm">
                     Hide UI
                 </button>
+                <button id="btn-morning-manual" type="button" class="cozy-btn cozy-btn-compact cozy-btn-cream px-3 py-2 text-xs sm:text-sm font-black" title="Player Manual" aria-label="Player Manual">?</button>
+                <button type="button" data-fullscreen-toggle class="cozy-btn cozy-btn-compact cozy-btn-cream px-3 py-2 text-xs" aria-label="Fullscreen"></button>
             </div>
         </div>
 
@@ -70,6 +72,11 @@
                         </div>
                     </div>
 
+                    <div id="morning-viral-banner" class="hidden flex items-center gap-2 text-xs font-black bg-[#EAF4EE] text-[#2D5940] border border-[#3A2E34] rounded-xl px-3 py-2">
+                        <img src="/assets/images/ui/icon_star.webp" alt="" class="w-4 h-4 shrink-0">
+                        <span>VIP Critic Viral Buzz Active — +25% Tips All Day!</span>
+                    </div>
+
                     <div class="flex items-center justify-between gap-2 text-xs font-extrabold bg-[#FFF6DE] border border-[#3A2E34] rounded-xl px-3 py-2">
                         <div class="min-w-0">
                             <div id="morning-weather-title" class="font-black text-[#3A2E34] truncate">Sunny Maple Morning</div>
@@ -81,6 +88,15 @@
 
             <div class="flex flex-col items-end justify-end gap-2.5 self-end">
                 <div class="flex items-center gap-2 flex-wrap justify-end">
+                    <button id="btn-morning-garden" type="button" class="relative cozy-btn cozy-btn-sage px-3.5 py-2.5 text-xs sm:text-sm">
+                        <img src="/assets/images/ui/garden_basil.webp" alt="" class="w-4 h-4 object-contain">
+                        <span>Garden</span>
+                        <span id="morning-garden-badge" class="hidden absolute -top-1.5 -right-1.5 px-1.5 rounded-full bg-[#E07A5F] text-white border border-[#3A2E34] text-[10px] font-black">1</span>
+                    </button>
+                    <button id="btn-morning-challenge" type="button" class="cozy-btn cozy-btn-butter px-3.5 py-2.5 text-xs sm:text-sm">
+                        <img src="/assets/images/ui/icon_trophy.webp" alt="" class="w-4 h-4">
+                        <span>Daily Rush</span>
+                    </button>
                     <button data-nav="shop" type="button" class="cozy-btn cozy-btn-butter px-4 py-2.5 text-xs sm:text-sm">Decor</button>
                     <button data-nav="staff" type="button" class="cozy-btn cozy-btn-blush px-4 py-2.5 text-xs sm:text-sm">Staff</button>
                     <button data-nav="upgrades" type="button" class="cozy-btn cozy-btn-sage px-4 py-2.5 text-xs sm:text-sm">Upgrades</button>
